@@ -1,0 +1,212 @@
+import type { ArticleData, EditionUI, LangCode, MediaSlotId, RubricSectionData } from '../data/types';
+import { ArticlePhotoSlot } from './ArticlePhotoSlot';
+import { RubricWeatherBox } from './WeatherWidgets';
+import { VideoPlaceholder } from './VideoPlaceholder';
+
+interface RubricSectionProps {
+  rubric: RubricSectionData;
+  activeLang: LangCode;
+  ui: EditionUI;
+  sharedImages: Partial<Record<MediaSlotId, string>>;
+  sharedVideoUrl: string;
+  onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
+  onRemovePhoto: (slotId: MediaSlotId) => void;
+  onSaveVideo: (url: string | null) => void;
+  /** Optional right-column broadsheet inset (e.g., Markets + Cartoon on the front national section) */
+  frontSidebar?: React.ReactNode;
+}
+
+function ArticleCard({
+  article,
+  activeLang,
+  ui,
+  sharedImages,
+  onOpenInsertPhoto,
+  onRemovePhoto,
+}: {
+  article: ArticleData;
+  activeLang: LangCode;
+  ui: EditionUI;
+  sharedImages: Partial<Record<MediaSlotId, string>>;
+  onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
+  onRemovePhoto: (slotId: MediaSlotId) => void;
+}) {
+  const isFeature = Boolean(article.spanTwoColumns);
+
+  return (
+    <article
+      className={`pb-6 mb-2 border-b border-[#CBC4B6] lg:border-b-0 ${
+        isFeature ? 'lg:col-span-2' : 'lg:col-span-1'
+      }`}
+    >
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-sans text-[#6E665B] mb-1.5">
+        <span className="font-semibold uppercase tracking-[0.12em] text-[#8B1E24]">{article.kicker}</span>
+        <span aria-hidden="true">·</span>
+        <span>{article.location}</span>
+        <span aria-hidden="true">·</span>
+        <span>{article.byline}</span>
+      </div>
+
+      <h3
+        className={`font-display font-bold text-[#161412] leading-[1.15] text-balance ${
+          isFeature ? 'text-2xl sm:text-3xl lg:text-[2rem]' : 'text-xl sm:text-[1.35rem]'
+        }`}
+      >
+        {article.headline}
+      </h3>
+
+      {article.subheadline && (
+        <p className="font-serif italic text-base text-[#3A352E] leading-snug mt-2">
+          {article.subheadline}
+        </p>
+      )}
+
+      {article.photoSlotId && (
+        <ArticlePhotoSlot
+          slotId={article.photoSlotId}
+          caption={article.photoCaption || article.headline}
+          imageUrl={sharedImages[article.photoSlotId]}
+          activeLang={activeLang}
+          ui={ui}
+          onOpenInsert={onOpenInsertPhoto}
+          onRemoveImage={onRemovePhoto}
+        />
+      )}
+
+      {article.pullQuote && (
+        <blockquote className="my-4 py-3 border-y border-[#161412] text-center px-3">
+          <p className="font-display italic text-lg sm:text-xl text-[#161412] leading-snug">
+            {article.pullQuote}
+          </p>
+        </blockquote>
+      )}
+
+      <div
+        className={`mt-3 font-serif text-[15px] leading-[1.68] text-[#1E1B18] space-y-3 text-justify hyphens-auto ${
+          isFeature ? 'md:columns-2 md:gap-7 md:[column-rule:1px_solid_#D6D0C4]' : ''
+        }`}
+      >
+        {article.paragraphs.map((para, idx) => (
+          <p
+            key={idx}
+            className={
+              isFeature && idx === 0
+                ? 'first-letter:float-left first-letter:font-display first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.82] first-letter:mr-2.5 first-letter:mt-1 first-letter:text-[#161412]'
+                : ''
+            }
+          >
+            {idx === 0 && (
+              <span className="font-sans font-bold uppercase tracking-[0.06em] text-xs text-[#161412] mr-1.5">
+                {article.location} —
+              </span>
+            )}
+            {para}
+          </p>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+export function RubricSection({
+  rubric,
+  activeLang,
+  ui,
+  sharedImages,
+  sharedVideoUrl,
+  onOpenInsertPhoto,
+  onRemovePhoto,
+  onSaveVideo,
+  frontSidebar,
+}: RubricSectionProps) {
+  const [leadArticle, ...restArticles] = rubric.articles;
+
+  return (
+    <section
+      id={rubric.id}
+      aria-labelledby={`heading-${rubric.id}`}
+      className="pt-8 pb-6 border-t-[3px] border-[#161412] scroll-mt-6"
+    >
+      {/* Rubric Banner Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-4 border-b border-[#161412]">
+        <div>
+          <h2
+            id={`heading-${rubric.id}`}
+            className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#161412]"
+          >
+            {rubric.title}
+          </h2>
+          <p className="font-serif italic text-sm text-[#524B42] mt-0.5">{rubric.subtitle}</p>
+        </div>
+        <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#524B42]">
+          {rubric.editionPage}
+        </span>
+      </div>
+
+      {/* Per-Rubric 3-Day Regional Weather Box */}
+      <RubricWeatherBox weather={rubric.weather} forecastLabel={ui.forecastLabel} />
+
+      {/* Top Row: Lead 2-Column Feature + Sidebar (or 2nd article) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-0 lg:divide-x lg:divide-[#CBC4B6]">
+        {leadArticle && (
+          <div className="lg:col-span-2 lg:pr-7">
+            <ArticleCard
+              article={leadArticle}
+              activeLang={activeLang}
+              ui={ui}
+              sharedImages={sharedImages}
+              onOpenInsertPhoto={onOpenInsertPhoto}
+              onRemovePhoto={onRemovePhoto}
+            />
+          </div>
+        )}
+
+        <div className="lg:col-span-1 lg:pl-7">
+          {frontSidebar ? (
+            <div className="space-y-6">{frontSidebar}</div>
+          ) : (
+            restArticles[0] && (
+              <ArticleCard
+                article={restArticles[0]}
+                activeLang={activeLang}
+                ui={ui}
+                sharedImages={sharedImages}
+                onOpenInsertPhoto={onOpenInsertPhoto}
+                onRemovePhoto={onRemovePhoto}
+              />
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Embedded Video Placeholder strictly in THAILAND ÜBERREGIONAL */}
+      {rubric.includeVideoPlaceholder && (
+        <VideoPlaceholder ui={ui} videoUrl={sharedVideoUrl} onSaveVideo={onSaveVideo} />
+      )}
+
+      {/* Remaining Articles in Clean 3-Column Broadsheet Grid with Vertical Column Dividers */}
+      <div className="mt-7 pt-7 border-t border-[#CBC4B6] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-x-0 lg:gap-y-7">
+        {(frontSidebar ? restArticles : restArticles.slice(1)).map((article, index) => {
+          const colPos = index % 3;
+          return (
+            <div
+              key={article.id}
+              className={`${colPos > 0 ? 'lg:pl-6 lg:border-l lg:border-[#CBC4B6]' : ''} ${
+                colPos < 2 ? 'lg:pr-6' : ''
+              } ${index >= 3 ? 'lg:pt-7 lg:border-t lg:border-[#CBC4B6]' : ''}`}
+            >
+              <ArticleCard
+                article={article}
+                activeLang={activeLang}
+                ui={ui}
+                sharedImages={sharedImages}
+                onOpenInsertPhoto={onOpenInsertPhoto}
+                onRemovePhoto={onRemovePhoto}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
