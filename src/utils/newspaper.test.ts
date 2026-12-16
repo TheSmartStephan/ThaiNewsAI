@@ -174,7 +174,13 @@ test('standalone HTML exporter outputs valid linked broadsheet HTML with /img as
   assert.match(htmlWithoutPhoto, /THAILAND AKTUELL/);
   assert.match(htmlWithoutPhoto, /Ausgabe Nr\. 5/);
   assert.match(htmlWithoutPhoto, /Chefredakteur: Stephan Schmidt/);
-  assert.match(htmlWithoutPhoto, /Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo\.de/);
+  assert.match(htmlWithoutPhoto, /Stephan Schmidt<br>/);
+  assert.match(htmlWithoutPhoto, /Liebigstraße 29<br>/);
+  assert.match(htmlWithoutPhoto, /30163 Hannover<br>/);
+  assert.match(htmlWithoutPhoto, /stephan@trindo\.de/);
+  assert.match(htmlWithoutPhoto, /class="impressum-grid"/);
+  assert.doesNotMatch(htmlWithoutPhoto, /data-slot-editor/);
+  assert.doesNotMatch(htmlWithoutPhoto, /Foto aus <code>\/img\/<\/code> verknüpfen/);
   assert.match(htmlWithoutPhoto, /thailand-aktuell-th\.html/);
   assert.match(htmlWithoutPhoto, /img\/flag-de\.svg/);
   assert.match(htmlWithoutPhoto, /img\/cartoon\.jpg/);
@@ -191,6 +197,10 @@ test('standalone HTML exporter outputs valid linked broadsheet HTML with /img as
   assert.match(htmlWithPhoto, /Editor-in-Chief: Stephan Schmidt/);
   assert.match(htmlWithPhoto, /src="\/images\/custom\.jpg"/);
   assert.match(htmlWithPhoto, /class="photo-placeholder" style="display:none"/);
+  assert.doesNotMatch(htmlWithPhoto, /data-slot-editor/);
+  const videoMetaMatch = htmlWithPhoto.match(/<div class="video-meta">([\s\S]*?)<\/div>/);
+  assert.ok(videoMetaMatch, 'Missing .video-meta block');
+  assert.doesNotMatch(videoMetaMatch[1], /Placeholder|Platzhalter/i);
 
   const mediaScript = buildSharedMediaScript({ photo_nat_cremation: 'img/photo_nat_cremation.jpg' }, '');
   assert.match(mediaScript, /window\.THAILAND_AKTUELL_MEDIA/);

@@ -61,12 +61,6 @@
     .ph-path { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin:6px 0 0; }
     .prompt-box { background:#E9E4D8; border:1px solid var(--rule); border-top:0; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }
-    .slot-editor { margin-top:8px; padding:8px 10px; background:var(--tint); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:11px; }
-    .slot-editor-label { display:block; margin-bottom:5px; color:var(--muted); font-weight:600; }
-    .slot-editor-row { display:flex; flex-wrap:wrap; gap:6px; }
-    .slot-editor-input { flex:1 1 180px; padding:5px 8px; border:1px solid #9A9184; background:#fff; font-family:'IBM Plex Mono',monospace; font-size:11px; }
-    .slot-editor-btn { padding:5px 10px; background:var(--ink); color:var(--paper); border:0; font-size:11px; font-weight:600; cursor:pointer; }
-    .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
     .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
@@ -99,14 +93,34 @@
     .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
     .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
-    footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
-    .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
+    footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
+    .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
+    .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .back-to-top { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; }
+    .back-to-top:hover { color:var(--accent); }
+    .ai-notice { padding:14px 16px; background:var(--paper); border:1px solid var(--ink); font-size:14px; font-weight:600; line-height:1.55; margin-bottom:22px; }
+    .impressum-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; font-size:12.5px; color:#3A352E; line-height:1.6; }
+    .impressum-col h3 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:0 0 8px; }
+    .impressum-col p { margin:0 0 8px; }
+    .impressum-intro { color:var(--muted); }
+    .impressum-chief { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink); margin-bottom:6px; }
+    .impressum-address { font-style:normal; font-weight:600; color:var(--ink); line-height:1.45; margin-bottom:8px; }
+    .impressum-contact-label { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#6E665B; margin-right:6px; }
+    .impressum-mail { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-underline-offset:2px; }
+    .impressum-mail:hover { color:var(--accent); }
+    .impressum-links { margin-top:22px; padding-top:14px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .footer-lang-list { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .footer-lang-link { display:inline-flex; align-items:center; gap:5px; font-family:system-ui,sans-serif; font-size:11px; text-decoration:none; color:var(--muted); padding:2px 4px; }
+    .footer-lang-link:hover { color:var(--ink); }
+    .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+    .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .impressum-grid { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
       .article-body.two-col-text { columns:1; }
+      footer { padding:22px 18px; }
     }
     @media print {
       body { background:#fff; }
@@ -117,7 +131,7 @@
     }
   </style>
 </head>
-<body data-active-lang="de">
+<body id="top" data-active-lang="de">
   <div class="page">
     <!-- FLAGGENAUSWAHL: Zum manuellen Anpassen der aktiven Sprache einfach class="is-active" und data-active-lang verschieben -->
     <nav class="flag-bar" aria-label="Sprachausgabe wählen">
@@ -239,15 +253,6 @@
                   <code>Editorial photojournalism wide shot of a solemn Thai royal ceremonial procession advancing toward an ornate golden royal crematorium pavilion at Sanam Luang in Bangkok on a bright December morning, respectful crowds in black mourning attire lining Ratchadamnoen Avenue, gleaming golden spires against a soft sky, 35mm documentary lens, natural film grain, realistic newspaper photography.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_nat_cremation">
-                <label class="slot-editor-label" for="input-photo_nat_cremation">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_nat_cremation" type="text" class="slot-editor-input" placeholder="img/photo_nat_cremation.jpg" value="img/photo_nat_cremation.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_nat_cremation">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Feierliche Trauerprozession auf dem Weg zum königlichen Krematorium am Sanam Luang in Bangkok.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Vom Morgengrauen an säumen hunderttausende Menschen in schlichtem Schwarz die Alleen der Hauptstadt – ein ganzes Königreich hält inne.“</blockquote>
@@ -276,15 +281,6 @@
                   <code>Documentary editorial photograph inside Suvarnabhumi International Airport arrivals concourse in Bangkok, international travelers rolling suitcases past modern glass-and-steel architecture and glowing Thai immigration and welcome signage, natural daylight streaming through skylights, candid journalistic perspective, 50mm lens, authentic travel reportage.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_nat_tourism_fee">
-                <label class="slot-editor-label" for="input-photo_nat_tourism_fee">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_nat_tourism_fee" type="text" class="slot-editor-input" placeholder="img/photo_nat_tourism_fee.jpg" value="img/photo_nat_tourism_fee.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_nat_tourism_fee">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Flughafen Suvarnabhumi: Flugreisende zahlen die neue 450-Baht-Abgabe in Phase eins zuerst.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               
@@ -424,7 +420,6 @@
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
             <div class="video-meta">
-              <strong>Platzhalter für eingebettetes Video (Thailand Überregional)</strong>
               <p>Redaktioneller Video-Einblick zum Sonderfeiertag und zur aktuellen Lage im Königreich.</p>
             </div>
           </section>
@@ -492,15 +487,6 @@
                   <code>Wide-angle photojournalism view of Rattanakosin Island and the white walls of the Grand Palace in Bangkok on a solemn national holiday morning, neat ceremonial flower pavilions with citizens in black holding white sandalwood flowers, uniformed Thai traffic officers guiding calm pedestrian crowds, warm tropical morning light, crisp editorial color grading.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_bkk_rattanakosin">
-                <label class="slot-editor-label" for="input-photo_bkk_rattanakosin">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_bkk_rattanakosin" type="text" class="slot-editor-input" placeholder="img/photo_bkk_rattanakosin.jpg" value="img/photo_bkk_rattanakosin.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_bkk_rattanakosin">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Ruhige Disziplin rund um die Rattanakosin-Insel: An 93 Orten Bangkoks werden Sandelholzblumen niedergelegt.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Sechzehn zentrale Verkehrsadern bleiben abgeriegelt – und doch wirkt Bangkoks Altstadt so geordnet und still wie selten im Jahr.“</blockquote>
@@ -528,15 +514,6 @@
                   <code>Editorial documentary photograph of Bangkok skyline along Phahon Yothin Road and elevated transit tracks in Bang Khen district under a pale December winter haze, emergency barriers near an urban construction site with calm traffic moving past, authentic photojournalism, 35mm lens, realistic daylight tones.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_bkk_ferry">
-                <label class="slot-editor-label" for="input-photo_bkk_ferry">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_bkk_ferry" type="text" class="slot-editor-input" placeholder="img/photo_bkk_ferry.jpg" value="img/photo_bkk_ferry.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_bkk_ferry">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Phahon Yothin Road im Norden Bangkoks: Nach dem Kranunfall prüfen Behörden die Baustellensicherheit.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               
@@ -629,15 +606,6 @@
                   <code>Dramatic evening photojournalism shot of a sudden heavy December rainstorm in Pattaya, Thailand, glistening flooded street reflecting neon shop signs and flashing amber lights of municipal rescue pickup trucks warning motorists, pedestrians holding umbrellas along elevated sidewalks, realistic documentary night photography.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_pty_tomorrowland">
-                <label class="slot-editor-label" for="input-photo_pty_tomorrowland">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_pty_tomorrowland" type="text" class="slot-editor-input" placeholder="img/photo_pty_tomorrowland.jpg" value="img/photo_pty_tomorrowland.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_pty_tomorrowland">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Überraschendes Dezember-Unwetter in Pattaya: Rettungskräfte sichern überflutete Straßenzüge im Abendverkehr.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Eigentlich verspricht der Dezember trockene Hochsaison – doch um halb acht abends verwandelte sich halb Pattaya binnen Minuten in ein Schwimmbecken.“</blockquote>
@@ -740,15 +708,6 @@
                   <code>Editorial travel photograph of Nathon Pier on Koh Samui at bright tropical morning, a sleek white high-speed passenger catamaran docking beside turquoise Gulf of Thailand waters loaded with festive pre-Christmas travelers heading toward Koh Phangan, lush coconut-palm hills rising under scattered monsoon clouds, crisp documentary lighting.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_samui_pier">
-                <label class="slot-editor-label" for="input-photo_samui_pier">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_samui_pier" type="text" class="slot-editor-input" placeholder="img/photo_samui_pier.jpg" value="img/photo_samui_pier.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_samui_pier">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Hochbetrieb am Pier von Nathon: Katamarane bringen Festtagsgäste im Stundentakt auf die Golfinseln.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Wer kurz vor Weihnachten noch spontan einen Fensterplatz nach Samui sucht, braucht entweder Glück – oder ein sehr entspanntes Urlaubsbudget.“</blockquote>
@@ -851,15 +810,6 @@
                   <code>Wide scenic photojournalism shot of a classic white-and-blue Thai roll-on car ferry crossing calm emerald waters toward the steep jungle-covered mountains of Koh Chang in Trat province, holidaymakers and vehicles lining the deck under bright mid-December sunshine, natural editorial colors.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_chang_bay">
-                <label class="slot-editor-label" for="input-photo_chang_bay">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_chang_bay" type="text" class="slot-editor-input" placeholder="img/photo_chang_bay.jpg" value="img/photo_chang_bay.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_chang_bay">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Hochsaison am Fähranleger: Autofähren bringen Weihnachtsurlauber über ruhiges Wasser nach Koh Chang.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Auf Koh Chang und Koh Kood sind die schönsten Strandbungalows für Weihnachten praktisch vergriffen – die Elefanteninsel brummt.“</blockquote>
@@ -962,15 +912,6 @@
                   <code>Editorial photojournalism wide shot of Wat Chalong temple courtyard in Phuket on a solemn December day, respectful local residents in black attire queuing peacefully with white sandalwood flowers beneath gleaming red-and-gold Thai temple roofs, bright Andaman sunlight, authentic documentary reportage.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_phuket_traffic">
-                <label class="slot-editor-label" for="input-photo_phuket_traffic">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_phuket_traffic" type="text" class="slot-editor-input" placeholder="img/photo_phuket_traffic.jpg" value="img/photo_phuket_traffic.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_phuket_traffic">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Feierliche Ruhe im Tempelhof von Wat Chalong: Bürger legen am Sonderfeiertag Sandelholzblumen nieder.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Zwischen dem 25. Dezember und dem 3. Januar erwartet Phukets Flughafen fast 3.800 Flüge – die Insel steht vor einer gewaltigen Festtagswelle.“</blockquote>
@@ -1073,15 +1014,6 @@
                   <code>Moving documentary editorial photograph in Chiang Mai, Northern Thailand, showing elders and community members from Akha, Karen, Lahu, and Lisu highland ethnic groups dressed in richly embroidered traditional tribal attire holding white sandalwood tribute flowers with serene dignity, crisp cool morning light, 50mm photojournalism.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_cm_doitung">
-                <label class="slot-editor-label" for="input-photo_cm_doitung">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_cm_doitung" type="text" class="slot-editor-input" placeholder="img/photo_cm_doitung.jpg" value="img/photo_cm_doitung.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_cm_doitung">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Tiefe Verbundenheit im Hochland: Vertreter sieben nördlicher Ethnien legen in Chiang Mai Sandelholzblumen nieder.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Auf eigene Kosten kamen 650 Menschen aus den entlegenen Bergdörfern herab, um der Frau zu danken, die ihre Heimat nie vergaß.“</blockquote>
@@ -1184,15 +1116,6 @@
                   <code>Editorial photojournalism photograph of Thai archaeologists from the Fine Arts Department carefully excavating an ancient weathered 11th-century Khmer sandstone sculpture and stone pedestal at a rural heritage excavation trench in Nakhon Ratchasima (Korat), Northeast Thailand, shaded canopy overhead, clear December sunlight, authentic archaeological reportage.</code>
                 </div>
               </div>
-              
-              <form class="slot-editor no-print" data-slot-editor="photo_isaan_expo">
-                <label class="slot-editor-label" for="input-photo_isaan_expo">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-photo_isaan_expo" type="text" class="slot-editor-input" placeholder="img/photo_isaan_expo.jpg" value="img/photo_isaan_expo.jpg" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="photo_isaan_expo">Entfernen</button>
-                </div>
-              </form>
               <figcaption><em>Jahrhundertealter Sandsteinfund in Korat: Die Grabung am Ku Prasat Hin Sai zieht Geschichtsinteressierte an.</em> · <span class="ai-tag">KI-generierte Abbildung</span></figcaption>
             </figure>
               <blockquote class="pullquote">„Die fein gearbeiteten Gewandfalten der weiblichen Sandsteinfigur verweisen eindeutig auf die Khmer-Blütezeit des 11. Jahrhunderts.“</blockquote>
@@ -1247,13 +1170,45 @@
         </section></main>
 
     <footer id="impressum">
-      <h2>Impressum &amp; Rechtliche Hinweise</h2>
+      <div class="impressum-head">
+        <h2>Impressum &amp; Rechtliche Hinweise</h2>
+        <a href="#top" class="back-to-top no-print">↑ Nach oben</a>
+      </div>
       <div class="ai-notice">Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft.</div>
-      <p><strong>Chefredakteur: Stephan Schmidt</strong></p>
-      <p>Angaben gemäß § 5 DDG und inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV:<br>
-      <strong>Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo.de</strong></p>
-      <p>Alle Meldungen werden tagesaktuell aus öffentlich zugänglichen thailändischen und internationalen Nachrichtenquellen recherchiert, eigenständig zusammengefasst und vor Veröffentlichung redaktionell geprüft. Für Kursangaben, Wechselkurse, Kraftstoffpreise und Wetterprognosen wird trotz größter Sorgfalt keine Gewähr übernommen. Externe Verlinkungen liegen außerhalb unseres Verantwortungsbereichs.</p>
-      <p>Die eigenständig verfassten Texte und das Layout unterliegen dem Urheberrecht. Sämtliche redaktionellen Illustrationen und KI-generierten Abbildungen sind in der jeweiligen Bildunterschrift unaufdringlich als KI-generiert gekennzeichnet.</p>
+      <div class="impressum-grid">
+        <div class="impressum-col">
+          <h3>Chefredaktion &amp; Herausgeber</h3>
+          <p class="impressum-intro">Angaben gemäß § 5 DDG und inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV:</p>
+          <p class="impressum-chief">Chefredakteur: Stephan Schmidt</p>
+          <address class="impressum-address">
+            Stephan Schmidt<br>
+            Liebigstraße 29<br>
+            30163 Hannover<br>
+            Deutschland
+          </address>
+          <p><span class="impressum-contact-label">Kontakt:</span><a href="mailto:stephan@trindo.de" class="impressum-mail">stephan@trindo.de</a></p>
+        </div>
+        <div class="impressum-col">
+          <h3>Haftungsausschluss &amp; Quellenhinweis</h3>
+          <p>Alle Meldungen werden tagesaktuell aus öffentlich zugänglichen thailändischen und internationalen Nachrichtenquellen recherchiert, eigenständig zusammengefasst und vor Veröffentlichung redaktionell geprüft. Für Kursangaben, Wechselkurse, Kraftstoffpreise und Wetterprognosen wird trotz größter Sorgfalt keine Gewähr übernommen. Externe Verlinkungen liegen außerhalb unseres Verantwortungsbereichs.</p>
+        </div>
+        <div class="impressum-col">
+          <h3>Urheberrecht &amp; Bildkennzeichnung</h3>
+          <p>Die eigenständig verfassten Texte und das Layout unterliegen dem Urheberrecht. Sämtliche redaktionellen Illustrationen und KI-generierten Abbildungen sind in der jeweiligen Bildunterschrift unaufdringlich als KI-generiert gekennzeichnet.</p>
+        </div>
+      </div>
+      <div class="impressum-links">
+        <span class="meta-mono">Ausgabe Nr. 5 · Verknüpfte HTML-Ausgaben: de.html · th.html · en.html · ru.html · zh.html · fr.html · es.html</span>
+        <div class="footer-lang-list no-print">
+          <a href="thailand-aktuell-de.html" class="footer-lang-link is-active" aria-current="page"><img src="img/flag-de.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>DE</span></a>
+          <a href="thailand-aktuell-th.html" class="footer-lang-link"><img src="img/flag-th.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>TH</span></a>
+          <a href="thailand-aktuell-en.html" class="footer-lang-link"><img src="img/flag-en.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>EN</span></a>
+          <a href="thailand-aktuell-ru.html" class="footer-lang-link"><img src="img/flag-ru.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>RU</span></a>
+          <a href="thailand-aktuell-zh.html" class="footer-lang-link"><img src="img/flag-zh.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>ZH</span></a>
+          <a href="thailand-aktuell-fr.html" class="footer-lang-link"><img src="img/flag-fr.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>FR</span></a>
+          <a href="thailand-aktuell-es.html" class="footer-lang-link"><img src="img/flag-es.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>ES</span></a>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -1288,18 +1243,13 @@
           var live = fig.querySelector('.photo-live');
           var ph = fig.querySelector('.photo-placeholder');
           var img = live && live.querySelector('img');
-          var clearBtn = fig.querySelector('[data-clear-slot]');
-          var input = fig.querySelector('.slot-editor-input');
           if (url) {
             if (img) img.src = url;
             if (live) live.style.display = 'block';
             if (ph) ph.style.display = 'none';
-            if (clearBtn) clearBtn.style.display = 'inline-block';
-            if (input && !input.value) input.value = url;
           } else {
             if (live) live.style.display = 'none';
             if (ph) ph.style.display = 'block';
-            if (clearBtn) clearBtn.style.display = 'none';
           }
         });
       }
@@ -1332,30 +1282,6 @@
         live.style.display = 'block';
         ph.style.display = 'none';
       }
-
-      document.querySelectorAll('[data-slot-editor]').forEach(function (form) {
-        var id = form.getAttribute('data-slot-editor');
-        var input = form.querySelector('.slot-editor-input');
-        var clearBtn = form.querySelector('[data-clear-slot]');
-        form.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-          var val = input ? input.value.trim() : '';
-          if (!isSafeImg(val)) return;
-          var saved = readSaved();
-          saved[id] = val;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-          renderSlots();
-        });
-        if (clearBtn) {
-          clearBtn.addEventListener('click', function () {
-            var saved = readSaved();
-            delete saved[id];
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-            if (input) input.value = '';
-            renderSlots();
-          });
-        }
-      });
 
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {

@@ -116,10 +116,12 @@ export function VideoPlaceholder({ ui, videoUrl, onSaveVideo }: VideoPlaceholder
 
       <div className="mt-3 pt-2.5 border-t border-[#D6D0C4] flex flex-col justify-between flex-1">
         <div>
-          <p className="font-display text-base sm:text-lg font-bold text-[#161412] leading-snug text-balance">
-            {ui.videoPlaceholderTitle}
-          </p>
-          <p className="font-serif italic text-xs text-[#524B42] mt-1 leading-relaxed">
+          {!normalized && (
+            <p className="font-display text-base sm:text-lg font-bold text-[#161412] leading-snug text-balance mb-1">
+              {ui.videoPlaceholderTitle}
+            </p>
+          )}
+          <p className="font-serif italic text-xs sm:text-sm text-[#3A352E] leading-relaxed">
             {ui.videoCaption}
           </p>
         </div>

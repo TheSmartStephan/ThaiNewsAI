@@ -73,7 +73,6 @@ export function buildStandaloneEditionHtml(
 ): string {
   const langMeta = LANGUAGES.find((l) => l.code === edition.lang) || LANGUAGES[0];
   const { ui } = edition;
-  const isGermanMaster = edition.lang === 'de';
 
   const flagLinksHtml = LANGUAGES.map((l) => {
     const active = l.code === edition.lang;
@@ -83,6 +82,13 @@ export function buildStandaloneEditionHtml(
       l.nativeLabel
     )}</span></a>`;
   }).join('\n        ');
+
+  const footerFlagLinksHtml = LANGUAGES.map((l) => {
+    const active = l.code === edition.lang;
+    return `<a href="thailand-aktuell-${l.code}.html" class="footer-lang-link${
+      active ? ' is-active' : ''
+    }"${active ? ' aria-current="page"' : ''}><img src="${getFlagImagePath(l.code)}" alt="" class="footer-flag-img" width="14" height="10" /><span>${l.code.toUpperCase()}</span></a>`;
+  }).join('\n          ');
 
   const rubricNavHtml = edition.rubrics
     .map(
@@ -174,21 +180,6 @@ export function buildStandaloneEditionHtml(
         const slotId = art.photoSlotId;
         const insertedUrl = slotId ? sharedImages[slotId] : undefined;
         const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
-        const masterControlsHtml = isGermanMaster
-          ? `
-              <form class="slot-editor no-print" data-slot-editor="${slotId}">
-                <label class="slot-editor-label" for="input-${slotId}">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
-                <div class="slot-editor-row">
-                  <input id="input-${slotId}" type="text" class="slot-editor-input" placeholder="img/${slotId}.jpg" value="${escapeHtml(
-              insertedUrl || ''
-            )}" />
-                  <button type="submit" class="slot-editor-btn">Einfügen</button>
-                  <button type="button" class="slot-editor-clear" data-clear-slot="${slotId}"${
-              insertedUrl ? '' : ' style="display:none"'
-            }>Entfernen</button>
-                </div>
-              </form>`
-          : '';
 
         const photoHtml = slotId
           ? `
@@ -207,7 +198,6 @@ export function buildStandaloneEditionHtml(
                   <code>${escapeHtml(prompt)}</code>
                 </div>
               </div>
-              ${masterControlsHtml}
               <figcaption><em>${escapeHtml(art.photoCaption || art.headline)}</em> · <span class="ai-tag">${escapeHtml(
               ui.aiGeneratedCredit
             )}</span></figcaption>
@@ -250,7 +240,6 @@ export function buildStandaloneEditionHtml(
               ${sharedVideoUrl ? `<p class="meta-mono">Video-URL: ${escapeHtml(sharedVideoUrl)}</p>` : ''}
             </div>
             <div class="video-meta">
-              <strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong>
               <p>${escapeHtml(ui.videoCaption)}</p>
             </div>
           </section>`
@@ -358,12 +347,6 @@ export function buildStandaloneEditionHtml(
     .ph-path { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin:6px 0 0; }
     .prompt-box { background:#E9E4D8; border:1px solid var(--rule); border-top:0; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }
-    .slot-editor { margin-top:8px; padding:8px 10px; background:var(--tint); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:11px; }
-    .slot-editor-label { display:block; margin-bottom:5px; color:var(--muted); font-weight:600; }
-    .slot-editor-row { display:flex; flex-wrap:wrap; gap:6px; }
-    .slot-editor-input { flex:1 1 180px; padding:5px 8px; border:1px solid #9A9184; background:#fff; font-family:'IBM Plex Mono',monospace; font-size:11px; }
-    .slot-editor-btn { padding:5px 10px; background:var(--ink); color:var(--paper); border:0; font-size:11px; font-weight:600; cursor:pointer; }
-    .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
     .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
@@ -396,14 +379,34 @@ export function buildStandaloneEditionHtml(
     .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
     .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
-    footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
-    .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
+    footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
+    .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
+    .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .back-to-top { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; }
+    .back-to-top:hover { color:var(--accent); }
+    .ai-notice { padding:14px 16px; background:var(--paper); border:1px solid var(--ink); font-size:14px; font-weight:600; line-height:1.55; margin-bottom:22px; }
+    .impressum-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; font-size:12.5px; color:#3A352E; line-height:1.6; }
+    .impressum-col h3 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:0 0 8px; }
+    .impressum-col p { margin:0 0 8px; }
+    .impressum-intro { color:var(--muted); }
+    .impressum-chief { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink); margin-bottom:6px; }
+    .impressum-address { font-style:normal; font-weight:600; color:var(--ink); line-height:1.45; margin-bottom:8px; }
+    .impressum-contact-label { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#6E665B; margin-right:6px; }
+    .impressum-mail { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-underline-offset:2px; }
+    .impressum-mail:hover { color:var(--accent); }
+    .impressum-links { margin-top:22px; padding-top:14px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .footer-lang-list { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .footer-lang-link { display:inline-flex; align-items:center; gap:5px; font-family:system-ui,sans-serif; font-size:11px; text-decoration:none; color:var(--muted); padding:2px 4px; }
+    .footer-lang-link:hover { color:var(--ink); }
+    .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+    .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .impressum-grid { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
       .article-body.two-col-text { columns:1; }
+      footer { padding:22px 18px; }
     }
     @media print {
       body { background:#fff; }
@@ -414,7 +417,7 @@ export function buildStandaloneEditionHtml(
     }
   </style>
 </head>
-<body data-active-lang="${edition.lang}">
+<body id="top" data-active-lang="${edition.lang}">
   <div class="page">
     <!-- FLAGGENAUSWAHL: Zum manuellen Anpassen der aktiven Sprache einfach class="is-active" und data-active-lang verschieben -->
     <nav class="flag-bar" aria-label="${escapeHtml(ui.languageBarLabel)}">
@@ -448,13 +451,39 @@ export function buildStandaloneEditionHtml(
     <main>${rubricsHtml}</main>
 
     <footer id="impressum">
-      <h2>${escapeHtml(ui.impressumHeading)}</h2>
+      <div class="impressum-head">
+        <h2>${escapeHtml(ui.impressumHeading)}</h2>
+        <a href="#top" class="back-to-top no-print">↑ ${escapeHtml(ui.backToTopLabel)}</a>
+      </div>
       <div class="ai-notice">${escapeHtml(ui.impressumAiNotice)}</div>
-      <p><strong>${escapeHtml(ui.editorInChiefLine)}</strong></p>
-      <p>${escapeHtml(ui.impressumLegalIntro)}<br>
-      <strong>Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo.de</strong></p>
-      <p>${escapeHtml(ui.impressumDisclaimerText)}</p>
-      <p>${escapeHtml(ui.impressumCopyrightText)}</p>
+      <div class="impressum-grid">
+        <div class="impressum-col">
+          <h3>${escapeHtml(ui.impressumResponsibleLabel)}</h3>
+          <p class="impressum-intro">${escapeHtml(ui.impressumLegalIntro)}</p>
+          <p class="impressum-chief">${escapeHtml(ui.editorInChiefLine)}</p>
+          <address class="impressum-address">
+            Stephan Schmidt<br>
+            Liebigstraße 29<br>
+            30163 Hannover<br>
+            Deutschland
+          </address>
+          <p><span class="impressum-contact-label">${escapeHtml(ui.impressumContactLabel)}:</span><a href="mailto:stephan@trindo.de" class="impressum-mail">stephan@trindo.de</a></p>
+        </div>
+        <div class="impressum-col">
+          <h3>${escapeHtml(ui.impressumDisclaimerTitle)}</h3>
+          <p>${escapeHtml(ui.impressumDisclaimerText)}</p>
+        </div>
+        <div class="impressum-col">
+          <h3>${escapeHtml(ui.impressumCopyrightTitle)}</h3>
+          <p>${escapeHtml(ui.impressumCopyrightText)}</p>
+        </div>
+      </div>
+      <div class="impressum-links">
+        <span class="meta-mono">${escapeHtml(ui.editionsLinkedNote)}</span>
+        <div class="footer-lang-list no-print">
+          ${footerFlagLinksHtml}
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -489,18 +518,13 @@ export function buildStandaloneEditionHtml(
           var live = fig.querySelector('.photo-live');
           var ph = fig.querySelector('.photo-placeholder');
           var img = live && live.querySelector('img');
-          var clearBtn = fig.querySelector('[data-clear-slot]');
-          var input = fig.querySelector('.slot-editor-input');
           if (url) {
             if (img) img.src = url;
             if (live) live.style.display = 'block';
             if (ph) ph.style.display = 'none';
-            if (clearBtn) clearBtn.style.display = 'inline-block';
-            if (input && !input.value) input.value = url;
           } else {
             if (live) live.style.display = 'none';
             if (ph) ph.style.display = 'block';
-            if (clearBtn) clearBtn.style.display = 'none';
           }
         });
       }
@@ -533,30 +557,6 @@ export function buildStandaloneEditionHtml(
         live.style.display = 'block';
         ph.style.display = 'none';
       }
-
-      document.querySelectorAll('[data-slot-editor]').forEach(function (form) {
-        var id = form.getAttribute('data-slot-editor');
-        var input = form.querySelector('.slot-editor-input');
-        var clearBtn = form.querySelector('[data-clear-slot]');
-        form.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-          var val = input ? input.value.trim() : '';
-          if (!isSafeImg(val)) return;
-          var saved = readSaved();
-          saved[id] = val;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-          renderSlots();
-        });
-        if (clearBtn) {
-          clearBtn.addEventListener('click', function () {
-            var saved = readSaved();
-            delete saved[id];
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-            if (input) input.value = '';
-            renderSlots();
-          });
-        }
-      });
 
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {

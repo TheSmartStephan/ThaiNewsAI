@@ -61,12 +61,6 @@
     .ph-path { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin:6px 0 0; }
     .prompt-box { background:#E9E4D8; border:1px solid var(--rule); border-top:0; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }
-    .slot-editor { margin-top:8px; padding:8px 10px; background:var(--tint); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:11px; }
-    .slot-editor-label { display:block; margin-bottom:5px; color:var(--muted); font-weight:600; }
-    .slot-editor-row { display:flex; flex-wrap:wrap; gap:6px; }
-    .slot-editor-input { flex:1 1 180px; padding:5px 8px; border:1px solid #9A9184; background:#fff; font-family:'IBM Plex Mono',monospace; font-size:11px; }
-    .slot-editor-btn { padding:5px 10px; background:var(--ink); color:var(--paper); border:0; font-size:11px; font-weight:600; cursor:pointer; }
-    .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
     .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
@@ -99,14 +93,34 @@
     .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
     .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
-    footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
-    .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
+    footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
+    .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
+    .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .back-to-top { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; }
+    .back-to-top:hover { color:var(--accent); }
+    .ai-notice { padding:14px 16px; background:var(--paper); border:1px solid var(--ink); font-size:14px; font-weight:600; line-height:1.55; margin-bottom:22px; }
+    .impressum-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; font-size:12.5px; color:#3A352E; line-height:1.6; }
+    .impressum-col h3 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:0 0 8px; }
+    .impressum-col p { margin:0 0 8px; }
+    .impressum-intro { color:var(--muted); }
+    .impressum-chief { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink); margin-bottom:6px; }
+    .impressum-address { font-style:normal; font-weight:600; color:var(--ink); line-height:1.45; margin-bottom:8px; }
+    .impressum-contact-label { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#6E665B; margin-right:6px; }
+    .impressum-mail { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-underline-offset:2px; }
+    .impressum-mail:hover { color:var(--accent); }
+    .impressum-links { margin-top:22px; padding-top:14px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .footer-lang-list { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .footer-lang-link { display:inline-flex; align-items:center; gap:5px; font-family:system-ui,sans-serif; font-size:11px; text-decoration:none; color:var(--muted); padding:2px 4px; }
+    .footer-lang-link:hover { color:var(--ink); }
+    .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+    .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .impressum-grid { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
       .article-body.two-col-text { columns:1; }
+      footer { padding:22px 18px; }
     }
     @media print {
       body { background:#fff; }
@@ -117,7 +131,7 @@
     }
   </style>
 </head>
-<body data-active-lang="zh">
+<body id="top" data-active-lang="zh">
   <div class="page">
     <!-- FLAGGENAUSWAHL: Zum manuellen Anpassen der aktiven Sprache einfach class="is-active" und data-active-lang verschieben -->
     <nav class="flag-bar" aria-label="选择报纸语言">
@@ -239,7 +253,6 @@
                   <code>Editorial photojournalism wide shot of a solemn Thai royal ceremonial procession advancing toward an ornate golden royal crematorium pavilion at Sanam Luang in Bangkok on a bright December morning, respectful crowds in black mourning attire lining Ratchadamnoen Avenue, gleaming golden spires against a soft sky, 35mm documentary lens, natural film grain, realistic newspaper photography.</code>
                 </div>
               </div>
-              
               <figcaption><em>庄严肃穆的王室移灵仪仗缓步走向曼谷皇家田广场的金顶皇家火葬亭。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“自破晓时分起，数十万身着素黑服装的民众静立首都大道两旁——整个王国在庄严中停下脚步。”</blockquote>
@@ -268,7 +281,6 @@
                   <code>Documentary editorial photograph inside Suvarnabhumi International Airport arrivals concourse in Bangkok, international travelers rolling suitcases past modern glass-and-steel architecture and glowing Thai immigration and welcome signage, natural daylight streaming through skylights, candid journalistic perspective, 50mm lens, authentic travel reportage.</code>
                 </div>
               </div>
-              
               <figcaption><em>素万那普国际机场：第一阶段将率先面向航空入境旅客征收450泰铢旅游费。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               
@@ -408,7 +420,6 @@
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
             <div class="video-meta">
-              <strong>嵌入式视频占位（泰国全国栏目）</strong>
               <p>编辑部视频观察：特别国定假日与泰国各地最新动态。</p>
             </div>
           </section>
@@ -476,7 +487,6 @@
                   <code>Wide-angle photojournalism view of Rattanakosin Island and the white walls of the Grand Palace in Bangkok on a solemn national holiday morning, neat ceremonial flower pavilions with citizens in black holding white sandalwood flowers, uniformed Thai traffic officers guiding calm pedestrian crowds, warm tropical morning light, crisp editorial color grading.</code>
                 </div>
               </div>
-              
               <figcaption><em>拉达那哥欣岛周边秩序井然：曼谷全城93处官方亭台迎来民众敬献檀香木花。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“十六条核心干道全线封闭，但曼谷老城却呈现出全年罕见的宁静与井然。”</blockquote>
@@ -504,7 +514,6 @@
                   <code>Editorial documentary photograph of Bangkok skyline along Phahon Yothin Road and elevated transit tracks in Bang Khen district under a pale December winter haze, emergency barriers near an urban construction site with calm traffic moving past, authentic photojournalism, 35mm lens, realistic daylight tones.</code>
                 </div>
               </div>
-              
               <figcaption><em>曼谷北部拍凤裕庭路：吊车倾覆事故发生后，相关部门进驻现场核查施工安全。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               
@@ -597,7 +606,6 @@
                   <code>Dramatic evening photojournalism shot of a sudden heavy December rainstorm in Pattaya, Thailand, glistening flooded street reflecting neon shop signs and flashing amber lights of municipal rescue pickup trucks warning motorists, pedestrians holding umbrellas along elevated sidewalks, realistic documentary night photography.</code>
                 </div>
               </div>
-              
               <figcaption><em>芭堤雅遭遇罕见十二月强雷雨：救援力量在晚高峰积水路段值守警戒。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“十二月本该是干燥灿烂的旅游旺季，可晚上七点半，半座芭堤雅短短几分钟就变成了露天泳池。”</blockquote>
@@ -700,7 +708,6 @@
                   <code>Editorial travel photograph of Nathon Pier on Koh Samui at bright tropical morning, a sleek white high-speed passenger catamaran docking beside turquoise Gulf of Thailand waters loaded with festive pre-Christmas travelers heading toward Koh Phangan, lush coconut-palm hills rising under scattered monsoon clouds, crisp documentary lighting.</code>
                 </div>
               </div>
-              
               <figcaption><em>纳通码头迎来旺季高峰：高速双体船每小时密集运送节日游客奔赴泰国湾诸岛。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“谁要是圣诞节前夕才临时起意想买一张飞苏梅的靠窗机票，要么得靠绝佳运气，要么就得有一份无比宽裕的预算。”</blockquote>
@@ -803,7 +810,6 @@
                   <code>Wide scenic photojournalism shot of a classic white-and-blue Thai roll-on car ferry crossing calm emerald waters toward the steep jungle-covered mountains of Koh Chang in Trat province, holidaymakers and vehicles lining the deck under bright mid-December sunshine, natural editorial colors.</code>
                 </div>
               </div>
-              
               <figcaption><em>渡轮码头迎来旺季繁忙景象：大型汽车渡轮平稳载着圣诞游客横渡平静海面驶向象岛。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“象岛与阁骨岛上最美的海景木屋圣诞期间几近售罄——这座大象之岛正活力全开。”</blockquote>
@@ -906,7 +912,6 @@
                   <code>Editorial photojournalism wide shot of Wat Chalong temple courtyard in Phuket on a solemn December day, respectful local residents in black attire queuing peacefully with white sandalwood flowers beneath gleaming red-and-gold Thai temple roofs, bright Andaman sunlight, authentic documentary reportage.</code>
                 </div>
               </div>
-              
               <figcaption><em>查龙寺庭院庄严肃穆：普吉民众在特别公休日有序敬献檀香木花。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“12月25日至1月3日期间，普吉机场预计将起降近3,800架次航班——全岛正迎来澎湃的节庆客潮。”</blockquote>
@@ -1009,7 +1014,6 @@
                   <code>Moving documentary editorial photograph in Chiang Mai, Northern Thailand, showing elders and community members from Akha, Karen, Lahu, and Lisu highland ethnic groups dressed in richly embroidered traditional tribal attire holding white sandalwood tribute flowers with serene dignity, crisp cool morning light, 50mm photojournalism.</code>
                 </div>
               </div>
-              
               <figcaption><em>高原深情厚谊：泰北七大少数民族代表在清迈庄严敬献檀香木花。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“650名山地同胞自掏腰包从偏远山村跋涉下山，只为向那位从未忘记他们家园的女性道一声感谢。”</blockquote>
@@ -1112,7 +1116,6 @@
                   <code>Editorial photojournalism photograph of Thai archaeologists from the Fine Arts Department carefully excavating an ancient weathered 11th-century Khmer sandstone sculpture and stone pedestal at a rural heritage excavation trench in Nakhon Ratchasima (Korat), Northeast Thailand, shaded canopy overhead, clear December sunlight, authentic archaeological reportage.</code>
                 </div>
               </div>
-              
               <figcaption><em>呵叻出土跨越九个世纪的砂岩文物：古石寺遗址发掘坑吸引大批历史爱好者慕名探访。</em> · <span class="ai-tag">AI生成插图</span></figcaption>
             </figure>
               <blockquote class="pullquote">“砂岩女性雕像衣裙上精妙绝伦的褶皱纹饰，清晰指向公元11世纪高棉文明的鼎盛时代。”</blockquote>
@@ -1167,13 +1170,45 @@
         </section></main>
 
     <footer id="impressum">
-      <h2>法律声明与版权信息 (Impressum)</h2>
+      <div class="impressum-head">
+        <h2>法律声明与版权信息 (Impressum)</h2>
+        <a href="#top" class="back-to-top no-print">↑ 返回顶部</a>
+      </div>
       <div class="ai-notice">Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft.（本网站报道由人工智能辅助撰写，并在发布前经过编辑审校。）</div>
-      <p><strong>总编辑：Stephan Schmidt</strong></p>
-      <p>依据德国 § 5 DDG 及 § 18 Abs. 2 MStV 之法定披露信息：<br>
-      <strong>Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo.de</strong></p>
-      <p>本报所有资讯均每日采编自泰国及国际公开权威媒体，经独立整理并由编辑审校后发布。股市行情、汇率、油价与天气预报仅供参考。</p>
-      <p>本报原创稿件与版式设计受版权法保护。所有由人工智能生成的插图及配图均已在图注中低调而清晰地注明。</p>
+      <div class="impressum-grid">
+        <div class="impressum-col">
+          <h3>总编辑与出版人</h3>
+          <p class="impressum-intro">依据德国 § 5 DDG 及 § 18 Abs. 2 MStV 之法定披露信息：</p>
+          <p class="impressum-chief">总编辑：Stephan Schmidt</p>
+          <address class="impressum-address">
+            Stephan Schmidt<br>
+            Liebigstraße 29<br>
+            30163 Hannover<br>
+            Deutschland
+          </address>
+          <p><span class="impressum-contact-label">联系方式:</span><a href="mailto:stephan@trindo.de" class="impressum-mail">stephan@trindo.de</a></p>
+        </div>
+        <div class="impressum-col">
+          <h3>免责声明与新闻来源</h3>
+          <p>本报所有资讯均每日采编自泰国及国际公开权威媒体，经独立整理并由编辑审校后发布。股市行情、汇率、油价与天气预报仅供参考。</p>
+        </div>
+        <div class="impressum-col">
+          <h3>版权与AI图像标注</h3>
+          <p>本报原创稿件与版式设计受版权法保护。所有由人工智能生成的插图及配图均已在图注中低调而清晰地注明。</p>
+        </div>
+      </div>
+      <div class="impressum-links">
+        <span class="meta-mono">第 5 期 · 互联 HTML 版本：de.html · th.html · en.html · ru.html · zh.html · fr.html · es.html</span>
+        <div class="footer-lang-list no-print">
+          <a href="thailand-aktuell-de.html" class="footer-lang-link"><img src="img/flag-de.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>DE</span></a>
+          <a href="thailand-aktuell-th.html" class="footer-lang-link"><img src="img/flag-th.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>TH</span></a>
+          <a href="thailand-aktuell-en.html" class="footer-lang-link"><img src="img/flag-en.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>EN</span></a>
+          <a href="thailand-aktuell-ru.html" class="footer-lang-link"><img src="img/flag-ru.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>RU</span></a>
+          <a href="thailand-aktuell-zh.html" class="footer-lang-link is-active" aria-current="page"><img src="img/flag-zh.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>ZH</span></a>
+          <a href="thailand-aktuell-fr.html" class="footer-lang-link"><img src="img/flag-fr.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>FR</span></a>
+          <a href="thailand-aktuell-es.html" class="footer-lang-link"><img src="img/flag-es.svg" alt="" class="footer-flag-img" width="14" height="10" /><span>ES</span></a>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -1208,18 +1243,13 @@
           var live = fig.querySelector('.photo-live');
           var ph = fig.querySelector('.photo-placeholder');
           var img = live && live.querySelector('img');
-          var clearBtn = fig.querySelector('[data-clear-slot]');
-          var input = fig.querySelector('.slot-editor-input');
           if (url) {
             if (img) img.src = url;
             if (live) live.style.display = 'block';
             if (ph) ph.style.display = 'none';
-            if (clearBtn) clearBtn.style.display = 'inline-block';
-            if (input && !input.value) input.value = url;
           } else {
             if (live) live.style.display = 'none';
             if (ph) ph.style.display = 'block';
-            if (clearBtn) clearBtn.style.display = 'none';
           }
         });
       }
@@ -1252,30 +1282,6 @@
         live.style.display = 'block';
         ph.style.display = 'none';
       }
-
-      document.querySelectorAll('[data-slot-editor]').forEach(function (form) {
-        var id = form.getAttribute('data-slot-editor');
-        var input = form.querySelector('.slot-editor-input');
-        var clearBtn = form.querySelector('[data-clear-slot]');
-        form.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-          var val = input ? input.value.trim() : '';
-          if (!isSafeImg(val)) return;
-          var saved = readSaved();
-          saved[id] = val;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-          renderSlots();
-        });
-        if (clearBtn) {
-          clearBtn.addEventListener('click', function () {
-            var saved = readSaved();
-            delete saved[id];
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-            if (input) input.value = '';
-            renderSlots();
-          });
-        }
-      });
 
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {
