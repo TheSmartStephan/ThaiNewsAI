@@ -90,6 +90,7 @@ export interface EditionUI {
   mastheadTitle: string;
   mastheadSubtitle: string;
   issueLine: string;
+  editorInChiefLine: string;
   dateLine: string;
   regionsBar: string;
   languageBarLabel: string;

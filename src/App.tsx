@@ -16,6 +16,7 @@ import { RubricSection } from './components/RubricSection';
 import { ImpressumFooter } from './components/ImpressumFooter';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
+import { downloadWebPackageZip } from './utils/zipExporter';
 
 export default function App() {
   const activeLang = resolveActiveLang();
@@ -29,6 +30,7 @@ export default function App() {
 
   const [modalSlot, setModalSlot] = useState<{ slotId: MediaSlotId; caption: string } | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
+  const [zipBusy, setZipBusy] = useState<boolean>(false);
 
   // Keep <title> and <html lang> synced with active language edition
   useEffect(() => {
@@ -39,6 +41,114 @@ export default function App() {
       document.documentElement.setAttribute('data-edition-lang', activeLang);
     }
   }, [activeLang, edition.metaTitle]);
+
+  function writeImagesToLocalStorage(nextImages: Partial<Record<MediaSlotId, string>>) {
+    try {
+      window.localStorage.setItem(SHARED_MEDIA_STORAGE_KEY, JSON.stringify(nextImages));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function postMediaSync(patch: {
+    images?: Partial<Record<MediaSlotId, string | null>>;
+    videoUrl?: string | null;
+  }): Promise<{
+    images: Partial<Record<MediaSlotId, string>>;
+    videoUrl: string;
+    savedSlots: MediaSlotId[];
+  } | null> {
+    try {
+      const res = await fetch('/api/media/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'thailand-aktuell-editor',
+        },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        images?: Partial<Record<MediaSlotId, string>>;
+        videoUrl?: string;
+        savedSlots?: MediaSlotId[];
+      };
+      if (!data.ok || !data.images) return null;
+      return {
+        images: data.images,
+        videoUrl: data.videoUrl ?? '',
+        savedSlots: data.savedSlots ?? [],
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // On mount: load persisted /img/ files from server and automatically migrate any
+  // photos already uploaded in browser localStorage straight into the project's /img/ folder
+  useEffect(() => {
+    let cancelled = false;
+    async function hydrateAndMigrate() {
+      try {
+        const res = await fetch('/api/media', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const serverData = (await res.json()) as {
+          images?: Partial<Record<MediaSlotId, string>>;
+          videoUrl?: string;
+          writable?: boolean;
+        };
+        const diskImages = serverData.images ?? {};
+        const diskVideo = serverData.videoUrl ?? '';
+        const local = loadSharedMedia();
+
+        // Find photos present in browser localStorage (e.g. uploaded earlier) not yet persisted in /img/
+        const pendingUploads: Partial<Record<MediaSlotId, string>> = {};
+        for (const [k, val] of Object.entries(local.images)) {
+          const slotId = k as MediaSlotId;
+          if (!val) continue;
+          if (val.startsWith('data:image/') || (!diskImages[slotId] && !val.startsWith('/img/'))) {
+            pendingUploads[slotId] = val;
+          }
+        }
+        const pendingVideo = local.videoUrl && !diskVideo ? local.videoUrl : undefined;
+
+        if (serverData.writable && (Object.keys(pendingUploads).length > 0 || pendingVideo)) {
+          const synced = await postMediaSync({
+            images: pendingUploads,
+            ...(pendingVideo !== undefined ? { videoUrl: pendingVideo } : {}),
+          });
+          if (synced && !cancelled) {
+            setSharedImages(synced.images);
+            setSharedVideoUrl(synced.videoUrl);
+            writeImagesToLocalStorage(synced.images);
+            if (synced.videoUrl) saveSharedVideo(synced.videoUrl);
+            if (synced.savedSlots.length > 0) {
+              setStatusMessage(
+                `${synced.savedSlots.length} Foto${synced.savedSlots.length === 1 ? '' : 's'} automatisch im /img-Ordner gespeichert & in allen 7 HTML-Ausgaben verknüpft.`
+              );
+            }
+            return;
+          }
+        }
+
+        // Merge server /img/ files with local state
+        const mergedImages: Partial<Record<MediaSlotId, string>> = { ...local.images, ...diskImages };
+        const mergedVideo = diskVideo || local.videoUrl;
+        if (!cancelled) {
+          setSharedImages(mergedImages);
+          setSharedVideoUrl(mergedVideo);
+          writeImagesToLocalStorage(mergedImages);
+        }
+      } catch {
+        // Fallback to localStorage only
+      }
+    }
+    void hydrateAndMigrate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Live sync across tabs/editions whenever images or video are updated in the German master edition
   useEffect(() => {
@@ -55,24 +165,45 @@ export default function App() {
 
   function flashStatus(msg: string) {
     setStatusMessage(msg);
-    window.setTimeout(() => setStatusMessage(''), 3200);
+    window.setTimeout(() => setStatusMessage(''), 4200);
   }
 
-  function handleSavePhoto(slotId: MediaSlotId, imageUrl: string) {
-    const updated = saveSharedImage(slotId, imageUrl);
-    setSharedImages(updated);
-    flashStatus('Foto gespeichert — in allen 7 Sprachausgaben aktiv.');
+  async function handleSavePhoto(slotId: MediaSlotId, imageUrl: string) {
+    const localUpdated = saveSharedImage(slotId, imageUrl);
+    setSharedImages(localUpdated);
+
+    const synced = await postMediaSync({ images: { [slotId]: imageUrl } });
+    if (synced) {
+      setSharedImages(synced.images);
+      writeImagesToLocalStorage(synced.images);
+      flashStatus(`Foto direkt in /img/${slotId} gespeichert & in allen 7 HTML-Ausgaben aktiv.`);
+    } else {
+      flashStatus('Foto im Browser gespeichert — in allen 7 Sprachausgaben aktiv.');
+    }
   }
 
-  function handleRemovePhoto(slotId: MediaSlotId) {
-    const updated = saveSharedImage(slotId, null);
-    setSharedImages(updated);
-    flashStatus('Foto entfernt — Nano-Banana-3-Prompt wieder sichtbar.');
+  async function handleRemovePhoto(slotId: MediaSlotId) {
+    const localUpdated = saveSharedImage(slotId, null);
+    setSharedImages(localUpdated);
+
+    const synced = await postMediaSync({ images: { [slotId]: null } });
+    if (synced) {
+      setSharedImages(synced.images);
+      writeImagesToLocalStorage(synced.images);
+      flashStatus('Foto aus /img entfernt — Nano-Banana-3-Prompt wieder sichtbar.');
+    } else {
+      flashStatus('Foto entfernt — Nano-Banana-3-Prompt wieder sichtbar.');
+    }
   }
 
-  function handleSaveVideo(url: string | null) {
+  async function handleSaveVideo(url: string | null) {
     const updated = saveSharedVideo(url);
     setSharedVideoUrl(updated);
+
+    const synced = await postMediaSync({ videoUrl: updated || null });
+    if (synced) {
+      setSharedVideoUrl(synced.videoUrl);
+    }
     flashStatus(updated ? 'Video eingebettet — in allen 7 Ausgaben aktiv.' : 'Video entfernt.');
   }
 
@@ -86,14 +217,22 @@ export default function App() {
     flashStatus(`Exportiert: thailand-aktuell-${activeLang}.html`);
   }
 
-  function handleExportAllHtml() {
-    LANGUAGES.forEach((lang, idx) => {
-      window.setTimeout(() => {
-        const html = buildStandaloneEditionHtml(EDITIONS[lang.code], sharedImages, sharedVideoUrl);
-        triggerHtmlDownload(`thailand-aktuell-${lang.code}.html`, html);
-      }, idx * 220);
-    });
-    flashStatus('Alle 7 verknüpften HTML-Ausgaben werden heruntergeladen…');
+  async function handleExportWebZip() {
+    if (zipBusy) return;
+    setZipBusy(true);
+    try {
+      const { extractedPhotoCount, filename } = await downloadWebPackageZip(
+        sharedImages,
+        sharedVideoUrl
+      );
+      flashStatus(
+        `Web-Paket (${filename}) heruntergeladen — 7 HTML-Ausgaben, shared-media.js + ${extractedPhotoCount} Fotos im /img-Ordner.`
+      );
+    } catch {
+      flashStatus('Fehler beim Erstellen des ZIP-Pakets. Bitte erneut versuchen.');
+    } finally {
+      setZipBusy(false);
+    }
   }
 
   return (
@@ -103,9 +242,11 @@ export default function App() {
           activeLang={activeLang}
           ui={ui}
           rubrics={edition.rubrics}
+          zipBusy={zipBusy}
+          uploadedPhotoCount={Object.keys(sharedImages).length}
           onPrintPdf={handlePrintPdf}
           onExportCurrentHtml={handleExportCurrentHtml}
-          onExportAllHtml={handleExportAllHtml}
+          onExportWebZip={handleExportWebZip}
         />
 
         {statusMessage && (

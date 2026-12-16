@@ -1,0 +1,129 @@
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import { readDiskMediaState, syncMediaToDisk, type MediaSyncPatch } from './src/utils/mediaDiskStore.ts';
+
+const ROOT_DIR = path.resolve(import.meta.dirname);
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+function isSameOriginRequest(req: express.Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const hostHeader = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.headers.host;
+  if (!hostHeader) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    return parsedOrigin.host.toLowerCase() === hostHeader.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+async function startServer() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '25mb' }));
+
+  // Serve /img, /ausgaben, and /shared-media.js directly with no-cache so newly saved photos render immediately
+  app.use(
+    '/img',
+    express.static(path.join(ROOT_DIR, 'img'), {
+      etag: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'no-cache');
+      },
+    })
+  );
+
+  app.use(
+    '/ausgaben',
+    express.static(path.join(ROOT_DIR, 'ausgaben'), {
+      etag: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'no-cache');
+      },
+    })
+  );
+
+  app.get('/shared-media.js', (_req, res) => {
+    const sharedMediaPath = path.join(ROOT_DIR, 'shared-media.js');
+    if (fs.existsSync(sharedMediaPath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('application/javascript').sendFile(sharedMediaPath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
+  // Read persisted media map from /img and shared-media.js
+  app.get('/api/media', (_req, res) => {
+    try {
+      const state = readDiskMediaState(ROOT_DIR);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        images: state.clientImages,
+        videoUrl: state.videoUrl,
+        writable: !IS_PROD,
+      });
+    } catch {
+      res.status(500).json({ error: 'Medienstatus konnte nicht gelesen werden.' });
+    }
+  });
+
+  // Save uploaded photos directly into /img/, update shared-media.js & regenerate all 7 static HTML pages
+  app.post('/api/media/sync', (req, res) => {
+    if (IS_PROD) {
+      res.status(403).json({ error: 'Schreibzugriff auf /img ist in der veröffentlichten Ansicht deaktiviert.' });
+      return;
+    }
+
+    if (req.headers['x-requested-with'] !== 'thailand-aktuell-editor' || !isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Ungültige Anfragequelle.' });
+      return;
+    }
+
+    const body = req.body as MediaSyncPatch | undefined;
+    if (!body || typeof body !== 'object') {
+      res.status(400).json({ error: 'Ungültiger Anfragekörper.' });
+      return;
+    }
+
+    try {
+      const result = syncMediaToDisk(ROOT_DIR, body);
+      res.json({
+        ok: true,
+        images: result.clientImages,
+        videoUrl: result.videoUrl,
+        savedSlots: result.savedSlots,
+        removedSlots: result.removedSlots,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Speichern im /img-Ordner fehlgeschlagen.';
+      res.status(400).json({ error: message });
+    }
+  });
+
+  if (!IS_PROD) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'mpa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.join(ROOT_DIR, 'dist');
+    app.use(express.static(distDir));
+    app.get('/', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`THAILAND AKTUELL server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer();

@@ -1,4 +1,4 @@
-import { Download, Files, Printer } from 'lucide-react';
+import { Download, FolderArchive, Printer } from 'lucide-react';
 import { LANGUAGES, type EditionUI, type LangCode, type RubricSectionData } from '../data/types';
 import { FlagIcon } from './FlagIcon';
 
@@ -6,18 +6,22 @@ interface MastheadProps {
   activeLang: LangCode;
   ui: EditionUI;
   rubrics: RubricSectionData[];
+  zipBusy?: boolean;
+  uploadedPhotoCount?: number;
   onPrintPdf: () => void;
   onExportCurrentHtml: () => void;
-  onExportAllHtml: () => void;
+  onExportWebZip: () => void;
 }
 
 export function Masthead({
   activeLang,
   ui,
   rubrics,
+  zipBusy = false,
+  uploadedPhotoCount = 0,
   onPrintPdf,
   onExportCurrentHtml,
-  onExportAllHtml,
+  onExportWebZip,
 }: MastheadProps) {
   return (
     <header id="top" className="mb-6">
@@ -55,18 +59,22 @@ export function Masthead({
           <button
             type="button"
             onClick={onExportCurrentHtml}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap shrink-0"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             {ui.exportHtmlButton}
           </button>
           <button
             type="button"
-            onClick={onExportAllHtml}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap shrink-0"
+            onClick={onExportWebZip}
+            disabled={zipBusy}
+            title="Alle 7 HTML-Seiten + shared-media.js + /img-Ordner mit allen eingefügten Fotos als ZIP herunterladen"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold text-[#161412] border border-[#161412] bg-[#EFECE3] hover:bg-white disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
           >
-            <Files className="w-3.5 h-3.5" aria-hidden="true" />
-            {ui.exportAllButton}
+            <FolderArchive className="w-3.5 h-3.5 text-[#8B1E24]" aria-hidden="true" />
+            {zipBusy
+              ? 'ZIP wird erstellt…'
+              : `Web-Paket + /img (ZIP${uploadedPhotoCount > 0 ? ` · ${uploadedPhotoCount}` : ''})`}
           </button>
           <button
             type="button"
@@ -83,6 +91,7 @@ export function Masthead({
       <div className="pt-6 pb-4 text-center border-b-[3px] border-[#161412]">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] font-mono uppercase tracking-[0.12em] text-[#524B42] mb-3 px-1">
           <span>{ui.issueLine}</span>
+          <span className="font-semibold text-[#161412]">{ui.editorInChiefLine}</span>
           <span>{ui.dateLine}</span>
         </div>
 

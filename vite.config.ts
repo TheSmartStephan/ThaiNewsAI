@@ -25,6 +25,31 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
+          // Copy static /img folder, /ausgaben archive, shared-media.js, and standalone thailand-aktuell-*.html editions
+          const imgDir = path.resolve(__dirname, 'img');
+          if (fs.existsSync(distDir) && fs.existsSync(imgDir)) {
+            fs.cpSync(imgDir, path.resolve(distDir, 'img'), { recursive: true, force: true });
+          }
+          const archiveDir = path.resolve(__dirname, 'ausgaben');
+          if (fs.existsSync(distDir) && fs.existsSync(archiveDir)) {
+            fs.cpSync(archiveDir, path.resolve(distDir, 'ausgaben'), { recursive: true, force: true });
+          }
+          const staticFiles = [
+            'shared-media.js',
+            'thailand-aktuell-de.html',
+            'thailand-aktuell-th.html',
+            'thailand-aktuell-en.html',
+            'thailand-aktuell-ru.html',
+            'thailand-aktuell-zh.html',
+            'thailand-aktuell-fr.html',
+            'thailand-aktuell-es.html',
+          ];
+          for (const file of staticFiles) {
+            const srcFile = path.resolve(__dirname, file);
+            if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {
+              fs.copyFileSync(srcFile, path.resolve(distDir, file));
+            }
+          }
         },
       },
     ],

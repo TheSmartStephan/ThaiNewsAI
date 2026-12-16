@@ -1,9 +1,9 @@
 import { getLocalizedMarketLabel, THAI_MARKET_DATA, type MarketRow } from '../data/marketWeather';
 import {
-  CARTOON_IMAGE_PATH,
   NANO_BANANA_PROMPTS,
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
+  STATIC_CARTOON_IMAGE_PATH,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type NewspaperEdition } from '../data/types';
 
@@ -16,24 +16,52 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function getFlagEmojiLabel(code: LangCode): string {
-  const map: Record<LangCode, string> = {
-    de: '🇩🇪',
-    th: '🇹🇭',
-    en: '🇬🇧',
-    ru: '🇷🇺',
-    zh: '🇨🇳',
-    fr: '🇫🇷',
-    es: '🇪🇸',
-  };
-  return map[code];
+export function getFlagImagePath(code: LangCode): string {
+  return `img/flag-${code}.svg`;
+}
+
+/**
+ * Generates the central `shared-media.js` registry referenced by all 7 static HTML files.
+ * Entering a photo path once (e.g. 'img/photo_nat_cremation.jpg') automatically renders
+ * that photo in all 7 language editions and hides the Nano Banana 3 prompt.
+ */
+export function buildSharedMediaScript(
+  sharedImages: Partial<Record<MediaSlotId, string>> = {},
+  sharedVideoUrl = ''
+): string {
+  const allSlotIds = Object.keys(NANO_BANANA_PROMPTS) as MediaSlotId[];
+  const imageEntries = allSlotIds
+    .map((slotId) => {
+      const value = sharedImages[slotId] ?? '';
+      return `    ${slotId}: ${JSON.stringify(value)}, // z. B. "img/${slotId}.jpg"`;
+    })
+    .join('\n');
+
+  return `/**
+ * Zentrale Medien-Konfiguration für alle 7 statischen HTML-Ausgaben von THAILAND AKTUELL.
+ *
+ * EINMALIG EINTRAGEN — ÜBERALL ANZEIGEN:
+ * 1. Speichern Sie Ihre Nano-Banana-3-Bilder im Ordner /img/ (z. B. img/photo_nat_cremation.jpg).
+ * 2. Tragen Sie hier den relativen Dateipfad einmalig ein.
+ * 3. Sobald ein Bildpfad gesetzt ist, verschwindet der Bild-Prompt automatisch und das Foto
+ *    erscheint gleichzeitig in allen 7 Sprachausgaben (DE, TH, EN, RU, ZH, FR, ES).
+ */
+window.THAILAND_AKTUELL_MEDIA = {
+  images: {
+${imageEntries}
+  },
+  // Video-Link für die Rubrik THAILAND ÜBERREGIONAL (YouTube, Vimeo oder MP4-Datei)
+  videoUrl: ${JSON.stringify(sharedVideoUrl)},
+};
+`;
 }
 
 /**
  * Generates a complete, self-contained, immediately renderable classical daily newspaper HTML document
  * for any of the 7 editions, complete with:
- * - Easy-to-edit `data-active-lang` flag highlight in the HTML source
+ * - Linked SVG flags in `/img/flag-<lang>.svg` and easy-to-edit `data-active-lang` highlight in source
  * - Linked filenames (`thailand-aktuell-de.html`, `thailand-aktuell-th.html`, ...)
+ * - Cartoon linked from `img/cartoon.jpg`
  * - Shared media config (`shared-media.js` + localStorage) so inserting an image once in DE
  *   propagates across all 7 standalone HTML pages and automatically hides the Nano Banana 3 prompt
  * - Print-optimized CSS (`@media print`) for crisp PDF export
@@ -45,13 +73,25 @@ export function buildStandaloneEditionHtml(
 ): string {
   const langMeta = LANGUAGES.find((l) => l.code === edition.lang) || LANGUAGES[0];
   const { ui } = edition;
+  const isGermanMaster = edition.lang === 'de';
 
   const flagLinksHtml = LANGUAGES.map((l) => {
     const active = l.code === edition.lang;
-    return `<a href="thailand-aktuell-${l.code}.html" data-lang="${l.code}" class="flag-link${
+    return `<a href="thailand-aktuell-${l.code}.html" data-lang="${l.code}" hreflang="${l.htmlLang}" class="flag-link${
       active ? ' is-active' : ''
-    }"${active ? ' aria-current="page"' : ''}>${getFlagEmojiLabel(l.code)} ${escapeHtml(l.nativeLabel)}</a>`;
+    }"${active ? ' aria-current="page"' : ''}><img src="${getFlagImagePath(l.code)}" alt="" class="flag-img" width="18" height="12" /><span>${escapeHtml(
+      l.nativeLabel
+    )}</span></a>`;
   }).join('\n        ');
+
+  const rubricNavHtml = edition.rubrics
+    .map(
+      (r, idx) =>
+        `${idx > 0 ? '<span class="nav-sep" aria-hidden="true">·</span>' : ''}<a href="#${r.id}">${escapeHtml(
+          r.title
+        )}</a>`
+    )
+    .join('');
 
   const frontWeatherHtml = edition.frontWeatherCities
     .map(
@@ -95,7 +135,7 @@ export function buildStandaloneEditionHtml(
     <figure class="cartoon-box">
       <div class="box-kicker">${escapeHtml(ui.cartoonHeading)} · ${escapeHtml(ui.aiGeneratedCredit)}</div>
       <h3>${escapeHtml(ui.cartoonTitle)}</h3>
-      <img src="${escapeHtml(CARTOON_IMAGE_PATH)}" alt="${escapeHtml(ui.cartoonTitle)}" />
+      <img src="${STATIC_CARTOON_IMAGE_PATH}" alt="${escapeHtml(ui.cartoonTitle)}" />
       <figcaption><em>${escapeHtml(ui.cartoonCaption)}</em> (${escapeHtml(ui.aiGeneratedCredit)})</figcaption>
     </figure>`;
 
@@ -117,6 +157,22 @@ export function buildStandaloneEditionHtml(
           const slotId = art.photoSlotId;
           const insertedUrl = slotId ? sharedImages[slotId] : undefined;
           const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
+          const masterControlsHtml = isGermanMaster
+            ? `
+              <form class="slot-editor no-print" data-slot-editor="${slotId}">
+                <label class="slot-editor-label" for="input-${slotId}">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
+                <div class="slot-editor-row">
+                  <input id="input-${slotId}" type="text" class="slot-editor-input" placeholder="img/${slotId}.jpg" value="${escapeHtml(
+                insertedUrl || ''
+              )}" />
+                  <button type="submit" class="slot-editor-btn">Einfügen</button>
+                  <button type="button" class="slot-editor-clear" data-clear-slot="${slotId}"${
+                insertedUrl ? '' : ' style="display:none"'
+              }>Entfernen</button>
+                </div>
+              </form>`
+            : '';
+
           const photoHtml = slotId
             ? `
             <figure class="photo-slot" data-slot-id="${slotId}">
@@ -127,12 +183,14 @@ export function buildStandaloneEditionHtml(
                 <div class="ph-frame">
                   <strong>${escapeHtml(ui.photoPlaceholderBadge)}</strong>
                   <p>${escapeHtml(art.photoCaption || art.headline)}</p>
+                  <p class="ph-path">Zieldatei: <code>img/${slotId}.jpg</code></p>
                 </div>
                 <div class="prompt-box">
                   <div class="prompt-label">${escapeHtml(ui.nanoBananaPromptLabel)}</div>
                   <code>${escapeHtml(prompt)}</code>
                 </div>
               </div>
+              ${masterControlsHtml}
               <figcaption><em>${escapeHtml(art.photoCaption || art.headline)}</em> · <span class="ai-tag">${escapeHtml(
                 ui.aiGeneratedCredit
               )}</span></figcaption>
@@ -164,13 +222,12 @@ export function buildStandaloneEditionHtml(
         ? `
           <section class="video-slot" data-video-slot="true">
             <div class="box-kicker">${escapeHtml(ui.videoHeading)}</div>
-            ${
-              sharedVideoUrl
-                ? `<p class="meta-mono">Video-URL: ${escapeHtml(sharedVideoUrl)}</p>`
-                : `<div class="video-placeholder"><strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong><p>${escapeHtml(
-                    ui.videoPlaceholderDesc
-                  )}</p></div>`
-            }
+            <div class="video-live" style="display:none"></div>
+            <div class="video-placeholder">
+              <strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong>
+              <p>${escapeHtml(ui.videoPlaceholderDesc)}</p>
+              ${sharedVideoUrl ? `<p class="meta-mono">Video-URL: ${escapeHtml(sharedVideoUrl)}</p>` : ''}
+            </div>
           </section>`
         : '';
 
@@ -199,6 +256,7 @@ export function buildStandaloneEditionHtml(
     .join('\n');
 
   const serializedImages = JSON.stringify(sharedImages).replace(/</g, '\\u003c');
+  const serializedVideo = JSON.stringify(sharedVideoUrl || '').replace(/</g, '\\u003c');
 
   return `<!doctype html>
 <html lang="${langMeta.htmlLang}" data-edition-lang="${edition.lang}">
@@ -209,19 +267,29 @@ export function buildStandaloneEditionHtml(
   <meta name="description" content="${escapeHtml(edition.metaDescription)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+Thai:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root { --paper:#F8F5EE; --tint:#EFECE3; --ink:#161412; --muted:#524B42; --rule:#CBC4B6; --accent:#8B1E24; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Source Serif 4',Georgia,serif; line-height:1.65; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Source Serif 4','Noto Serif Thai','Noto Serif SC',Georgia,serif; line-height:1.65; }
     .page { max-width:1360px; margin:0 auto; padding:16px 24px 48px; }
-    .flag-bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:12px; }
-    .flag-link { text-decoration:none; color:var(--muted); padding:4px 8px; border:1px solid transparent; }
+    .flag-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:12px; }
+    .flag-list { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .flag-link { display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--muted); padding:4px 8px; border:1px solid transparent; transition:background .15s,border-color .15s; }
+    .flag-link:hover { background:var(--tint); color:var(--ink); }
     .flag-link.is-active { border-color:var(--accent); background:var(--tint); color:var(--ink); font-weight:700; box-shadow:inset 0 -2px 0 var(--accent); }
+    .flag-img { width:18px; height:12px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); flex-shrink:0; }
+    .bar-actions { display:flex; align-items:center; gap:8px; }
+    .print-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; background:var(--accent); color:var(--paper); border:0; padding:6px 12px; cursor:pointer; }
+    .print-btn:hover { background:#6E161B; }
     .masthead { text-align:center; padding:20px 0 14px; border-bottom:3px solid var(--ink); }
-    .masthead-meta { display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .masthead-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); text-transform:uppercase; }
     .masthead h1 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(2.4rem,5vw,4.3rem); margin:8px 0 4px; letter-spacing:.04em; line-height:1; }
-    .masthead-sub { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.2em; color:var(--accent); font-weight:700; }
+    .masthead-sub { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.2em; color:var(--accent); font-weight:700; text-transform:uppercase; }
+    .rubric-nav { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; padding:10px 4px; border-bottom:1px solid var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .rubric-nav a { text-decoration:none; color:var(--ink); }
+    .rubric-nav a:hover { color:var(--accent); text-decoration:underline; }
+    .nav-sep { color:#ADA596; font-weight:400; }
     .front-weather { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; padding:12px; margin:16px 0 24px; background:var(--tint); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
     .weather-city { font-weight:700; font-size:13px; }
     .weather-temp { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; }
@@ -231,6 +299,7 @@ export function buildStandaloneEditionHtml(
     .rubric-head h2 { font-family:'Playfair Display',serif; font-size:28px; margin:0; }
     .rubric-sub { font-style:italic; font-size:13px; color:var(--muted); margin:2px 0 0; }
     .rubric-weather { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:12px; background:var(--tint); border:1px solid var(--rule); margin-bottom:18px; font-size:12px; }
+    .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
@@ -246,9 +315,16 @@ export function buildStandaloneEditionHtml(
     .pullquote { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:10px 14px; margin:14px 0; font-family:'Playfair Display',serif; font-style:italic; font-size:18px; text-align:center; }
     .photo-slot { margin:12px 0; }
     .photo-slot img { width:100%; display:block; border:1px solid var(--ink); }
-    .ph-frame { border:1px dashed #8A8275; background:#F4F1E9; padding:24px; text-align:center; }
+    .ph-frame { border:1px dashed #8A8275; background:#F4F1E9; padding:22px; text-align:center; }
+    .ph-path { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin:6px 0 0; }
     .prompt-box { background:#E9E4D8; border:1px solid var(--rule); border-top:0; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }
+    .slot-editor { margin-top:8px; padding:8px 10px; background:var(--tint); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:11px; }
+    .slot-editor-label { display:block; margin-bottom:5px; color:var(--muted); font-weight:600; }
+    .slot-editor-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .slot-editor-input { flex:1 1 180px; padding:5px 8px; border:1px solid #9A9184; background:#fff; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .slot-editor-btn { padding:5px 10px; background:var(--ink); color:var(--paper); border:0; font-size:11px; font-weight:600; cursor:pointer; }
+    .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
     .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
@@ -260,6 +336,7 @@ export function buildStandaloneEditionHtml(
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
     .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
     .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
     .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
@@ -268,7 +345,7 @@ export function buildStandaloneEditionHtml(
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
-      .flag-bar { display:none !important; }
+      .flag-bar, .rubric-nav, .no-print { display:none !important; }
       .rubric { page-break-before:auto; }
       article, figure, aside { break-inside:avoid; }
     }
@@ -278,18 +355,30 @@ export function buildStandaloneEditionHtml(
   <div class="page">
     <!-- FLAGGENAUSWAHL: Zum manuellen Anpassen der aktiven Sprache einfach class="is-active" und data-active-lang verschieben -->
     <nav class="flag-bar" aria-label="${escapeHtml(ui.languageBarLabel)}">
-      <div>${flagLinksHtml}</div>
-      <div>${escapeHtml(ui.dateLine)}</div>
+      <div class="flag-list">
+        ${flagLinksHtml}
+      </div>
+      <div class="bar-actions">
+        <span class="meta-mono">${escapeHtml(ui.dateLine)}</span>
+        <button type="button" class="print-btn no-print" onclick="window.print()">${escapeHtml(ui.printPdfButton)}</button>
+      </div>
     </nav>
 
     <header class="masthead">
       <div class="masthead-meta">
         <span>${escapeHtml(ui.issueLine)}</span>
+        <span>${escapeHtml(ui.editorInChiefLine)}</span>
         <span>${escapeHtml(ui.dateLine)}</span>
       </div>
       <h1>${escapeHtml(ui.mastheadTitle)}</h1>
       <div class="masthead-sub">${escapeHtml(ui.mastheadSubtitle)}</div>
     </header>
+
+    <nav class="rubric-nav" aria-label="Rubriken">
+      ${rubricNavHtml}
+      <span class="nav-sep" aria-hidden="true">·</span>
+      <a href="#impressum">${escapeHtml(ui.impressumHeading)}</a>
+    </nav>
 
     <section class="front-weather">${frontWeatherHtml}</section>
 
@@ -298,6 +387,7 @@ export function buildStandaloneEditionHtml(
     <footer id="impressum">
       <h2>${escapeHtml(ui.impressumHeading)}</h2>
       <div class="ai-notice">${escapeHtml(ui.impressumAiNotice)}</div>
+      <p><strong>${escapeHtml(ui.editorInChiefLine)}</strong></p>
       <p>${escapeHtml(ui.impressumLegalIntro)}<br>
       <strong>Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo.de</strong></p>
       <p>${escapeHtml(ui.impressumDisclaimerText)}</p>
@@ -305,30 +395,115 @@ export function buildStandaloneEditionHtml(
     </footer>
   </div>
 
-  <!-- GEMEINSAME BILD-SYNCHRONISATION FÜR ALLE 7 HTML-AUSGABEN -->
+  <!-- ZENTRALE MEDIEN-DATEI (einmal in shared-media.js oder in der deutschen Ausgabe gepflegt -> gilt für alle 7 HTML-Dateien) -->
+  <script src="shared-media.js"></script>
   <script>
     (function () {
       var EMBEDDED_MEDIA = ${serializedImages};
+      var EMBEDDED_VIDEO = ${serializedVideo};
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
       var VIDEO_KEY = '${SHARED_VIDEO_STORAGE_KEY}';
-      var merged = Object.assign({}, EMBEDDED_MEDIA);
-      try {
-        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        Object.assign(merged, saved);
-      } catch (e) {}
-      document.querySelectorAll('[data-slot-id]').forEach(function (fig) {
-        var id = fig.getAttribute('data-slot-id');
-        var url = merged[id];
-        if (url) {
+      var fileConfig = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.images) || {};
+      var fileVideo = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.videoUrl) || '';
+
+      function isSafeImg(src) {
+        if (!src || typeof src !== 'string') return false;
+        var s = src.trim();
+        if (!s || s.indexOf('..') !== -1) return false;
+        return /^(\\/|img\\/|\\.\\/img\\/|https?:\\/\\/|data:image\\/)/i.test(s);
+      }
+
+      function readSaved() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function renderSlots() {
+        var merged = Object.assign({}, fileConfig, EMBEDDED_MEDIA, readSaved());
+        document.querySelectorAll('[data-slot-id]').forEach(function (fig) {
+          var id = fig.getAttribute('data-slot-id');
+          var rawUrl = merged[id];
+          var url = isSafeImg(rawUrl) ? rawUrl.trim() : '';
           var live = fig.querySelector('.photo-live');
           var ph = fig.querySelector('.photo-placeholder');
           var img = live && live.querySelector('img');
-          if (img) img.src = url;
-          if (live) live.style.display = 'block';
-          if (ph) ph.style.display = 'none';
+          var clearBtn = fig.querySelector('[data-clear-slot]');
+          var input = fig.querySelector('.slot-editor-input');
+          if (url) {
+            if (img) img.src = url;
+            if (live) live.style.display = 'block';
+            if (ph) ph.style.display = 'none';
+            if (clearBtn) clearBtn.style.display = 'inline-block';
+            if (input && !input.value) input.value = url;
+          } else {
+            if (live) live.style.display = 'none';
+            if (ph) ph.style.display = 'block';
+            if (clearBtn) clearBtn.style.display = 'none';
+          }
+        });
+      }
+
+      function renderVideo() {
+        var savedVideo = '';
+        try { savedVideo = localStorage.getItem(VIDEO_KEY) || ''; } catch (e) {}
+        var raw = (savedVideo || EMBEDDED_VIDEO || fileVideo || '').trim();
+        var section = document.querySelector('[data-video-slot]');
+        if (!section || !raw || !/^https?:\\/\\//i.test(raw)) return;
+        var live = section.querySelector('.video-live');
+        var ph = section.querySelector('.video-placeholder');
+        if (!live || !ph) return;
+        var yt = raw.match(/(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/)([a-zA-Z0-9_-]+)/);
+        live.textContent = '';
+        if (yt) {
+          var iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt[1]);
+          iframe.allowFullscreen = true;
+          iframe.title = 'Thailand Aktuell Video';
+          live.appendChild(iframe);
+        } else if (/\\.(mp4|webm|ogg)(\\?.*)?$/i.test(raw)) {
+          var vid = document.createElement('video');
+          vid.src = raw;
+          vid.controls = true;
+          live.appendChild(vid);
+        } else {
+          return;
+        }
+        live.style.display = 'block';
+        ph.style.display = 'none';
+      }
+
+      document.querySelectorAll('[data-slot-editor]').forEach(function (form) {
+        var id = form.getAttribute('data-slot-editor');
+        var input = form.querySelector('.slot-editor-input');
+        var clearBtn = form.querySelector('[data-clear-slot]');
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var val = input ? input.value.trim() : '';
+          if (!isSafeImg(val)) return;
+          var saved = readSaved();
+          saved[id] = val;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+          renderSlots();
+        });
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            var saved = readSaved();
+            delete saved[id];
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+            if (input) input.value = '';
+            renderSlots();
+          });
         }
       });
-      void VIDEO_KEY;
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {
+          renderSlots();
+          renderVideo();
+        }
+      });
+
+      renderSlots();
+      renderVideo();
     })();
   </script>
 </body>

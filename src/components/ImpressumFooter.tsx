@@ -37,6 +37,9 @@ export function ImpressumFooter({ activeLang, ui }: ImpressumFooterProps) {
             {ui.impressumResponsibleLabel}
           </h3>
           <p className="text-[#524B42] mb-2">{ui.impressumLegalIntro}</p>
+          <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#161412] mb-1.5">
+            {ui.editorInChiefLine}
+          </p>
           <address className="not-italic font-semibold text-[#161412] space-y-0.5">
             <p>Stephan Schmidt</p>
             <p>Liebigstraße 29</p>

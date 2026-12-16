@@ -1,0 +1,211 @@
+import JSZip from 'jszip';
+import { EDITIONS } from '../data/editions/index';
+import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
+import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
+
+export interface DecodedImageBinary {
+  ext: string;
+  bytes: Uint8Array;
+}
+
+export interface ZipMediaMapping {
+  /** Clean relative paths (e.g. 'img/photo_nat_cremation.jpg') written into all 7 HTML files & shared-media.js */
+  htmlPaths: Partial<Record<MediaSlotId, string>>;
+  /** Real image files extracted from uploaded data URLs to be written inside /img/ in the ZIP */
+  extractedFiles: Array<{ filename: string; bytes: Uint8Array }>;
+}
+
+export interface StaticZipAssets {
+  cartoonBytes?: Uint8Array | null;
+  flags: Partial<Record<LangCode, string>>;
+  readmeText?: string;
+  /** Real image files already persisted in /img/ on disk (filename -> bytes) */
+  diskPhotos?: Record<string, Uint8Array>;
+}
+
+function decodeBase64ToBytes(base64: string): Uint8Array {
+  const cleaned = base64.replace(/\s+/g, '');
+  if (typeof atob === 'function') {
+    const binary = atob(cleaned);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+  return new Uint8Array(Buffer.from(cleaned, 'base64'));
+}
+
+export function dataUrlToBinary(dataUrl: string): DecodedImageBinary | null {
+  const match = dataUrl.trim().match(/^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!match) return null;
+  const rawExt = match[1].toLowerCase();
+  const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+  try {
+    const bytes = decodeBase64ToBytes(match[2]);
+    if (bytes.byteLength === 0) return null;
+    return { ext, bytes };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Converts uploaded browser images (data URLs from localStorage) into clean `/img/<slotId>.<ext>` files
+ * so every exported HTML file stays lightweight and links directly into the `/img/` folder.
+ */
+export function prepareZipMediaMapping(
+  sharedImages: Partial<Record<MediaSlotId, string>>
+): ZipMediaMapping {
+  const htmlPaths: Partial<Record<MediaSlotId, string>> = {};
+  const extractedFiles: Array<{ filename: string; bytes: Uint8Array }> = [];
+
+  for (const [rawKey, rawVal] of Object.entries(sharedImages)) {
+    const slotId = rawKey as MediaSlotId;
+    const val = typeof rawVal === 'string' ? rawVal.trim() : '';
+    if (!val) continue;
+
+    const decoded = dataUrlToBinary(val);
+    if (decoded) {
+      const filename = `${slotId}.${decoded.ext}`;
+      htmlPaths[slotId] = `img/${filename}`;
+      extractedFiles.push({ filename, bytes: decoded.bytes });
+    } else if (val.startsWith('/img/')) {
+      htmlPaths[slotId] = val.slice(1);
+    } else {
+      htmlPaths[slotId] = val;
+    }
+  }
+
+  return { htmlPaths, extractedFiles };
+}
+
+/**
+ * Builds a complete, ready-to-upload static newspaper ZIP package containing:
+ * - All 7 linked HTML editions (`thailand-aktuell-de.html` .. `thailand-aktuell-es.html`)
+ * - Central `shared-media.js` pointing cleanly into `img/`
+ * - `/img/` folder with all uploaded Nano Banana photos as real image files + cartoon.jpg + 7 flag SVGs
+ */
+export function buildWebPackageZip(
+  sharedImages: Partial<Record<MediaSlotId, string>>,
+  sharedVideoUrl: string,
+  staticAssets: StaticZipAssets
+): { zip: JSZip; extractedPhotoCount: number } {
+  const zip = new JSZip();
+  const imgFolder = zip.folder('img');
+  const { htmlPaths, extractedFiles } = prepareZipMediaMapping(sharedImages);
+  const includedPhotoNames = new Set<string>();
+
+  if (imgFolder) {
+    if (staticAssets.cartoonBytes && staticAssets.cartoonBytes.byteLength > 0) {
+      imgFolder.file('cartoon.jpg', staticAssets.cartoonBytes);
+    }
+    for (const lang of LANGUAGES) {
+      const svg = staticAssets.flags[lang.code];
+      if (svg) {
+        imgFolder.file(`flag-${lang.code}.svg`, svg);
+      }
+    }
+    if (staticAssets.readmeText) {
+      imgFolder.file('README.txt', staticAssets.readmeText);
+    }
+    if (staticAssets.diskPhotos) {
+      for (const [filename, bytes] of Object.entries(staticAssets.diskPhotos)) {
+        if (bytes.byteLength > 0) {
+          imgFolder.file(filename, bytes);
+          includedPhotoNames.add(filename);
+        }
+      }
+    }
+    for (const file of extractedFiles) {
+      imgFolder.file(file.filename, file.bytes);
+      includedPhotoNames.add(file.filename);
+    }
+  }
+
+  zip.file('shared-media.js', buildSharedMediaScript(htmlPaths, sharedVideoUrl));
+
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const html = buildStandaloneEditionHtml(edition, htmlPaths, sharedVideoUrl);
+    zip.file(`thailand-aktuell-${lang.code}.html`, html);
+  }
+
+  return { zip, extractedPhotoCount: includedPhotoNames.size };
+}
+
+async function fetchStaticAssetsFromOrigin(
+  sharedImages: Partial<Record<MediaSlotId, string>>
+): Promise<StaticZipAssets> {
+  const flags: Partial<Record<LangCode, string>> = {};
+  const diskPhotos: Record<string, Uint8Array> = {};
+  let cartoonBytes: Uint8Array | null = null;
+  let readmeText: string | undefined;
+
+  const photoPathsToFetch = new Set<string>();
+  for (const rawVal of Object.values(sharedImages)) {
+    if (typeof rawVal !== 'string') continue;
+    const trimmed = rawVal.trim();
+    if (/^\/?img\/[a-zA-Z0-9._-]+$/i.test(trimmed)) {
+      const filename = trimmed.replace(/^\/?img\//i, '');
+      if (filename && filename !== 'cartoon.jpg') {
+        photoPathsToFetch.add(filename);
+      }
+    }
+  }
+
+  const tasks: Promise<void>[] = [
+    fetch('/img/cartoon.jpg')
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (buf) cartoonBytes = new Uint8Array(buf);
+      })
+      .catch(() => {}),
+    fetch('/img/README.txt')
+      .then((res) => (res.ok ? res.text() : undefined))
+      .then((txt) => {
+        if (txt) readmeText = txt;
+      })
+      .catch(() => {}),
+    ...LANGUAGES.map((lang) =>
+      fetch(`/img/flag-${lang.code}.svg`)
+        .then((res) => (res.ok ? res.text() : undefined))
+        .then((svg) => {
+          if (svg) flags[lang.code] = svg;
+        })
+        .catch(() => {})
+    ),
+    ...Array.from(photoPathsToFetch).map((filename) =>
+      fetch(`/img/${encodeURIComponent(filename)}`)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((buf) => {
+          if (buf) diskPhotos[filename] = new Uint8Array(buf);
+        })
+        .catch(() => {})
+    ),
+  ];
+
+  await Promise.all(tasks);
+  return { cartoonBytes, flags, readmeText, diskPhotos };
+}
+
+export async function downloadWebPackageZip(
+  sharedImages: Partial<Record<MediaSlotId, string>>,
+  sharedVideoUrl: string
+): Promise<{ extractedPhotoCount: number; filename: string }> {
+  const staticAssets = await fetchStaticAssetsFromOrigin(sharedImages);
+  const { zip, extractedPhotoCount } = buildWebPackageZip(sharedImages, sharedVideoUrl, staticAssets);
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  const filename = 'thailand-aktuell-ausgabe-5.zip';
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  return { extractedPhotoCount, filename };
+}

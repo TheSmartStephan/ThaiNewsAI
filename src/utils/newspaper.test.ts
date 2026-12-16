@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
 import { EDITIONS, resolveActiveLang } from '../data/editions/index';
 import {
   NANO_BANANA_PROMPTS,
@@ -10,7 +14,10 @@ import {
   saveSharedVideo,
 } from '../data/sharedMedia';
 import { LANGUAGES, type RubricId } from '../data/types';
-import { buildStandaloneEditionHtml } from './htmlExporter';
+import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
+import { listArchivedIssues, syncCurrentIssueArchive } from './issueArchive';
+import { isValidImageMagicBytes, readDiskMediaState, syncMediaToDisk } from './mediaDiskStore';
+import { buildWebPackageZip, dataUrlToBinary, prepareZipMediaMapping } from './zipExporter';
 
 function createMemoryStorage() {
   const map = new Map<string, string>();
@@ -51,6 +58,14 @@ test('all 7 language editions exist with strict 8-rubric structure and 5 article
       assert.equal(rubric.weather.days.length, 3, `${lang.code}/${rubric.id} should have 3-day weather`);
     }
     assert.equal(edition.rubrics[0].includeVideoPlaceholder, true);
+    assert.match(edition.ui.issueLine, /5/, `${lang.code} issueLine must reference Issue No. 5`);
+    assert.match(
+      edition.ui.editorInChiefLine,
+      /Stephan Schmidt/,
+      `${lang.code} editorInChiefLine must credit Stephan Schmidt`
+    );
+    assert.match(edition.ui.dateLine, /16/, `${lang.code} dateLine must reference December 16`);
+    assert.match(edition.metaTitle, /16/, `${lang.code} metaTitle must reference December 16`);
     assert.match(
       edition.ui.impressumAiNotice,
       /Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft\./
@@ -58,21 +73,61 @@ test('all 7 language editions exist with strict 8-rubric structure and 5 article
   }
 });
 
-test('German master edition has substantial articles (~8-12 sentences each) and all Nano Banana prompts', () => {
+test('all 7 editions have unabridged full-length articles and matching photoSlotId/spanTwoColumns layout', () => {
   const de = EDITIONS.de;
-  for (const rubric of de.rubrics) {
-    for (const article of rubric.articles) {
-      const fullText = article.paragraphs.join(' ');
-      const sentences = fullText.split(/[.!?]+/).filter((s) => s.trim().length > 12);
-      assert.ok(
-        sentences.length >= 8,
-        `German article ${article.id} has only ${sentences.length} sentences`
-      );
-      if (article.photoSlotId) {
-        assert.ok(
-          NANO_BANANA_PROMPTS[article.photoSlotId].length > 40,
-          `Missing English Nano Banana prompt for ${article.photoSlotId}`
+  // Script-aware minimum character thresholds matching ~10-sentence German articles
+  const minCharsByLang: Record<string, number> = {
+    de: 1100,
+    en: 1000,
+    fr: 1000,
+    es: 1000,
+    ru: 950,
+    th: 900,
+    zh: 360,
+  };
+
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const minChars = minCharsByLang[lang.code];
+    for (let rIdx = 0; rIdx < de.rubrics.length; rIdx++) {
+      const deRubric = de.rubrics[rIdx];
+      const rubric = edition.rubrics[rIdx];
+      for (let aIdx = 0; aIdx < deRubric.articles.length; aIdx++) {
+        const deArticle = deRubric.articles[aIdx];
+        const article = rubric.articles[aIdx];
+        assert.equal(article.id, deArticle.id, `Article ID mismatch in ${lang.code}`);
+        assert.equal(
+          article.photoSlotId,
+          deArticle.photoSlotId,
+          `photoSlotId mismatch for ${lang.code}/${article.id}`
         );
+        assert.equal(
+          Boolean(article.spanTwoColumns),
+          Boolean(deArticle.spanTwoColumns),
+          `spanTwoColumns mismatch for ${lang.code}/${article.id}`
+        );
+        assert.ok(
+          article.paragraphs.length >= 2,
+          `${lang.code}/${article.id} should have at least 2 full paragraphs`
+        );
+        const fullText = article.paragraphs.join(' ');
+        assert.ok(
+          fullText.length >= minChars,
+          `${lang.code}/${article.id} is too short (${fullText.length} chars, expected >= ${minChars})`
+        );
+        if (lang.code === 'de') {
+          const sentences = fullText.split(/[.!?]+/).filter((s) => s.trim().length > 12);
+          assert.ok(
+            sentences.length >= 8,
+            `German article ${article.id} has only ${sentences.length} sentences`
+          );
+        }
+        if (article.photoSlotId) {
+          assert.ok(
+            NANO_BANANA_PROMPTS[article.photoSlotId].length > 40,
+            `Missing English Nano Banana prompt for ${article.photoSlotId}`
+          );
+        }
       }
     }
   }
@@ -102,6 +157,8 @@ test('shared media persistence saves, syncs across editions, and clears cleanly'
 test('URL sanitizers accept safe media URLs and reject javascript: injection', () => {
   assert.equal(isSafeImageSource('https://example.com/a.jpg'), true);
   assert.equal(isSafeImageSource('/src/assets/images/test.jpg'), true);
+  assert.equal(isSafeImageSource('img/photo_nat_cremation.jpg'), true);
+  assert.equal(isSafeImageSource('img/../secret.txt'), false);
   assert.equal(isSafeImageSource('data:image/jpeg;base64,abc123'), true);
   assert.equal(isSafeImageSource('javascript:alert(1)'), false);
 
@@ -112,11 +169,16 @@ test('URL sanitizers accept safe media URLs and reject javascript: injection', (
   assert.equal(normalizeEmbedVideoUrl('javascript:alert(1)'), null);
 });
 
-test('standalone HTML exporter outputs valid linked broadsheet HTML and hides prompt when image is present', () => {
+test('standalone HTML exporter outputs valid linked broadsheet HTML with /img assets and hides prompt when image is present', () => {
   const htmlWithoutPhoto = buildStandaloneEditionHtml(EDITIONS.de, {}, '');
   assert.match(htmlWithoutPhoto, /THAILAND AKTUELL/);
+  assert.match(htmlWithoutPhoto, /Ausgabe Nr\. 5/);
+  assert.match(htmlWithoutPhoto, /Chefredakteur: Stephan Schmidt/);
   assert.match(htmlWithoutPhoto, /Stephan Schmidt, Liebigstraße 29, 30163 Hannover, stephan@trindo\.de/);
   assert.match(htmlWithoutPhoto, /thailand-aktuell-th\.html/);
+  assert.match(htmlWithoutPhoto, /img\/flag-de\.svg/);
+  assert.match(htmlWithoutPhoto, /img\/cartoon\.jpg/);
+  assert.match(htmlWithoutPhoto, /src="shared-media\.js"/);
   assert.match(htmlWithoutPhoto, /data-active-lang="de"/);
 
   const htmlWithPhoto = buildStandaloneEditionHtml(
@@ -125,6 +187,173 @@ test('standalone HTML exporter outputs valid linked broadsheet HTML and hides pr
     'https://www.youtube.com/watch?v=test123'
   );
   assert.match(htmlWithPhoto, /data-active-lang="en"/);
+  assert.match(htmlWithPhoto, /Issue No\. 5/);
+  assert.match(htmlWithPhoto, /Editor-in-Chief: Stephan Schmidt/);
   assert.match(htmlWithPhoto, /src="\/images\/custom\.jpg"/);
   assert.match(htmlWithPhoto, /class="photo-placeholder" style="display:none"/);
+
+  const mediaScript = buildSharedMediaScript({ photo_nat_cremation: 'img/photo_nat_cremation.jpg' }, '');
+  assert.match(mediaScript, /window\.THAILAND_AKTUELL_MEDIA/);
+  assert.match(mediaScript, /img\/photo_nat_cremation\.jpg/);
+});
+
+test('generated static HTML editions, shared-media.js, and /img assets exist in project root', () => {
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  assert.ok(fs.existsSync(path.join(rootDir, 'img/cartoon.jpg')), 'Missing /img/cartoon.jpg');
+  assert.ok(fs.existsSync(path.join(rootDir, 'shared-media.js')), 'Missing /shared-media.js');
+  for (const lang of LANGUAGES) {
+    assert.ok(fs.existsSync(path.join(rootDir, `img/flag-${lang.code}.svg`)), `Missing /img/flag-${lang.code}.svg`);
+    const staticHtmlPath = path.join(rootDir, `thailand-aktuell-${lang.code}.html`);
+    assert.ok(fs.existsSync(staticHtmlPath), `Missing /thailand-aktuell-${lang.code}.html`);
+    const content = fs.readFileSync(staticHtmlPath, 'utf8');
+    assert.match(content, new RegExp(`data-active-lang="${lang.code}"`));
+    assert.match(content, /src="img\/cartoon\.jpg"/);
+    assert.match(content, /src="shared-media\.js"/);
+    const inlineScriptMatch = content.match(/<script>([\s\S]*?)<\/script>/);
+    assert.ok(inlineScriptMatch, `Missing inline sync script in thailand-aktuell-${lang.code}.html`);
+    assert.doesNotThrow(
+      () => new vm.Script(inlineScriptMatch[1]),
+      `Inline script syntax error in thailand-aktuell-${lang.code}.html`
+    );
+  }
+});
+
+test('ZIP web package extracts uploaded base64 photos into /img and links all 7 HTML files cleanly', async () => {
+  const sampleDataUrl = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==';
+  const decoded = dataUrlToBinary(sampleDataUrl);
+  assert.ok(decoded);
+  assert.equal(decoded.ext, 'jpg');
+  assert.ok(decoded.bytes.byteLength > 20);
+
+  const mapping = prepareZipMediaMapping({
+    photo_nat_cremation: sampleDataUrl,
+    photo_bkk_rattanakosin: '/img/photo_bkk_rattanakosin.jpg',
+  });
+  assert.equal(mapping.htmlPaths.photo_nat_cremation, 'img/photo_nat_cremation.jpg');
+  assert.equal(mapping.htmlPaths.photo_bkk_rattanakosin, 'img/photo_bkk_rattanakosin.jpg');
+  assert.equal(mapping.extractedFiles.length, 1);
+  assert.equal(mapping.extractedFiles[0].filename, 'photo_nat_cremation.jpg');
+
+  const { zip, extractedPhotoCount } = buildWebPackageZip(
+    { photo_nat_cremation: sampleDataUrl },
+    '',
+    {
+      cartoonBytes: new Uint8Array([1, 2, 3]),
+      flags: { de: '<svg></svg>', en: '<svg></svg>' },
+      readmeText: 'README',
+    }
+  );
+  assert.equal(extractedPhotoCount, 1);
+  assert.ok(zip.file('img/photo_nat_cremation.jpg'), 'Missing extracted photo in ZIP /img');
+  assert.ok(zip.file('img/cartoon.jpg'), 'Missing cartoon.jpg in ZIP /img');
+  assert.ok(zip.file('img/flag-de.svg'), 'Missing flag-de.svg in ZIP /img');
+  assert.ok(zip.file('shared-media.js'), 'Missing shared-media.js in ZIP');
+
+  const deHtml = await zip.file('thailand-aktuell-de.html')?.async('string');
+  const enHtml = await zip.file('thailand-aktuell-en.html')?.async('string');
+  const sharedJs = await zip.file('shared-media.js')?.async('string');
+  assert.ok(deHtml && enHtml && sharedJs);
+  assert.match(deHtml, /src="img\/photo_nat_cremation\.jpg"/);
+  assert.match(enHtml, /src="img\/photo_nat_cremation\.jpg"/);
+  assert.doesNotMatch(enHtml, /data:image\/jpeg;base64/, 'ZIP HTML should link /img file instead of inline base64');
+  assert.match(sharedJs, /photo_nat_cremation: "img\/photo_nat_cremation\.jpg"/);
+});
+
+test('mediaDiskStore persists valid uploaded photos to /img, updates all 7 static HTMLs, rejects invalid payloads, and deletes cleanly', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thailand-aktuell-test-'));
+  const validJpegDataUrl =
+    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==';
+
+  try {
+    // Valid JPEG save writes real file into /img/, updates shared-media.js and all 7 HTML editions
+    const saved = syncMediaToDisk(tmpDir, {
+      images: { photo_nat_cremation: validJpegDataUrl },
+      videoUrl: 'https://www.youtube.com/watch?v=test123',
+    });
+    assert.equal(saved.clientImages.photo_nat_cremation, '/img/photo_nat_cremation.jpg');
+    assert.equal(saved.staticImages.photo_nat_cremation, 'img/photo_nat_cremation.jpg');
+    assert.ok(fs.existsSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg')));
+
+    const enStatic = fs.readFileSync(path.join(tmpDir, 'thailand-aktuell-en.html'), 'utf8');
+    assert.match(enStatic, /src="img\/photo_nat_cremation\.jpg"/);
+    assert.match(enStatic, /class="photo-placeholder" style="display:none"/);
+
+    // Reading back from disk detects the saved file and videoUrl
+    const reread = readDiskMediaState(tmpDir);
+    assert.equal(reread.clientImages.photo_nat_cremation, '/img/photo_nat_cremation.jpg');
+    assert.equal(reread.videoUrl, 'https://www.youtube.com/watch?v=test123');
+
+    // Security rejections: unknown slot, path traversal, non-image magic bytes, javascript: video
+    assert.throws(() => syncMediaToDisk(tmpDir, { images: { '../evil': validJpegDataUrl } }));
+    const fakeJpeg = `data:image/jpeg;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`;
+    assert.throws(() => syncMediaToDisk(tmpDir, { images: { photo_nat_cremation: fakeJpeg } }));
+    assert.throws(() => syncMediaToDisk(tmpDir, { videoUrl: 'javascript:alert(1)' }));
+    assert.equal(isValidImageMagicBytes('jpg', new Uint8Array([0x3c, 0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0, 0, 0, 0, 0])), false);
+
+    // Removal deletes the file from /img/ and clears shared-media.js
+    const removed = syncMediaToDisk(tmpDir, { images: { photo_nat_cremation: null } });
+    assert.equal(removed.clientImages.photo_nat_cremation, undefined);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg')), false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting previous issues', () => {
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/index.html')), 'Missing /ausgaben/ausgabe-5/index.html');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing /ausgaben/ausgabe-5/shared-media.js');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-5/img/cartoon.jpg');
+  for (const lang of LANGUAGES) {
+    assert.ok(
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/thailand-aktuell-${lang.code}.html`)),
+      `Missing archived HTML for ${lang.code}`
+    );
+    assert.ok(
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/img/flag-${lang.code}.svg`)),
+      `Missing archived flag for ${lang.code}`
+    );
+  }
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thailand-aktuell-archive-'));
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'img'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg'), Buffer.from('issue-5-photo'));
+
+    syncCurrentIssueArchive(
+      tmpDir,
+      { photo_nat_cremation: 'img/photo_nat_cremation.jpg' },
+      'https://youtu.be/issue5video',
+      { issueNumber: 5, slug: 'ausgabe-5', dateLine: 'Mittwoch, 16. Dezember 2026' }
+    );
+
+    // Now simulate creating Issue 6 with a different photo in root /img/
+    fs.writeFileSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg'), Buffer.from('issue-6-photo'));
+    syncCurrentIssueArchive(
+      tmpDir,
+      { photo_nat_cremation: 'img/photo_nat_cremation.jpg' },
+      'https://youtu.be/issue6video',
+      { issueNumber: 6, slug: 'ausgabe-6', dateLine: 'Donnerstag, 17. Dezember 2026' }
+    );
+
+    // Issue 5 folder & photo must remain completely untouched
+    const issue5Photo = fs.readFileSync(path.join(tmpDir, 'ausgaben/ausgabe-5/img/photo_nat_cremation.jpg'), 'utf8');
+    const issue6Photo = fs.readFileSync(path.join(tmpDir, 'ausgaben/ausgabe-6/img/photo_nat_cremation.jpg'), 'utf8');
+    assert.equal(issue5Photo, 'issue-5-photo');
+    assert.equal(issue6Photo, 'issue-6-photo');
+
+    const listed = listArchivedIssues(tmpDir);
+    assert.deepEqual(
+      listed.map((i) => i.slug),
+      ['ausgabe-6', 'ausgabe-5']
+    );
+
+    const indexHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/index.html'), 'utf8');
+    assert.match(indexHtml, /ausgabe-6\/thailand-aktuell-de\.html/);
+    assert.match(indexHtml, /ausgabe-5\/thailand-aktuell-de\.html/);
+    assert.ok(indexHtml.indexOf('Ausgabe Nr. 6') < indexHtml.indexOf('Ausgabe Nr. 5'));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
