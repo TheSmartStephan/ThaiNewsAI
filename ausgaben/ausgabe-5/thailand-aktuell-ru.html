@@ -42,7 +42,9 @@
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -67,21 +69,45 @@
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
@@ -191,7 +217,7 @@
             <div>Сухой воздух, ясно (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Особый выходной и государственная церемония</span> · Бангкок · Политическая редакция</div>
@@ -249,7 +275,95 @@
               <div class="article-body"><p><strong class="dateline">Бангкок —</strong> Годами тайский туристический сбор висел на горизонте словно тропическая гроза — его объявляли, откладывали, переименовывали и снова отправляли в долгий ящик, но теперь кабинет министров наконец поставил под ним официальную печать. Как сообщают Der Farang, Khaosod English и ScandAsia, во вторник правительство формально утвердило единый въездной сбор для иностранных гостей в размере 450 батов. Примерно двенадцать евро пойдут не только на модернизацию инфраструктуры и достопримечательностей, но и на базовую туристическую страховку с ограниченным сроком действия. Приятная новость для частых путешественников и региональных пассажиров — правило многократного въезда: в течение тридцати дней после первой оплаты можно выезжать из страны и возвращаться сколько угодно раз без повторного платежа.</p>
 <p>Впрочем, кошельки отпускников пострадают не сию секунду, ведь ведомства оставили себе время на плавный запуск. Первый этап стартует лишь спустя 180 дней после публикации указа в Королевской газете и затронет исключительно авиапассажиров. Тем, кто прибывает через сухопутные границы или по морю, подарили ещё целый год отсрочки, прежде чем сбор доберётся и туда. От уплаты освобождаются дипломаты, маленькие дети, а также иностранцы с действующим тайским разрешением на работу. На форумах экспатов уже с улыбкой спорят, растворится ли сбор незаметно в цене авиабилета или породит в аэропортах совершенно новую культуру очередей. Туротрасль отреагировала спокойно и прежде всего надеется, что встроенная страховка резко сократит неловкие сборы пожертвований после аварий незастрахованных туристов на скутерах.</p></div>
             </article>
-
+          </div>
+          
+    <aside class="markets-banner" aria-label="Биржа, валюты и сырьё">
+      <div class="markets-head">
+        <h3>Биржа, валюты и сырьё</h3>
+        <p class="meta-mono">Ориентиры Бангкока · 16.12.2026 (SET, BOT, GTA, EPPO)</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>Фондовая биржа Таиланда</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">SET</span> Индекс SET (Бангкок)</div>
+          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">SET50</span> SET50 Голубые фишки</div>
+          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
+        </div>
+          <h4 class="markets-sub-h4">Золото и нефть</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">GOLD TH</span> Тайское золото (96,5% / 1 бат)</div>
+          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">XAU/USD</span> Мировое золото (унция)</div>
+          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">BRENT</span> Нефть Brent (баррель)</div>
+          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col">
+          <h4>Курсы валют (бат)</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">EUR/THB</span> 1 Евро</div>
+          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">USD/THB</span> 1 Доллар США</div>
+          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CHF/THB</span> 1 Швейцарский франк</div>
+          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">GBP/THB</span> 1 Британский фунт</div>
+          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CNY/THB</span> 1 Китайский юань</div>
+          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">RUB/THB</span> 1 Российский рубль</div>
+          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>Топливо (Бангкок)</h4>
+            
+        <div class="market-row">
+          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
+          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">G91</span> Gasohol 91</div>
+          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">E20</span> Gasohol E20</div>
+          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">DIESEL</span> Дизель B7 Стандарт</div>
+          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+          </div>
+          <p class="markets-note">Ориентиры Бангкока · 16.12.2026 (SET, BOT, GTA, EPPO)</p>
+        </div>
+      </div>
+    </aside>
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Вооружённые силы и цифровая дисциплина</span> · Бангкок · Редакция внутренних новостей</div>
               <h3>Одиннадцать заповедей для смартфона: Минобороны берёт солдат в соцсетях на короткий поводок</h3>
@@ -279,96 +393,38 @@
               <div class="article-body"><p><strong class="dateline">Бангкок / Прачуапкхирикхан —</strong> Пока фондовая биржа в Бангкоке во вторник слегка просела на 0,62 процента до 1 441,49 пункта, правительство выложило на стол амбициозную программу реформ и стимулирования экономики. Как сообщает The Thaiger, кабинет министров нацелился к 2030 году выйти на устойчивый рост не ниже трёх процентов в год и войти в двадцатку самых конкурентоспособных экономик мира. Стержнем инициативы должны стать правовые реформы формата «Fast Pass», призванные наконец вытащить затяжные согласования для иностранных инвесторов из бюрократических джунглей. Деловые объединения приветствовали политическую решимость, но с лёгкой иронией напомнили, что не одна «скоростная полоса» в Королевстве прежде застревала у первого же стола с печатью.</p>
 <p>Гораздо более мрачная тень легла ранним утром среды на южную магистраль Phetkasem Road в провинции Прачуапкхирикхан. По данным Thai Examiner, белый электромобиль потерял управление, ударился о дорожное ограждение и на полном ходу врезался в придорожный столб электропередачи. В страшной аварии погибли три человека, включая двухлетнего малыша. В преддверии рождественской и новогодней волны поездок дорожная полиция настоятельно призвала водителей соблюдать умеренную скорость и делать регулярные остановки на дальних перегонах. Трагедия вновь напомнила: современная электроника автомобиля сама по себе не способна компенсировать усталость за рулём.</p></div>
             </article>
-            <div class="sidebar-col">
-    <aside class="markets-box">
-      <h3>Биржа, валюты и сырьё</h3>
-      <p class="meta-mono">Ориентиры Бангкока · 16.12.2026 (SET, BOT, GTA, EPPO)</p>
-      <h4>Фондовая биржа Таиланда</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">SET</span> Индекс SET (Бангкок)</div>
-          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">SET50</span> SET50 Голубые фишки</div>
-          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
-        </div>
-      <h4>Курсы валют (бат)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">EUR/THB</span> 1 Евро</div>
-          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">USD/THB</span> 1 Доллар США</div>
-          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CHF/THB</span> 1 Швейцарский франк</div>
-          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">GBP/THB</span> 1 Британский фунт</div>
-          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CNY/THB</span> 1 Китайский юань</div>
-          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">RUB/THB</span> 1 Российский рубль</div>
-          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
-        </div>
-      <h4>Золото и нефть</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">GOLD TH</span> Тайское золото (96,5% / 1 бат)</div>
-          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">XAU/USD</span> Мировое золото (унция)</div>
-          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">BRENT</span> Нефть Brent (баррель)</div>
-          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
-        </div>
-      <h4>Топливо (Бангкок)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
-          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">G91</span> Gasohol 91</div>
-          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">E20</span> Gasohol E20</div>
-          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">DIESEL</span> Дизель B7 Стандарт</div>
-          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-    </aside>
-    <figure class="cartoon-box">
-      <div class="box-kicker">Карикатура дня · Иллюстрация создана ИИ</div>
-      <h3>«Май пхет» — тайская шкала остроты</h3>
-      <img src="img/cartoon.jpg" alt="«Май пхет» — тайская шкала остроты" />
-      <figcaption><em>«Не волнуйтесь, сэр, это наш самый мягкий вариант для туристов — всего шесть перчиков чили вместо двенадцати».</em> (Иллюстрация создана ИИ)</figcaption>
-    </figure></div>
           </div>
           
+          <div class="media-satire-row">
+            
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">Видеорепортаж редакции</div>
+            <div class="video-head">
+              <div class="box-kicker">Видеорепортаж редакции</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>Место для встроенного видео (Таиланд — общенациональный раздел)</strong>
               <p>Добавьте ссылку YouTube, Vimeo или MP4, чтобы показать видеоматериал к выпуску № 5.</p>
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
+            <div class="video-meta">
+              <strong>Место для встроенного видео (Таиланд — общенациональный раздел)</strong>
+              <p>Редакционный видеообзор национального дня памяти и главных событий Королевства.</p>
+            </div>
           </section>
+            
+    <figure class="cartoon-box">
+      <div class="cartoon-head">
+        <span class="box-kicker">Карикатура дня</span>
+        <span class="meta-mono">Иллюстрация создана ИИ</span>
+      </div>
+      <h3>«Май пхет» — тайская шкала остроты</h3>
+      <div class="cartoon-frame">
+        <img src="img/cartoon.jpg" alt="«Май пхет» — тайская шкала остроты" />
+      </div>
+      <figcaption><em>«Не волнуйтесь, сэр, это наш самый мягкий вариант для туристов — всего шесть перчиков чили вместо двенадцати».</em> <span class="ai-tag">(Иллюстрация создана ИИ)</span></figcaption>
+    </figure>
+          </div>
         </section>
 
         <section id="bangkok" class="rubric">
@@ -398,7 +454,7 @@
             <div>Сухо и очень тепло (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Старый город и транспорт</span> · Бангкок · Столичная редакция</div>
@@ -455,7 +511,10 @@
               <div class="article-body"><p><strong class="dateline">Бангкок — Бангкхен —</strong> Спокойное праздничное течение дня в среду нарушило тревожное происшествие на стройке в северном столичном районе Бангкхен. Как сообщает Khaosod English, на строительной площадке прямо у оживлённой магистрали Phahon Yothin Road опрокинулся башенный кран, заставив рабочих и прохожих пережить тяжёлые минуты страха. Трое женщин получили травмы рук и были оперативно доставлены бригадами скорой помощи в ближайшую больницу имени Пхумипона Адульядета. К счастью, обошлось без угрозы для жизни, однако шок от столь опасного инцидента ещё долго не отпускал местных жителей.</p>
 <p>Полиция и строительные инспекторы мэрии оцепили опасный участок и начали техническое расследование причин падения. В Бангкоке любая весть о накренившемся кране или падающих бетонных элементах мгновенно вызывает нервную дрожь — память о прежних строительных ЧП на крупных вылетных трассах ещё слишком свежа. Инженерные ассоциации вновь потребовали внезапных проверок субподрядчиков, особенно когда объекты пытаются сдать в спешке до конца года. До публикации итогового заключения работы на проблемном участке в Бангкхене приостановлены. Водителям на Phahon Yothin Road пока остаётся смотреть в оба — и на всякий случай не останавливаться на красный свет прямо под стрелой крана.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Городская скоростная трасса</span> · Бангкок · Транспортная редакция</div>
               <h3>Огненный шок на экспрессвее: люксовый спорткар сгорел на ходу, двое пострадавших</h3>
@@ -485,7 +544,6 @@
               <div class="article-body"><p><strong class="dateline">Бангкок —</strong> Обычной декабрьской средой прогулка по гигантским торговым центрам у Сиама, Ратчапрасонга или Пхром Пхонга неизбежно сопровождается бесконечными рождественскими хитами, ослепительной иллюминацией и предпраздничной лихорадкой. Сегодня же мегаполис окутала удивительно сдержанная, полная достоинства тишина. Большинство моллов, кафе и ресторанов остались открытыми для жителей и иностранных гостей, но сознательно отключили громкую музыку, рекламные шоу и праздничные сценические программы. Сотрудники многих магазинов вышли на работу в простой чёрной или сдержанной одежде в знак тихого уважения.</p>
 <p>На обычно перегруженных до предела городских автострадах 24-часовая отмена платы за проезд обеспечила непривычно спокойное движение — по крайней мере там, где водители грамотно объезжали перекрытия у Старого города. Даже известные своим нетерпением бангкокские таксисты, казалось, сбавили обороты и приняли неспешный ритм дня. Туристов, удивлённых закрытыми музеями или изменённым графиком у Большого дворца, дружелюбные сотрудники туристической полиции терпеливо направляли к альтернативным маршрутам. Уже завтра привычный пульс мегаполиса начнёт постепенно возвращаться, но эта тихая среда наверняка надолго останется в памяти очевидцев.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -517,7 +575,7 @@
             <div>Пляжная ясная погода (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Непогода в сухой сезон</span> · Паттайя · Редакция восточного побережья</div>
@@ -556,7 +614,10 @@
               <div class="article-body"><p><strong class="dateline">Паттайя —</strong> Вирусная запись с видеорегистратора из Паттайи сегодня стала предметом бурных обсуждений далеко за пределами провинции Чонбури. Как сообщает The Thaiger, более десяти местных мотоциклистов и водителей сервиса Bolt устроили горячую погоню за автомобилем иностранного водителя прямо через центр города. Началась суматоха со столкновения и потасовки неподалёку от Уокинг-стрит, где машина иностранца якобы задела маршрутное такси сонгтео. Вместо того чтобы спокойно дождаться дорожную полицию на месте, водитель нажал на газ — решение, которое в плотном трафике Паттайи почти никогда не спасает от сплочённой колонны юрких скутеров.</p>
 <p>На Третьей улице (Pattaya Third Road) погоня наконец завершилась: разгневанные байкеры подрезали и окружили автомобиль. К счастью, рассудительные прохожие и местные жители сохранили хладнокровие, вмешались в конфликт и успели вызвать полицию до серьёзной эскалации. Стражи порядка доставили обе стороны в участок для допроса и теперь изучают записи всех камер для установления точной вины. В соцсетях комментаторы моментально разделились на тех, кто осуждает бегство с места аварии, и тех, кто жёстко предостерегает от уличного самосуда. Для любого водителя в Паттайе вывод прост: после любого касания бампером лучше спокойно остаться на месте — попытка сбежать обойдётся дороже и куда болезненнее.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Итоги мегафестиваля</span> · Паттайя / Wisdom Valley · Редакция туризма и экономики</div>
               <h3>Пять миллиардов батов для региона: TAT празднует дебют Tomorrowland и называет даты 2027 года</h3>
@@ -586,7 +647,6 @@
               <div class="article-body"><p><strong class="dateline">Паттайя / Джомтьен —</strong> Между тропическим рождественским весельем и суровыми криминальными заголовками в Паттайе по традиции всего пара кварталов. Пока Der Farang и Wochenblitz уже настраивают публику на грандиозный «Pattaya Countdown Festival 2027» на Бич-роуд, а туристы с восторгом фотографируются у огромных рождественских медведей на песке, у городских следователей за последние двое суток работы было невпроворот. На Сои Велкам в Джомтьене полиция задержала 26-летнего жителя Бангкока после кровавой стычки в пивном баре: по версии следствия, в ссоре из-за бывшей девушки он ранил ножом 38-летнего австралийца. Кроме того, местное сообщество экспатов потрясла трагическая гибель 86-летнего француза, утонувшего во вторник в частном бассейне в жилом посёлке близ Сои Кхао Тало.</p>
 <p>В центре внимания полиции и зарубежных СМИ остаётся также резонансное дело 28-летнего гражданина Южной Кореи, задержанного в элитном кондоминиуме на юге Паттайи. Куда благополучнее завершилась получасовая драма на балконе седьмого этажа жилого комплекса, где спасатели сумели благополучно вернуть в комнату взволнованную 29-летнюю туристку после спора из-за 8 000 батов. Полиция объявила об усиленном патрулировании набережных, барных улиц и жилых кварталов на весь праздничный период. Между ярким декором и серьёзными буднями Паттайя и в пятом выпуске остаётся городом резких контрастов.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -618,7 +678,7 @@
             <div>Постепенно яснее (☂ 30%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Высокий сезон и события</span> · Ко Самуи / Ко Панган · Островная редакция</div>
@@ -657,7 +717,10 @@
               <div class="article-body"><p><strong class="dateline">Сураттхани / Бангкок —</strong> Заметная дипломатическая ремарка по итогам недавних переговоров на высшем уровне между Таиландом и Малайзией вызвала оживлённое обсуждение на Ко Самуи и Ко Пангане. Как сообщила Bangkok Post, премьер-министр Малайзии Анвар Ибрагим во время встречи с главой тайского правительства Анутином Чарнвиракулом в Бангкоке поднял вопрос о растущих общинах граждан Израиля на южных курортах Таиланда, прямо упомянув Пхукет, Ко Самуи и Ко Панган. В Куала-Лумпуре за формированием крупных иностранных сообществ в относительной близости от малайзийско-тайской границы внимательно наблюдают с точки зрения безопасности.</p>
 <p>Тайская сторона оперативно ответила взвешенными и спокойными разъяснениями, чтобы не накалять ни добрососедские отношения, ни жизненно важную туристическую отрасль. Представители властей указали, что около 390 000 прибытий граждан Израиля до конца 2026 года составляют в основном обычные туристы, семьи и цифровые кочевники, подчиняющиеся законам Таиланда наравне со всеми гостями. В то же время силовые ведомства провинции Сураттхани подтвердили, что миграционный контроль и местные нормы порядка на островах одинаково строго применяются ко всем национальностям. Для местных рестораторов и арендодателей Самуи главным остаётся простое правило: мирные гости, взаимное уважение и покой в раю.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Гостиничный бизнес и инвестиции</span> · Ко Самуи · Южная экономическая редакция</div>
               <h3>Ставка на тропики: группа Centara расширяет отельный портфель на Ко Самуи</h3>
@@ -687,7 +750,6 @@
               <div class="article-body"><p><strong class="dateline">Ко Самуи / Сураттхани —</strong> Тем, кто ведёт небольшой бизнес на островах залива в обход строгих тайских законов о собственности и трудоустройстве, в эти недели спится куда менее спокойно. Совместные оперативные группы иммиграционной полиции, администрации провинции Сураттхани и Министерства торговли продолжают плотные рейды на Ко Самуи и Ко Пангане против нелегальных номинальных схем и незарегистрированных предприятий. В центре внимания — нелицензированная аренда вилл, частные экскурсионные сервисы без разрешений, а также мелкие строительные и сервисные фирмы, оформленные на подставных тайских учредителей. Перед пиком высокого сезона власти намерены обеспечить честную конкуренцию для законопослушного местного бизнеса.</p>
 <p>На дорогах и популярных смотровых площадках полиция и туристическая полиция также усилили проверки водительских прав, ношения шлемов и коммерческих лицензий. Добросовестные иностранные предприниматели на Самуи в большинстве своём поддерживают твёрдый курс, ведь нарушители портят репутацию всей общине экспатов. Тем временем бухгалтерские и юридические конторы острова отмечают наплыв взволнованных обращений по поводу приведения корпоративных структур и разрешений на работу в идеальный порядок. Послание из Сураттхани предельно ясно: добро пожаловать в рай — но с аккуратно проштампованными документами.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -719,7 +781,7 @@
             <div>Ясно, лёгкий бриз (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Высокий сезон на архипелаге</span> · Ко Чанг / Трат · Корреспондент в провинции Трат</div>
@@ -758,7 +820,10 @@
               <div class="article-body"><p><strong class="dateline">Трат / Ко Чанг —</strong> Едва ли какая-то тема разделяет вечерние застолья между Уайт-Сэнд-Бич и Лонли-Бич надёжнее, чем вновь разгорающиеся споры о строительстве стационарного моста с материка на Ко Чанг. Как сообщает Bangkok Post, транспортные планировщики продолжают экономическую и техническую оценку мегапроекта, призванного теснее связать логистику провинции Трат с островом и покончить со знаменитыми праздничными очередями на паром. Для мастеров, поставщиков и машин скорой помощи прямая дорога без ожидания у причала безусловно стала бы историческим облегчением. Девелоперы и часть торговой палаты также рассчитывают на мощный экономический импульс для всего региона.</p>
 <p>Однако на самом острове к энтузиазму примешивается немало сдержанных голосов экологов, постоянных резидентов и владельцев небольших курортов. Они напоминают, что узкие крутые серпантины западного побережья уже сегодня трещат по швам в пиковые дни — неконтролируемый поток автомобилей с материка быстро превратил бы тихий Слоновий остров в новое транспортное бутылочное горлышко. Кроме того, природоохранные организации требуют исчерпывающих экспертиз для защиты хрупких мангровых лесов и морских течений пролива. До того момента, как в воду может опуститься первая опора моста, пройдут годы проверок. А пока получасовая переправа на пароме с солёным ветром в лицо остаётся самым обаятельным фильтром замедления в Таиланде.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Безопасность путешествий</span> · Трат / Ко Чанг · Восточная региональная редакция</div>
               <h3>Полное спокойствие для туристов: Ко Чанг и Ко Куд работают в обычном курортном режиме</h3>
@@ -788,7 +853,6 @@
               <div class="article-body"><p><strong class="dateline">Национальный парк Му Ко Чанг —</strong> Вместе с полными экскурсионными катерами высокого сезона в морском национальном парке Му Ко Чанг растёт и ответственность за хрупкие коралловые рифы вокруг Ко Ранга и Ко Яка. Рейнджеры управления парков усилили ежедневное морское патрулирование к рождественской неделе и жёстко контролируют соблюдение правил швартовки и якорных стоянок. Ни одному капитану экскурсионного судна не позволено бросать якорь прямо на коралловые колонии — лодки обязаны швартоваться исключительно к выделенным буям, которые регулярно обслуживают водолазы парка. Инспекторы также внимательно следят, чтобы одноразовый пластик, пенопластовые ящики и вредные для кораллов солнцезащитные кремы не попадали в заповедные бухты.</p>
 <p>Центры дайвинга и снорклинга на Ко Чанге безоговорочно поддерживают проверки, ведь живые рифы с рыбами-клоунами, рыбами-попугаями и морскими черепахами — главный капитал всего острова. Ещё до выхода с пирса Банг Бао гостей вежливо просят держаться на расстоянии от кораллов и не подкармливать рыб белым хлебом — хотя некоторые особо смелые обитатели рифа, кажется, ещё не забыли прежний бесплатный буфет. Кристально чистая декабрьская видимость под водой уже сегодня вознаграждает защитников природы потрясающими кадрами. Ответственный туризм начинается с мелочей, но в прозрачной воде у Ко Ранга его плоды видны сразу.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -820,7 +884,7 @@
             <div>Солнечно, редкие облака (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">День памяти и волна туристов</span> · Пхукет · Редакция Пхукета</div>
@@ -859,7 +923,10 @@
               <div class="article-body"><p><strong class="dateline">Патонг / Пхукет —</strong> Порой невольно задумываешься, не забывают ли отдельные отпускники на багажной полке самолёта вместе с зимней курткой ещё и здравый смысл. Как сообщает The Thaiger, свежее видео из Патонга вызвало общенациональную волну возмущения в тайских соцсетях. На кадрах трое иностранных туристов невозмутимо разъезжают на арендованных мотороллерах прямо по песку многолюдного пляжа Патонг и даже заезжают в мелкий морской прибой. Среди играющих детей, загорающих и шезлонгов этот моторизованный солевой заплыв выглядел не просто бесцеремонно, а откровенно опасно; поражённые очевидцы немедленно сняли странное шоу на смартфоны.</p>
 <p>Возмущённые местные жители, отдыхающие и таксисты потребовали от полиции Патонга жёстких проверок и внушительных штрафов. Помимо очевидного риска наезда на пешеходов, экологи подчёркивают, что следам масла и бензина совершенно не место в воде общественного пляжа. Да и владельцы прокатов вряд ли испытали восторг от кадров: тёплая андаманская солёная вода, как известно, не входит в список рекомендованных средств ухода за тормозными дисками и электроникой зажигания. Мэрия пообещала установить более заметные запрещающие знаки на выездах к пляжу, а полиция Пхукета напомнила гостям, что пляжи — пешеходная зона: хочешь искупаться, надевай плавки, а не садись на автоматический скутер.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Экономическая преступность</span> · Тхаланг / Пхукет · Южная судебная редакция</div>
               <h3>Мошенничество на 200 миллионов батов: разыскиваемую бизнес-леди взяли в люксовом отеле в Чернгталай</h3>
@@ -889,7 +956,6 @@
               <div class="article-body"><p><strong class="dateline">Пхукет —</strong> Помимо дорожной хроники и полицейских сводок, Пхукет принёс сразу две по-настоящему созидательные новости для долгосрочного будущего острова. Как сообщает Wochenblitz, власти и местные защитники моря активно развивают подводные экосистемы у побережья и устанавливают в море сотни искусственных рифовых конструкций. Эти специально затопленные модули быстро становятся домом для молодых кораллов, рыб и ракообразных, одновременно снимая нагрузку с наиболее посещаемых природных дайв-спотов вокруг острова. В ближайшие годы дайверы и любители снорклинга получат совершенно новые, богатые жизнью подводные ландшафты.</p>
 <p>На дипломатическом поле губернатор Пхукета Чотинарин Кердсом во вторник принял генерального консула Индонезии Винарди Ханафи Лаки для содержательной рабочей встречи, сообщает The Thaiger. Стороны договорились существенно расширить сотрудничество между андаманским центром и индонезийскими регионами-партнёрами в сфере устойчивого качественного туризма, культурного обмена и образования. Прямые авиарейсы и совместные презентации на выставках должны ещё теснее связать путешественников между двумя популярнейшими направлениями Юго-Восточной Азии. После яркого старта высокого сезона на 40-м фестивале Патонга Пхукет уверенно смотрит в новый год.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -921,7 +987,7 @@
             <div>Кристально ясно и сухо (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Трогательное прощание на севере</span> · Чиангмай · Северная редакция</div>
@@ -960,7 +1026,10 @@
               <div class="article-body"><p><strong class="dateline">Чиангмай / Бангкок —</strong> Тревога по поводу загрязнения северных рек Таиланда тяжёлыми металлами и химикатами из горнодобывающих районов по ту сторону границы наконец получила в парламенте конкретное финансовое предложение. Как сообщает Thai PBS World, депутат от Чиангмая Пхаттарапонг Лилапхат из Народной партии предлагает задействовать средства Специального фонда сотрудничества Ланьцан — Меконг. Возглавляя парламентский комитет по предотвращению бедствий, он настаивает, что трансграничные решения больше нельзя откладывать в долгий ящик. Средства регионального фонда предполагается направить на строительство полноценных очистных сооружений на рудниках редкоземельных и других металлов в соседнем штате Шан в Мьянме, чтобы перехватывать токсичные стоки прямо у источника после месяцев тревожных сигналов от прибрежных деревень.</p>
 <p>До сих пор власти и общины Чиангмая и Чианграя нередко оказывались в досадном бессилии перед трансграничной проблемой: тайские законы заканчиваются на линии границы, а грязной воде, как известно, паспорт не нужен. Экологические организации и фермеры севера поддержали прагматичную инициативу председателя комитета, но напомнили, что без дипломатического давления на всех соседей не обойтись. Местные водоканалы одновременно требуют непрерывного лабораторного контроля и чётких систем раннего оповещения для жителей вдоль рек. Если фонд Меконга действительно сработает ради чистой воды, а не ради глянцевых брошюр к саммитам, это станет настоящим прорывом для всего севера.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Иммиграция и деловое право</span> · Чиангмай · Местная редакция Чиангмая</div>
               <h3>Рейд в районе Хайя: полиция ликвидировала номинальную сеть с оборотом три миллиона батов</h3>
@@ -990,7 +1059,6 @@
               <div class="article-body"><p><strong class="dateline">Чиангмай —</strong> Пока в Бангкоке днём при 35 градусах ищут ближайший прохладный вход в торговый центр, Чиангмай в середине декабря проживает свою любимую сезонную сказку. По прогнозу Метеорологического департамента (TMD), в ближайшие дни ранним утром температура опустится до бодрящих 14–16 градусов Цельсия. По долинам стелются живописные ленты утреннего тумана, а на вершинах вроде Дой Интханона встречающих рассвет гостей приветствует по-настоящему студёный горный воздух. Для местных жителей это официальный старт сезона, когда с гордостью выгуливают вязаные шапки, шарфы и стёганые пуховики — зрелище, неизменно вызывающее добрую улыбку у закалённых зимой гостей из Гамбурга или Цюриха. Местами даже уличные собачки в переулках Старого города щеголяют в ярких свитерах.</p>
 <p>После оживлённой ночи звездопада Геминиды в живописном Чианг Дао смотровые площадки, кофейные обжарщики и ночные рынки Старого города наполняются неспешными зимними туристами. Днём столбик термометра поднимается до комфортных сухих 28–29 градусов, позволяя гулять между древними храмами без удушливой влажности. Владельцы спешелти-кофеен в районе Нимманхэмин рассказывают о буме на горячий фильтр-кофе вместо привычных литровых стаканов со льдом. Ещё несколько дивных недель Роза Севера будет купаться в этом кристальном воздухе — и здесь точно стоит выйти утром пораньше, чтобы вдохнуть полной грудью.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -1022,7 +1090,7 @@
             <div>Ясно и приятно тепло (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Археологическая сенсация в Корате</span> · Накхонратчасима (Корат) · Корреспондент в Исане</div>
@@ -1061,7 +1129,10 @@
               <div class="article-body"><p><strong class="dateline">Удонтхани —</strong> Масштабная Международная выставка садоводства 2026 года на водно-болотных угодьях Нонг Дэ в Удонтхани находится на экваторе своей 134-дневной работы до марта 2027 года — и получает заметный импульс на зимний отрезок. Как сообщают The Nation и ASEAN NOW, Министерство сельского хозяйства и местные власти ответили на живой интерес публики точечными доработками и дополнительным финансированием. В первые недели после открытия часть гостей сетовала на палящее полуденное солнце, открытые дорожки без тени и локальные заторы в потоках посетителей. Отрадно, что организаторы не стали заметать замечания под цветочный ковёр, а оперативно превратили их в тенистые зоны отдыха, понятную навигацию, более частые шаттлы и дополнительные питьевые станции вдоль просторных садовых аллей.</p>
 <p>Дополнительные средства также призваны гарантировать, что все ботанические павильоны безупречно выдержат строгие международные стандарты ассоциации AIPH на протяжении всего сезона. Именно в прохладные декабрьские недели, когда утренний 20-градусный северо-восточный бриз пробегает по прудам, роскошные сады орхидей и водные ландшафты раскрываются во всей красе. Отели, рестораны и кафе Удонтхани уже отчётливо ощущают эффект Всемирной выставки в своих кассах. И всё же тем, кто хочет осмотреть Экспо без суеты, лучше захватить шляпу от солнца и прийти к самому утреннему открытию до полуденного аншлага.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Дорожная безопасность перед Новым годом</span> · Кхонкэн · Транспортная редакция Исана</div>
               <h3>После смертельной аварии автобуса в Кхонкэне: жёсткие проверки тормозов на трассе Миттрапхап</h3>
@@ -1091,7 +1162,6 @@
               <div class="article-body"><p><strong class="dateline">Удонтхани / Бурирам —</strong> В центральном парке Тхунг Си Мыанг в Удонтхани в среду царила тихая сосредоточенность, пока многочисленные горожане приходили к бережно подготовленным мемориальным павильонам. В рамках общенационального особого выходного жители в простой чёрной одежде возлагали сандаловые цветы в память о Королеве-матери Сирикит. Столь же достойные церемонии прошли в Корате, Кхонкэне, Бурираме и Убонратчатхани, собрав семьи, школьников и старост деревень и ярко показав крепкий дух взаимовыручки Северо-востока. Для многих этот день стал возможностью ненадолго отвлечься от повседневных забот и вспомнить о ценности сплочённости.</p>
 <p>Насколько жизненно важны эта сплочённость и бдительность, одновременно продемонстрировал потрясающий репортаж Bangkok Post из провинции Бурирам. 54-летний житель сельской глубинки Северо-востока оказался выманен знакомым в Россию под фальшивым предлогом якобы сельскохозяйственной работы в Австралии. Вместо обещанной фермы он в итоге попал наёмником на войну в Украине, где погиб. МИД и местные общинные лидеры сегодня вновь предельно жёстко предостерегли от сомнительных зарубежных посредников, обещающих главам семей баснословные заработки в соцсетях. Любое предложение о работе за границей следует бесплатно проверять через официальные службы занятости до покупки хотя бы одного авиабилета.</p></div>
             </article>
-            
           </div>
           
         </section></main>

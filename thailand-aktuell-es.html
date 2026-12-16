@@ -42,7 +42,9 @@
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -67,21 +69,45 @@
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
@@ -191,7 +217,7 @@
             <div>Aire seco y cielo limpio (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Festivo especial y Ceremonia de Estado</span> · Bangkok · De nuestra redacción política</div>
@@ -249,7 +275,95 @@
               <div class="article-body"><p><strong class="dateline">Bangkok —</strong> Durante años, la tasa turística tailandesa planeó en el horizonte como una tormenta tropical —anunciada, aplazada, rebautizada y archivada una y otra vez—, pero ahora el Gabinete ha estampado por fin su sello definitivo. Según informan Der Farang, Khaosod English y ScandAsia, el Consejo de Ministros aprobó formalmente el martes una tarifa única de entrada de 450 bahts para visitantes extranjeros. Equivalente a unos doce euros, el importe se destinará tanto a modernizar infraestructuras y monumentos como a financiar un seguro básico temporal de viaje para los huéspedes. Un detalle muy agradecido por viajeros frecuentes y desplazamientos regionales es la nueva regla de entradas múltiples: durante treinta días tras el primer pago se podrá salir y volver a entrar sin pagar de nuevo.</p>
 <p>Con todo, el presupuesto vacacional no se resentirá mañana mismo, pues la administración se concede un arranque escalonado. La primera fase comenzará 180 días después de la publicación en la Gaceta Real y se aplicará únicamente a llegadas por vía aérea. Quienes crucen fronteras terrestres o lleguen por mar contarán con un año adicional de prórroga antes de pasar por caja. Quedan exentos diplomáticos, niños pequeños y extranjeros con permiso de trabajo tailandés vigente. En los foros de expatriados ya se apuesta con sorna si la tasa desaparecerá discretamente dentro del billete de avión o inaugurará una nueva cultura de colas en el aeropuerto. El sector turístico reacciona con serenidad y confía sobre todo en que el seguro incluido reduzca las incómodas colectas solidarias tras accidentes de moto sin cobertura.</p></div>
             </article>
-
+          </div>
+          
+    <aside class="markets-banner" aria-label="Bolsa, Divisas y Materias Primas">
+      <div class="markets-head">
+        <h3>Bolsa, Divisas y Materias Primas</h3>
+        <p class="meta-mono">Referencias Bangkok · 16/12/2026 (SET, BOT, GTA, EPPO)</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>Bolsa de Tailandia</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">SET</span> Índice SET (Bangkok)</div>
+          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">SET50</span> SET50 Principales valores</div>
+          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
+        </div>
+          <h4 class="markets-sub-h4">Oro y Petróleo</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">GOLD TH</span> Lingote de oro tailandés (96,5% / 1 baht)</div>
+          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">XAU/USD</span> Oro mundial (onza)</div>
+          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">BRENT</span> Crudo Brent (barril)</div>
+          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col">
+          <h4>Tipos de cambio (Baht)</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">EUR/THB</span> 1 Euro</div>
+          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">USD/THB</span> 1 Dólar estadounidense</div>
+          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CHF/THB</span> 1 Franco suizo</div>
+          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">GBP/THB</span> 1 Libra esterlina</div>
+          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CNY/THB</span> 1 Yuan chino</div>
+          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">RUB/THB</span> 1 Rublo ruso</div>
+          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>Combustibles (Bangkok)</h4>
+            
+        <div class="market-row">
+          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
+          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">G91</span> Gasohol 91</div>
+          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">E20</span> Gasohol E20</div>
+          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">DIESEL</span> Diésel B7 Estándar</div>
+          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+          </div>
+          <p class="markets-note">Referencias Bangkok · 16/12/2026 (SET, BOT, GTA, EPPO)</p>
+        </div>
+      </div>
+    </aside>
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Fuerzas Armadas y Mundo Digital</span> · Bangkok · Redacción Nacional</div>
               <h3>Once mandamientos para el móvil: Defensa ata en corto a los soldados en las redes sociales</h3>
@@ -279,96 +393,38 @@
               <div class="article-body"><p><strong class="dateline">Bangkok / Prachuap Khiri Khan —</strong> Mientras la Bolsa de Bangkok cedía el martes un leve 0,62 % hasta los 1.441,49 puntos, el Gobierno puso sobre la mesa un ambicioso programa de estímulo y reformas estructurales. Según informa The Thaiger, el Gabinete se marca como objetivo para 2030 un crecimiento estable de al menos el tres por ciento anual y situar al país entre las veinte economías más competitivas del planeta. El eje de la ofensiva serán reformas legales «Fast Pass» destinadas a sacar por fin los lentos permisos para inversores extranjeros de la espesura burocrática. Las patronales celebran la voluntad política, aunque recuerdan con fina ironía que más de un «carril rápido» prometido en el Reino acabó atascado en la siguiente ventanilla de sellos.</p>
 <p>Una sombra mucho más luctuosa cayó en la madrugada del miércoles sobre la gran arteria meridional Phetkasem Road, en la provincia de Prachuap Khiri Khan. Según Thai Examiner, un vehículo eléctrico blanco perdió el control, chocó contra el quitamiedos y se empotró con violencia contra un poste eléctrico en el arcén. Tres personas perdieron la vida en el brutal impacto, incluido un niño de apenas dos años. Ante la inminente oleada de viajes de Navidad y Año Nuevo, la policía de carreteras instó con firmeza a moderar la velocidad y hacer pausas frecuentes en trayectos largos. La dolorosa tragedia confirma una vez más que la tecnología más moderna no puede compensar el cansancio al volante.</p></div>
             </article>
-            <div class="sidebar-col">
-    <aside class="markets-box">
-      <h3>Bolsa, Divisas y Materias Primas</h3>
-      <p class="meta-mono">Referencias Bangkok · 16/12/2026 (SET, BOT, GTA, EPPO)</p>
-      <h4>Bolsa de Tailandia</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">SET</span> Índice SET (Bangkok)</div>
-          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">SET50</span> SET50 Principales valores</div>
-          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
-        </div>
-      <h4>Tipos de cambio (Baht)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">EUR/THB</span> 1 Euro</div>
-          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">USD/THB</span> 1 Dólar estadounidense</div>
-          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CHF/THB</span> 1 Franco suizo</div>
-          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">GBP/THB</span> 1 Libra esterlina</div>
-          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CNY/THB</span> 1 Yuan chino</div>
-          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">RUB/THB</span> 1 Rublo ruso</div>
-          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
-        </div>
-      <h4>Oro y Petróleo</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">GOLD TH</span> Lingote de oro tailandés (96,5% / 1 baht)</div>
-          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">XAU/USD</span> Oro mundial (onza)</div>
-          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">BRENT</span> Crudo Brent (barril)</div>
-          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
-        </div>
-      <h4>Combustibles (Bangkok)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
-          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">G91</span> Gasohol 91</div>
-          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">E20</span> Gasohol E20</div>
-          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">DIESEL</span> Diésel B7 Estándar</div>
-          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-    </aside>
-    <figure class="cartoon-box">
-      <div class="box-kicker">Viñeta del día · Ilustración generada por IA</div>
-      <h3>«Mai phet» — La escala tailandesa del picante</h3>
-      <img src="img/cartoon.jpg" alt="«Mai phet» — La escala tailandesa del picante" />
-      <figcaption><em>«No se preocupe, señor, esta es nuestra versión extra suave para turistas: solo seis chiles ojo de pájaro en vez de doce.»</em> (Ilustración generada por IA)</figcaption>
-    </figure></div>
           </div>
           
+          <div class="media-satire-row">
+            
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">Videorreportaje de la redacción</div>
+            <div class="video-head">
+              <div class="box-kicker">Videorreportaje de la redacción</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>Espacio para vídeo incrustado (Tailandia Nacional)</strong>
               <p>Pegue un enlace de YouTube, Vimeo o MP4 para insertar el vídeo del día en la edición n.º 5.</p>
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
+            <div class="video-meta">
+              <strong>Espacio para vídeo incrustado (Tailandia Nacional)</strong>
+              <p>Crónica en vídeo de la redacción sobre el festivo nacional y la actualidad del Reino.</p>
+            </div>
           </section>
+            
+    <figure class="cartoon-box">
+      <div class="cartoon-head">
+        <span class="box-kicker">Viñeta del día</span>
+        <span class="meta-mono">Ilustración generada por IA</span>
+      </div>
+      <h3>«Mai phet» — La escala tailandesa del picante</h3>
+      <div class="cartoon-frame">
+        <img src="img/cartoon.jpg" alt="«Mai phet» — La escala tailandesa del picante" />
+      </div>
+      <figcaption><em>«No se preocupe, señor, esta es nuestra versión extra suave para turistas: solo seis chiles ojo de pájaro en vez de doce.»</em> <span class="ai-tag">(Ilustración generada por IA)</span></figcaption>
+    </figure>
+          </div>
         </section>
 
         <section id="bangkok" class="rubric">
@@ -398,7 +454,7 @@
             <div>Seco y muy caluroso (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Casco histórico y Tráfico</span> · Bangkok · De nuestra redacción de Bangkok</div>
@@ -455,7 +511,10 @@
               <div class="article-body"><p><strong class="dateline">Bangkok–Bang Khen —</strong> La apacible calma del festivo se vio sacudida este miércoles por un inquietante accidente laboral en el distrito norteño de Bang Khen. Según informa Khaosod English, una grúa de obra se desplomó en un solar situado directamente junto a la transitada Phahon Yothin Road, provocando escenas de angustia entre operarios y peatones. Tres mujeres sufrieron lesiones en las manos y fueron trasladadas de inmediato por equipos de rescate al cercano Hospital Bhumibol Adulyadej. Por fortuna no hubo víctimas de gravedad vital, pero el susto por un desenlace evitado por milímetros caló hondo entre los vecinos.</p>
 <p>La policía y los inspectores municipales de edificación acordonaron de inmediato la zona de peligro y abrieron una investigación técnica para esclarecer el desplome. En Bangkok, cualquier noticia sobre grúas inestables o bloques de hormigón desprendidos despierta un reflejo inmediato de preocupación, con recuerdos aún muy frescos de anteriores accidentes en grandes avenidas. Las asociaciones de ingenieros exigieron de nuevo inspecciones sin previo aviso a subcontratistas, especialmente cuando las prisas de fin de año aprietan los plazos. Los trabajos permanecen paralizados hasta contar con el dictamen final. Para quienes circulan por Phahon Yothin Road conviene echar un vistazo hacia arriba —y procurar no esperar el semáforo justo bajo el brazo de una grúa.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Autopista urbana</span> · Bangkok · Redacción de Tráfico</div>
               <h3>Susto en llamas en el Expressway: un superdeportivo arde en plena marcha con dos heridos</h3>
@@ -485,7 +544,6 @@
               <div class="article-body"><p><strong class="dateline">Bangkok —</strong> En un miércoles cualquiera de diciembre, pasear por los colosales centros comerciales de Siam, Ratchaprasong o Phrom Phong implica sumergirse entre villancicos pop en bucle, montajes luminosos descomunales y fiebre consumista. Hoy, en cambio, la metrópoli respiró una serenidad sobria y respetuosa. La mayoría de centros comerciales, cafeterías y restaurantes mantuvieron sus puertas abiertas para vecinos y turistas internacionales, pero apagaron deliberadamente la megafonía estridente, los espectáculos promocionales y las animaciones festivas. Numerosos empleados vistieron asimismo prendas negras o discretas como gesto silencioso de respeto.</p>
 <p>En las autopistas urbanas habitualmente saturadas, la gratuidad durante 24 horas propició una conducción sorprendentemente relajada, al menos para quienes sortearon con destreza los cortes del casco antiguo. Incluso algunos taxistas célebres por su impaciencia parecieron bajar una marcha y acomodarse al ritmo pausado de la ciudad. Los turistas sorprendidos por museos cerrados o horarios modificados junto al Gran Palacio fueron orientados con paciencia hacia visitas alternativas por agentes de la Policía Turística y voluntarios. Mañana volverá poco a poco el pulso acelerado de la gran ciudad, pero este miércoles apacible perdurará mucho tiempo en la memoria.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -517,7 +575,7 @@
             <div>Tiempo ideal de playa (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Temporal en estación seca</span> · Pattaya · De nuestra redacción Costa Este</div>
@@ -556,7 +614,10 @@
               <div class="article-body"><p><strong class="dateline">Pattaya —</strong> Un vídeo viral de cámara a bordo grabado en Pattaya alimenta hoy el debate mucho más allá de la provincia de Chon Buri. Según informa The Thaiger, más de diez motoristas locales y repartidores de Bolt protagonizaron una tensa persecución por el centro urbano tras el coche de un conductor extranjero. El alboroto estalló a raíz de una colisión y un forcejeo cerca de Walking Street, donde el vehículo del extranjero habría rozado a una camioneta colectiva songthaew. En vez de detenerse a esperar a la policía de tráfico, el conductor pisó el acelerador: una decisión que rara vez funciona ante un pelotón decidido de ágiles escúteres en el tráfico de Pattaya.</p>
 <p>La carrera terminó finalmente en Pattaya Third Road, cuando los motoristas indignados cerraron el paso y rodearon el automóvil. Por fortuna, varios transeúntes y vecinos con la cabeza fría intervinieron para mediar y avisaron a la policía antes de que el altercado pasara a mayores. Los agentes trasladaron a ambas partes a comisaría para tomar declaración y revisan todas las grabaciones de cámaras para depurar responsabilidades. En las redes sociales los comentarios se dividieron entre el rechazo frontal a la fuga y advertencias claras contra tomarse la justicia por su mano. Para quien conduzca en Pattaya la moraleja es cristalina: tras cualquier golpe de chapa, conviene quedarse quieto con calma; huir solo encarece y complica la factura.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Balance del megafestival</span> · Pattaya / Wisdom Valley · Redacción de Turismo y Economía</div>
               <h3>Cinco mil millones de bahts para la región: la TAT celebra el debut de Tomorrowland y fija fechas para 2027</h3>
@@ -586,7 +647,6 @@
               <div class="article-body"><p><strong class="dateline">Pattaya / Jomtien —</strong> Entre la alegría navideña tropical y los titulares policiales de alto impacto suele mediar en Pattaya apenas un par de esquinas. Mientras Der Farang y Wochenblitz calientan motores para el colosal «Pattaya Countdown Festival 2027» en Beach Road y los turistas posan encantados junto a enormes osos navideños sobre la arena, los detectives locales tuvieron cuarenta y ocho horas frenéticas. En Soi Welcome, Jomtien, la policía arrestó a un hombre de 26 años procedente de Bangkok tras una reyerta sangrienta en un bar de cerveza en la que habría apuñalado a un australiano de 38 años durante una disputa por una expareja. Además, la comunidad expatriada lamentó el fallecimiento de un francés de 86 años ahogado el martes en la piscina privada de una urbanización cerca de Soi Khao Talo.</p>
 <p>Los investigadores y la prensa internacional siguen también de cerca el mediático caso de un surcoreano de 28 años detenido en un condominio de lujo al sur de Pattaya. Mejor final tuvo un tenso episodio de media hora en un balcón de séptima planta, donde los rescatistas lograron poner a salvo a una turista de 29 años muy alterada tras discutir por 8.000 bahts. La policía anunció un refuerzo de patrullas en paseos marítimos, zonas de ocio y complejos residenciales durante todas las fiestas. Entre luces festivas y cruda realidad, Pattaya sigue siendo una ciudad de fuertes contrastes.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -618,7 +678,7 @@
             <div>Progresivamente más claro (☂ 30%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Temporada alta y Eventos</span> · Koh Samui / Koh Phangan · De nuestra redacción insular</div>
@@ -657,7 +717,10 @@
               <div class="article-body"><p><strong class="dateline">Surat Thani / Bangkok —</strong> Un llamativo apunte diplomático de las recientes conversaciones bilaterales entre Tailandia y Malasia despierta hoy animados comentarios en Koh Samui y Koh Phangan. Según informó el Bangkok Post, el primer ministro malasio Anwar Ibrahim trasladó durante su reunión en Bangkok con su homólogo tailandés Anutin Charnvirakul su preocupación por el crecimiento de comunidades de ciudadanos israelíes en destinos turísticos del sur de Tailandia, citando expresamente Phuket, Koh Samui y Koh Phangan. Desde Kuala Lumpur se observa con atención bajo el prisma de la seguridad la formación de grandes núcleos extranjeros relativamente cerca de la frontera común.</p>
 <p>Desde la parte tailandesa se ofrecieron enseguida aclaraciones serenas y objetivas para no tensar ni la vecindad diplomática ni el vital negocio turístico. Fuentes gubernamentales señalaron que las aproximadamente 390.000 llegadas israelíes previstas hasta finales de 2026 corresponden en lo esencial a turistas comunes, familias y nómadas digitales de larga estancia sujetos a la ley tailandesa igual que cualquier otro visitante. Al mismo tiempo, las fuerzas de seguridad de Surat Thani reiteraron que los controles migratorios y ordenanzas locales se aplican con idéntico rigor a todas las nacionalidades. Para hosteleros y propietarios de Samui, lo esencial sigue siendo sencillo: huéspedes pacíficos, respeto mutuo y calma en el paraíso.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Hotelería e Inversiones</span> · Koh Samui · Redacción Económica Sur</div>
               <h3>Apuesta decidida por el trópico: el grupo Centara amplía su cartera hotelera en Koh Samui</h3>
@@ -687,7 +750,6 @@
               <div class="article-body"><p><strong class="dateline">Koh Samui / Surat Thani —</strong> Quienes gestionen un pequeño negocio en las islas del Golfo esquivando las estrictas normas tailandesas sobre propiedad y permisos de trabajo duermen bastante menos tranquilos estas semanas. Equipos conjuntos de Policía de Inmigración, administración provincial de Surat Thani y Ministerio de Comercio mantienen intensas inspecciones en Koh Samui y Koh Phangan contra sociedades testaferro ilegales y negocios sin registrar. El escrutinio apunta especialmente a alquileres de villas sin licencia, excursiones privadas informales y pequeñas empresas de obras o servicios registradas a nombre de socios tailandeses ficticios. En vísperas del pico turístico, las autoridades buscan asegurar competencia leal para los negocios locales en regla.</p>
 <p>En carreteras y miradores concurridos, la policía ordinaria y la turística también han redoblado los controles de permisos de conducir, uso de casco y licencias comerciales. Los empresarios extranjeros cumplidores en Samui suelen aplaudir esta firmeza, conscientes de que unas pocas manzanas podridas dañan la reputación de toda la comunidad expatriada. Asesorías fiscales y despachos jurídicos isleños registran entretanto un aluvión de consultas nerviosas para regularizar estructuras societarias y permisos laborales. El mensaje desde Surat Thani es inequívoco: bienvenidos al paraíso, pero con todos los sellos en regla.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -719,7 +781,7 @@
             <div>Luminoso, brisa suave (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Temporada alta en el archipiélago</span> · Koh Chang / Trat · De nuestra corresponsal en Trat</div>
@@ -758,7 +820,10 @@
               <div class="article-body"><p><strong class="dateline">Trat / Koh Chang —</strong> Pocos temas dividen las sobremesas entre White Sand Beach y Lonely Beach con tanta eficacia como el recurrente debate sobre un puente fijo entre tierra firme y Koh Chang. Según informa el Bangkok Post, los planificadores de transporte prosiguen las evaluaciones técnicas y económicas de un gran proyecto destinado a integrar logísticamente la provincia de Trat con la isla y acabar con las célebres colas festivas en los muelles. Para gremios, distribuidores y ambulancias, una conexión directa sin esperas portuarias supondría sin duda un avance histórico; promotores inmobiliarios y parte de la cámara de comercio aguardan asimismo un fuerte empuje económico.</p>
 <p>En la propia isla, no obstante, al entusiasmo se contraponen numerosas voces prudentes de conservacionistas, residentes veteranos y pequeños hoteleros. Recuerdan que las estrechas y empinadas curvas de la costa oeste ya van al límite en días punta, y una avalancha sin filtro de coches desde el continente convertiría rápidamente la tranquila Isla Elefante en un nuevo cuello de botella. Los grupos ambientales exigen además estudios impecables que protejan manglares y corrientes marinas del estrecho. Aún quedan años de trámites antes de clavar el primer pilar; entretanto, la travesía de media hora con brisa salada sigue siendo el filtro más encantador de desaceleración en Tailandia.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Tranquilidad para viajeros</span> · Trat / Koh Chang · Redacción Regional Este</div>
               <h3>Calma total para turistas: Koh Chang y Koh Kood operan con absoluta normalidad</h3>
@@ -788,7 +853,6 @@
               <div class="article-body"><p><strong class="dateline">Parque Nacional Mu Ko Chang —</strong> Con las embarcaciones de excursión llenas en temporada alta, crece también en el Parque Nacional Marino de Mu Ko Chang la responsabilidad hacia los delicados arrecifes de coral que rodean Koh Rang y Koh Yak. Los guardaparques han reforzado sus patrullas marítimas diarias justo antes de Navidad para hacer cumplir con rigor las normas de amarre y fondeo. Ningún capitán puede lanzar el ancla sobre bancos de coral; todas las lanchas deben amarrar únicamente a boyas autorizadas revisadas de forma periódica por buzos del parque. Los agentes vigilan asimismo que plásticos de un solo uso, neveras de poliestireno y protectores solares dañinos para el coral queden fuera de las bahías protegidas.</p>
 <p>Los centros de buceo y esnórquel de Koh Chang respaldan plenamente estos controles, sabedores de que unos arrecifes sanos llenos de peces payaso, peces loro y ocasionales tortugas marinas constituyen el mayor tesoro de la isla. Antes de zarpar desde el muelle de Bang Bao se pide cortésmente a los viajeros mantener distancia con los corales y no dar pan a los peces —aunque algunos habitantes del arrecife todavía parezcan recordar viejos bufés gratuitos. La visibilidad cristalina de mediados de diciembre recompensa ya el esfuerzo con estampas submarinas espectaculares.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -820,7 +884,7 @@
             <div>Soleado, nubes sueltas (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Homenaje real y Oleada aérea</span> · Phuket · De nuestra redacción de Phuket</div>
@@ -859,7 +923,10 @@
               <div class="article-body"><p><strong class="dateline">Patong / Phuket —</strong> A veces cabe preguntarse si ciertos viajeros no habrán olvidado el sentido común en el compartimento superior del avión junto al abrigo de invierno. Según informa The Thaiger, un vídeo recién grabado en Patong desató indignación nacional en las redes sociales tailandesas. En las imágenes se ve a tres turistas extranjeros circulando con total parsimonia en motocicletas alquiladas sobre la arena concurrida de Patong Beach e incluso adentrándose en las olas poco profundas. Entre niños jugando, bañistas y tumbonas, la excursión motorizada en agua salada resultó tan temeraria como irresponsable, y numerosos testigos la grabaron incrédulos con sus móviles.</p>
 <p>Vecinos, bañistas y taxistas locales exigieron de inmediato mayor vigilancia y sanciones ejemplares por parte de la policía de Patong. Además del evidente riesgo de atropello, los ecologistas subrayan que restos de aceite y gasolina no pintan nada en aguas públicas de baño. Tampoco los negocios de alquiler de motos habrán visto las imágenes con simpatía, pues el agua salada tibia del mar de Andamán no figura entre los cuidados recomendados para frenos ni sistemas eléctricos. El municipio prometió señalización más visible en los accesos playeros y la policía recordó que las playas son zonas peatonales: quien desee mojarse, que elija bañador y no escúter automático.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Delincuencia económica</span> · Thalang / Phuket · Redacción Judicial Sur</div>
               <h3>Estafa de 200 millones de bahts: arrestan en un hotel de lujo de Cherng Talay a una empresaria fugitiva</h3>
@@ -889,7 +956,6 @@
               <div class="article-body"><p><strong class="dateline">Phuket —</strong> Al margen del tráfico y los partes policiales, Phuket aporta dos noticias francamente constructivas para su futuro a largo plazo. Según informa Wochenblitz, autoridades y conservacionistas marinos impulsan con decisión la recuperación de los ecosistemas submarinos costeros sumergiendo cientos de estructuras de arrecifes artificiales. Estos módulos cuidadosamente colocados ofrecen en poco tiempo nuevo hogar a corales jóvenes, peces y crustáceos, a la vez que descargan de presión los puntos de buceo naturales más frecuentados. En los próximos años, buceadores y aficionados al esnórquel disfrutarán de paisajes submarinos renovados y rebosantes de vida.</p>
 <p>En el plano diplomático, el gobernador de Phuket Chotinarin Kerdsom recibió el martes al cónsul general de Indonesia, Winardi Hanafi Lucky, para una fructífera reunión de trabajo, según The Thaiger. Ambas partes acordaron estrechar la cooperación entre el centro turístico de Andamán y regiones indonesias socias en turismo sostenible de calidad, intercambio cultural y educación, apostando por vuelos directos y ferias conjuntas entre dos destinos estrella del Sudeste Asiático. Tras un exitoso arranque de temporada con el 40.º Festival de Patong, Phuket encara el nuevo año con paso firme.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -921,7 +987,7 @@
             <div>Cielo cristalino y seco (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Emotivo homenaje en el Norte</span> · Chiang Mai · De nuestra redacción Norte de Tailandia</div>
@@ -960,7 +1026,10 @@
               <div class="article-body"><p><strong class="dateline">Chiang Mai / Bangkok —</strong> La preocupación por metales pesados y sustancias químicas en ríos del norte tailandés alimentados por zonas mineras al otro lado de la frontera recibe al fin una propuesta concreta de financiación en el Parlamento. Según informa Thai PBS World, el diputado por Chiang Mai Phattarapong Leelaphat (People’s Party), presidente de la comisión parlamentaria de prevención de desastres, plantea recurrir al Lancang-Mekong Cooperation Special Fund. Urge a dejar de aplazar soluciones transfronterizas: ese fondo regional debería financiar plantas adecuadas de tratamiento de aguas residuales en las minas de tierras raras y minerales del vecino Estado Shan, en Myanmar, para frenar vertidos tóxicos en origen tras meses de alertas ribereñas.</p>
 <p>Hasta ahora, municipios y autoridades de Chiang Mai y Chiang Rai se topaban con una frustrante impotencia, pues las leyes tailandesas concluyen en la frontera mientras que el agua contaminada no necesita pasaporte. Organizaciones ambientales y agricultores del norte celebran el enfoque pragmático del diputado, aunque recalcan que la presión diplomática constante sobre los países vecinos sigue siendo esencial. Las empresas locales de agua exigen además controles continuos de laboratorio y alertas tempranas claras. Si el fondo del Mekong logra agua limpia en vez de meros folletos de cumbre, será un verdadero hito para todo el norte.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Inmigración y Derecho mercantil</span> · Chiang Mai · Redacción Local Chiang Mai</div>
               <h3>Redada en Hai Ya: la policía desmantela una red testaferro con tres millones de bahts de facturación</h3>
@@ -990,7 +1059,6 @@
               <div class="article-body"><p><strong class="dateline">Chiang Mai —</strong> Mientras en Bangkok todavía se busca por la tarde a 35 grados la puerta climatizada del centro comercial más cercano, Chiang Mai disfruta a mediados de diciembre de su sueño estacional favorito. Según el Departamento Meteorológico (TMD), las mínimas de madrugada descenderán estos días hasta unos deliciosos 14 a 16 grados centígrados, tejiendo nieblas matinales en los valles mientras un frío serrano genuino saluda a quienes contemplan el amanecer desde Doi Inthanon. Para los lugareños es el pistoletazo oficial para lucir con orgullo gorros de lana, bufandas y chaquetas acolchadas —una estampa entrañable que arranca sonrisas a viajeros curtidos de Hamburgo o Zúrich. Hasta varios perros callejeros del casco antiguo estrenan ya coloridos suéteres tejidos.</p>
 <p>Tras la gran afluencia a la lluvia de estrellas de las Gemínidas en la pintoresca Chiang Dao, miradores, tostadores artesanales de café y mercados nocturnos del casco antiguo se llenan de visitantes invernales sin prisas. De día el termómetro asciende a unos secos y agradables 28 o 29 grados, ideales para pasear entre templos sin sofocos. Los dueños de cafeterías de especialidad en Nimmanhaemin celebran el auge del café de filtro bien caliente frente a los habituales vasos gigantes de café helado. A la Rosa del Norte le esperan varias semanas gloriosas de aire puro: merece la pena madrugar y respirar hondo.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -1022,7 +1090,7 @@
             <div>Despejado y suave (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Sensación arqueológica en Korat</span> · Nakhon Ratchasima (Korat) · De nuestro corresponsal en Isaan</div>
@@ -1061,7 +1129,10 @@
               <div class="article-body"><p><strong class="dateline">Udon Thani —</strong> La gran International Horticultural Expo 2026 en el humedal de Nong Dae, en Udon Thani, se halla en pleno ecuador de sus 134 días hasta marzo de 2027 y recibe ahora un sólido impulso para la recta invernal. Según The Nation y ASEAN NOW, el Ministerio de Agricultura y las autoridades locales responden a la animada afluencia con mejoras específicas y partidas presupuestarias adicionales. En las primeras semanas varios visitantes habían señalado el fuerte sol de mediodía, senderos poco sombreados y pequeños cuellos de botella. Con buen criterio, los organizadores no escondieron las quejas bajo las flores, sino que instalaron rápidamente áreas sombreadas de descanso, mejor señalización, lanzaderas más frecuentes y nuevos puntos de agua potable.</p>
 <p>Los fondos extra buscan también garantizar que cada pabellón botánico cumpla sin fisuras los exigentes estándares de la Asociación Internacional de Productores Hortícolas (AIPH) durante toda la temporada. Especialmente en estas semanas frescas de diciembre, cuando una brisa del noreste de veinte grados riza por la mañana las lagunas, las orquídeas y jardines acuáticos despliegan todo su esplendor. Hoteles, restaurantes y cafeterías de Udon Thani notan ya con claridad el tirón económico. Aun así, para disfrutar los jardines con calma conviene llevar sombrero y entrar a primera hora antes del bullicio del mediodía.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Seguridad vial ante Año Nuevo</span> · Khon Kaen · Redacción de Tráfico Isaan</div>
               <h3>Tras el mortal accidente de autobús en Khon Kaen: controles severos de frenos en Mittraphap Road</h3>
@@ -1091,7 +1162,6 @@
               <div class="article-body"><p><strong class="dateline">Udon Thani / Buriram —</strong> Un sereno recogimiento envolvió este miércoles el parque central Thung Si Mueang de Udon Thani mientras numerosos vecinos acudían a los pabellones conmemorativos preparados con esmero. En el marco del festivo nacional, ciudadanos vestidos de negro depositaron flores de sándalo en recuerdo de la Reina Madre Sirikit. Ceremonias igualmente solemnes en Korat, Khon Kaen, Buriram y Ubon Ratchathani reunieron a familias, escolares y líderes locales, reflejando la profunda cohesión comunitaria del Noreste y ofreciendo una breve pausa frente a las presiones cotidianas.</p>
 <p>Cuán necesarias siguen siendo esa solidaridad y vigilancia mutua lo puso de relieve el mismo día una estremecedora crónica del Bangkok Post desde la provincia de Buriram. Un hombre de 54 años del medio rural del Noreste fue engañado por un conocido que le prometió trabajo agrícola en Australia y terminó conduciéndolo a Rusia; en lugar de la granja esperada, acabó enviado como mercenario a la guerra de Ucrania, donde murió. El Ministerio de Exteriores y dirigentes locales renovaron hoy sus más severas advertencias contra intermediarios turbios que prometen sueldos soñados en redes sociales: toda oferta laboral en el extranjero debe verificarse gratis en las oficinas oficiales de empleo antes de comprar un solo billete de avión.</p></div>
             </article>
-            
           </div>
           
         </section></main>

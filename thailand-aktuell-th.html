@@ -42,7 +42,9 @@
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -67,21 +69,45 @@
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
@@ -191,7 +217,7 @@
             <div>อากาศแห้ง ท้องฟ้าโปร่ง (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">วันหยุดราชการและพระราชพิธี</span> · กรุงเทพฯ · กองบรรณาธิการการเมือง</div>
@@ -249,7 +275,95 @@
               <div class="article-body"><p><strong class="dateline">กรุงเทพฯ —</strong> ตลอดหลายปีที่ผ่านมา นโยบายจัดเก็บค่าธรรมเนียมการท่องเที่ยวของไทยเปรียบเสมือนเมฆฝนเขตร้อนที่ลอยอยู่ตรงขอบฟ้า เดี๋ยวประกาศ เดี๋ยวเลื่อน เดี๋ยวเปลี่ยนชื่อ แล้วก็พับเก็บไปอีกรอบ แต่ในที่สุดคณะรัฐมนตรีก็ได้ประทับตราเห็นชอบอย่างเป็นทางการเสียที ตามรายงานของ Der Farang, Khaosod English และ ScandAsia ที่ประชุม ครม. เมื่อวันอังคารมีมติอนุมัติอัตราค่าธรรมเนียมขาเข้าแบบเหมาจ่าย 450 บาทสำหรับนักท่องเที่ยวชาวต่างชาติ เงินจำนวนดังกล่าวซึ่งคิดเป็นราว 12 ยูโร จะถูกนำไปใช้พัฒนาและปรับปรุงแหล่งท่องเที่ยวกับโครงสร้างพื้นฐาน ควบคู่ไปกับการมอบความคุ้มครองประกันอุบัติเหตุและการเดินทางขั้นพื้นฐานแบบจำกัดระยะเวลาให้แก่ผู้มาเยือน จุดที่น่าพอใจสำหรับนักเดินทางขาประจำและผู้ที่เดินทางเชื่อมโยงในภูมิภาคคือกฎการเข้าออกหลายครั้ง กล่าวคือภายใน 30 วันนับจากการชำระครั้งแรก นักท่องเที่ยวสามารถเดินทางออกนอกประเทศและกลับเข้ามาใหม่ได้ไม่จำกัดจำนวนครั้งโดยไม่ต้องจ่ายซ้ำอีก</p>
 <p>อย่างไรก็ตาม นักท่องเที่ยวที่กำลังจัดกระเป๋ามาเที่ยวช่วงนี้ยังไม่ต้องรีบควักเงินในทันที เพราะระบบราชการไทยขอเวลาเตรียมความพร้อมอย่างเป็นขั้นตอน ระยะที่หนึ่งจะเริ่มต้นขึ้นหลังจากประกาศลงในราชกิจจานุเบกษาไปแล้ว 180 วัน โดยจะจัดเก็บเฉพาะผู้ที่เดินทางเข้ามาทางอากาศก่อน ส่วนผู้ที่ข้ามพรมแดนทางบกหรือเดินทางมาทางเรือยังได้เวลาหายใจเพิ่มอีกหนึ่งปีเต็มก่อนที่มาตรการจะขยายไปครอบคลุมทุกด่าน ขณะที่กลุ่มผู้ได้รับการยกเว้นประกอบด้วยนักการทูต เด็กเล็ก รวมถึงชาวต่างชาติที่ถือใบอนุญาตทำงานในประเทศไทยอย่างถูกต้องตามกฎหมาย ในกลุ่มชุมชนชาวต่างชาติที่พำนักในไทยต่างพากันถกเถียงอย่างติดตลกว่าค่าธรรมเนียมนี้จะถูกบวกเนียนๆ ไว้ในราคาตั๋วเครื่องบิน หรือจะกลายเป็นต้นกำเนิดวัฒนธรรมการต่อแถวรูปแบบใหม่ที่สนามบิน ด้านภาคธุรกิจท่องเที่ยวส่วนใหญ่มองมาตรการนี้ด้วยความสงบและคาดหวังว่าวงเงินประกันภัยที่พ่วงมาด้วยจะช่วยลดข่าวระดมทุนช่วยเหลือนักท่องเที่ยวที่เกิดอุบัติเหตุรถจักรยานยนต์โดยไร้ประกันลงได้อย่างเป็นรูปธรรม</p></div>
             </article>
-
+          </div>
+          
+    <aside class="markets-banner" aria-label="ตลาดหุ้น อัตราแลกเปลี่ยน และพลังงาน">
+      <div class="markets-head">
+        <h3>ตลาดหุ้น อัตราแลกเปลี่ยน และพลังงาน</h3>
+        <p class="meta-mono">ข้อมูลอ้างอิงกรุงเทพฯ · 16 ธ.ค. 2026 (SET, ธปท., สมาคมค้าทองคำ, สนพ.)</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>ตลาดหลักทรัพย์แห่งประเทศไทย</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">SET</span> ดัชนี SET (กรุงเทพฯ)</div>
+          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">SET50</span> ดัชนี SET50 หุ้นใหญ่</div>
+          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
+        </div>
+          <h4 class="markets-sub-h4">ทองคำและน้ำมันดิบ</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">GOLD TH</span> ทองคำแท่งไทย 96.5% (1 บาท)</div>
+          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">XAU/USD</span> ทองคำตลาดโลก (ออนซ์)</div>
+          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">BRENT</span> น้ำมันดิบเบรนท์ (บาร์เรล)</div>
+          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col">
+          <h4>อัตราแลกเปลี่ยน (บาท)</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">EUR/THB</span> 1 ยูโร</div>
+          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">USD/THB</span> 1 ดอลลาร์สหรัฐ</div>
+          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CHF/THB</span> 1 ฟรังก์สวิส</div>
+          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">GBP/THB</span> 1 ปอนด์อังกฤษ</div>
+          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CNY/THB</span> 1 หยวนจีน</div>
+          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">RUB/THB</span> 1 รูเบิลรัสเซีย</div>
+          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>ราคาน้ำมันขายปลีก (กรุงเทพฯ)</h4>
+            
+        <div class="market-row">
+          <div><span class="mono-sym">G95</span> แก๊สโซฮอล์ 95 (PTT / บางจาก)</div>
+          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">G91</span> แก๊สโซฮอล์ 91</div>
+          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">E20</span> แก๊สโซฮอล์ E20</div>
+          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">DIESEL</span> ดีเซล B7 มาตรฐาน</div>
+          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+          </div>
+          <p class="markets-note">ข้อมูลอ้างอิงกรุงเทพฯ · 16 ธ.ค. 2026 (SET, ธปท., สมาคมค้าทองคำ, สนพ.)</p>
+        </div>
+      </div>
+    </aside>
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">กองทัพและโลกดิจิทัล</span> · กรุงเทพฯ · กองบรรณาธิการข่าวในประเทศ</div>
               <h3>บัญญัติ 11 ประการสำหรับสมาร์ตโฟน: กระทรวงกลาโหมคุมเข้มกำลังพลใช้โซเชียลมีเดีย</h3>
@@ -279,96 +393,38 @@
               <div class="article-body"><p><strong class="dateline">กรุงเทพฯ / ประจวบคีรีขันธ์ —</strong> แม้ตลาดหลักทรัพย์แห่งประเทศไทยเมื่อวันอังคารจะปรับตัวลดลงเล็กน้อย 0.62 เปอร์เซ็นต์ ปิดที่ระดับ 1,441.49 จุด แต่รัฐบาลก็ได้กางแผนปฏิรูปและกระตุ้นเศรษฐกิจระยะยาวอันทะเยอทะยานออกมาอย่างเป็นรูปธรรม ตามรายงานของ The Thaiger คณะรัฐมนตรีตั้งเป้าหมายภายในปี 2030 ให้เศรษฐกิจไทยเติบโตได้อย่างมั่นคงไม่น้อยกว่าปีละ 3 เปอร์เซ็นต์ พร้อมผลักดันประเทศก้าวขึ้นสู่กลุ่ม 20 อันดับแรกของโลกด้านขีดความสามารถในการแข่งขัน หัวใจสำคัญของแผนรุกครั้งนี้คือการปฏิรูปกฎหมายแบบ “Fast Pass” เพื่อปลดล็อกขั้นตอนการขอใบอนุญาตอันล่าช้าสำหรับนักลงทุนต่างชาติให้หลุดพ้นจากเขาวงกตระบบราชการเสียที สมาคมภาคธุรกิจต่างขานรับเจตนารมณ์ทางการเมืองดังกล่าว แต่ก็อดกระเซ้าเบาๆ ไม่ได้ว่า ในอดีต “ช่องทางด่วน” ของราชการไทยหลายโครงการก็มักไปติดแหง็กอยู่ที่โต๊ะประทับตราถัดไปอยู่ดี</p>
 <p>ขณะเดียวกัน ข่าวเศร้าสลดก็ได้บดบังเช้าวันพุธบนถนนเพชรเกษม เส้นทางสายหลักลงสู่ภาคใต้ในพื้นที่จังหวัดประจวบคีรีขันธ์ ตามรายงานของ Thai Examiner รถยนต์ไฟฟ้าสีขาวคันหนึ่งเกิดเสียหลักพุ่งชนราวกั้นถนนก่อนกระแทกเข้ากับเสาไฟฟ้าข้างทางอย่างรุนแรง แรงปะทะอันน่าสะเทือนใจส่งผลให้มีผู้เสียชีวิตถึง 3 ราย หนึ่งในนั้นเป็นเด็กเล็กอายุเพียงสองขวบเท่านั้น ตำรวจทางหลวงจึงออกประกาศเตือนอย่างเร่งด่วนก่อนเข้าสู่ช่วงเทศกาลเดินทางคริสต์มาสและปีใหม่ ขอให้ผู้ขับขี่ใช้ความเร็วอย่างเหมาะสมและหยุดพักเป็นระยะเมื่อต้องขับรถระยะไกล โศกนาฏกรรมครั้งนี้ย้ำเตือนอีกครั้งว่าเทคโนโลยีรถยนต์อันทันสมัยเพียงลำพังไม่อาจชดเชยความอ่อนล้าหลังพวงมาลัยได้เลย</p></div>
             </article>
-            <div class="sidebar-col">
-    <aside class="markets-box">
-      <h3>ตลาดหุ้น อัตราแลกเปลี่ยน และพลังงาน</h3>
-      <p class="meta-mono">ข้อมูลอ้างอิงกรุงเทพฯ · 16 ธ.ค. 2026 (SET, ธปท., สมาคมค้าทองคำ, สนพ.)</p>
-      <h4>ตลาดหลักทรัพย์แห่งประเทศไทย</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">SET</span> ดัชนี SET (กรุงเทพฯ)</div>
-          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">SET50</span> ดัชนี SET50 หุ้นใหญ่</div>
-          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
-        </div>
-      <h4>อัตราแลกเปลี่ยน (บาท)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">EUR/THB</span> 1 ยูโร</div>
-          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">USD/THB</span> 1 ดอลลาร์สหรัฐ</div>
-          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CHF/THB</span> 1 ฟรังก์สวิส</div>
-          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">GBP/THB</span> 1 ปอนด์อังกฤษ</div>
-          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CNY/THB</span> 1 หยวนจีน</div>
-          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">RUB/THB</span> 1 รูเบิลรัสเซีย</div>
-          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
-        </div>
-      <h4>ทองคำและน้ำมันดิบ</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">GOLD TH</span> ทองคำแท่งไทย 96.5% (1 บาท)</div>
-          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">XAU/USD</span> ทองคำตลาดโลก (ออนซ์)</div>
-          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">BRENT</span> น้ำมันดิบเบรนท์ (บาร์เรล)</div>
-          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
-        </div>
-      <h4>ราคาน้ำมันขายปลีก (กรุงเทพฯ)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">G95</span> แก๊สโซฮอล์ 95 (PTT / บางจาก)</div>
-          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">G91</span> แก๊สโซฮอล์ 91</div>
-          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">E20</span> แก๊สโซฮอล์ E20</div>
-          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">DIESEL</span> ดีเซล B7 มาตรฐาน</div>
-          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-    </aside>
-    <figure class="cartoon-box">
-      <div class="box-kicker">การ์ตูนล้อเลียนประจำวัน · ภาพประกอบสร้างด้วย AI</div>
-      <h3>“ไม่เผ็ด” — มาตรวัดความเผ็ดแบบไทย</h3>
-      <img src="img/cartoon.jpg" alt="“ไม่เผ็ด” — มาตรวัดความเผ็ดแบบไทย" />
-      <figcaption><em>“ไม่ต้องห่วงค่ะคุณลูกค้า นี่สูตรอ่อนโยนสำหรับนักท่องเที่ยว ใส่พริกขี้หนูแค่หกเม็ดแทนสิบสองเม็ดเองค่ะ”</em> (ภาพประกอบสร้างด้วย AI)</figcaption>
-    </figure></div>
           </div>
           
+          <div class="media-satire-row">
+            
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">วิดีโอรายงานพิเศษจากกองบรรณาธิการ</div>
+            <div class="video-head">
+              <div class="box-kicker">วิดีโอรายงานพิเศษจากกองบรรณาธิการ</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>พื้นที่ฝังวิดีโอ (ข่าวระดับประเทศ)</strong>
               <p>วางลิงก์ YouTube, Vimeo หรือ MP4 เพื่อแสดงรายงานวิดีโอประจำฉบับที่ 5 ในหมวดข่าวระดับประเทศ</p>
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
+            <div class="video-meta">
+              <strong>พื้นที่ฝังวิดีโอ (ข่าวระดับประเทศ)</strong>
+              <p>รายงานวิดีโอพิเศษเนื่องในวันหยุดราชการและเหตุการณ์สำคัญทั่วราชอาณาจักร</p>
+            </div>
           </section>
+            
+    <figure class="cartoon-box">
+      <div class="cartoon-head">
+        <span class="box-kicker">การ์ตูนล้อเลียนประจำวัน</span>
+        <span class="meta-mono">ภาพประกอบสร้างด้วย AI</span>
+      </div>
+      <h3>“ไม่เผ็ด” — มาตรวัดความเผ็ดแบบไทย</h3>
+      <div class="cartoon-frame">
+        <img src="img/cartoon.jpg" alt="“ไม่เผ็ด” — มาตรวัดความเผ็ดแบบไทย" />
+      </div>
+      <figcaption><em>“ไม่ต้องห่วงค่ะคุณลูกค้า นี่สูตรอ่อนโยนสำหรับนักท่องเที่ยว ใส่พริกขี้หนูแค่หกเม็ดแทนสิบสองเม็ดเองค่ะ”</em> <span class="ai-tag">(ภาพประกอบสร้างด้วย AI)</span></figcaption>
+    </figure>
+          </div>
         </section>
 
         <section id="bangkok" class="rubric">
@@ -398,7 +454,7 @@
             <div>แห้งและอากาศร้อนจัด (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">เกาะรัตนโกสินทร์และการจราจร</span> · กรุงเทพฯ · กองบรรณาธิการข่าวกรุงเทพฯ</div>
@@ -455,7 +511,10 @@
               <div class="article-body"><p><strong class="dateline">กรุงเทพฯ-บางเขน —</strong> ท่ามกลางบรรยากาศวันหยุดราชการที่เงียบสงบ กลับเกิดอุบัติเหตุในสถานที่ทำงานอันน่าตกใจขึ้นในเขตบางเขนทางตอนเหนือของกรุงเทพฯ ตามรายงานของ Khaosod English ปั้นจั่นก่อสร้างภายในไซต์งานที่ตั้งอยู่ติดกับถนนพหลโยธินซึ่งมีการจราจรพลุกพล่านได้เกิดพังถล่มลงมา สร้างความแตกตื่นให้แก่คนงานและผู้ที่สัญจรผ่านไปมาในบริเวณดังกล่าว อุบัติเหตุครั้งนี้ส่งผลให้หญิงจำนวน 3 รายได้รับบาดเจ็บที่บริเวณมือ โดยหน่วยกู้ภัยได้เร่งเข้าปฐมพยาบาลและนำตัวส่งโรงพยาบาลภูมิพลอดุลยเดชซึ่งอยู่ใกล้เคียงอย่างเร่งด่วน นับเป็นความโชคดีที่เหตุการณ์นี้ไม่มีผู้ได้รับบาดเจ็บสาหัสถึงขั้นเป็นอันตรายต่อชีวิต แต่ความหวาดผวาจากเหตุเฉียดตายยังคงฝังใจชาวบ้านในละแวกนั้นอย่างมาก</p>
 <p>เจ้าหน้าที่ตำรวจและฝ่ายโยธาของกรุงเทพมหานครได้เข้าปิดกั้นพื้นที่อันตรายทันที พร้อมตั้งคณะกรรมการสอบสวนทางเทคนิคเพื่อหาสาเหตุที่แท้จริงของการพังถล่ม ในกรุงเทพฯ ทุกครั้งที่มีข่าวเครนเอนหรือชิ้นส่วนคอนกรีตร่วงหล่น มักปลุกความกังวลขึ้นมาในทันที เพราะความทรงจำจากอุบัติเหตุก่อสร้างตามถนนสายหลักในอดีตยังคงสดใหม่เกินกว่าจะลืมได้ สมาคมวิศวกรรมจึงออกมาเรียกร้องซ้ำอีกครั้งให้มีการลงพื้นที่สุ่มตรวจความปลอดภัยของบริษัทผู้รับเหมาช่วงโดยไม่แจ้งล่วงหน้า โดยเฉพาะในช่วงที่หลายโครงการเร่งปิดงานให้ทันก่อนสิ้นปี ระหว่างรอผลตรวจสอบอย่างเป็นทางการ งานก่อสร้างในจุดเกิดเหตุเขตบางเขนถูกสั่งระงับไว้ชั่วคราว ส่วนผู้ใช้รถใช้ถนนบนถนนพหลโยธินช่วงนี้คงต้องเพิ่มความระมัดระวังเป็นพิเศษ และทางที่ดีอย่าจอดติดไฟแดงใต้แขนเครนโดยตรงจะอุ่นใจที่สุด</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">เหตุระทึกบนทางด่วน</span> · กรุงเทพฯ · กองบรรณาธิการจราจร</div>
               <h3>ไฟลุกท่วมบนทางด่วนกรุงเทพฯ: ซูเปอร์คาร์หรูวอดเป็นเถ้าถ่าน บาดเจ็บ 2 ราย</h3>
@@ -485,7 +544,6 @@
               <div class="article-body"><p><strong class="dateline">กรุงเทพฯ —</strong> หากเป็นวันพุธกลางเดือนธันวาคมตามปกติ ผู้ที่เดินทอดน่องตามศูนย์การค้ายักษ์ใหญ่ย่านสยาม ราชประสงค์ หรือพร้อมพงษ์ ย่อมต้องได้ยินเสียงเพลงคริสต์มาสเปิดวนซ้ำไม่รู้จบ ท่ามกลางซุ้มไฟประดับอลังการและกระแสการจับจ่ายอันคึกคัก ทว่าในวันนี้ มหานครแห่งนี้กลับปกคลุมไปด้วยบรรยากาศที่สงบ สำรวม และเปี่ยมด้วยความเคารพ ห้างสรรพสินค้า คาเฟ่ และร้านอาหารส่วนใหญ่ยังคงเปิดประตูต้อนรับชาวเมืองและนักท่องเที่ยวต่างชาติตามปกติ แต่พร้อมใจกันงดเปิดเพลงเสียงดัง งดกิจกรรมส่งเสริมการขาย และงดการแสดงบนเวทีอย่างพร้อมเพรียง พนักงานตามร้านค้าจำนวนมากต่างสวมใส่เสื้อผ้าสีดำหรือโทนสีสุภาพเพื่อร่วมแสดงความอาลัยอย่างเงียบงาม</p>
 <p>บนทางด่วนซึ่งปกติขึ้นชื่อเรื่องรถติดเรื้อรัง มาตรการยกเว้นค่าผ่านทาง 24 ชั่วโมงทำให้การเดินทางวันนี้ลื่นไหลอย่างผิดหูผิดตา อย่างน้อยก็ในเส้นทางที่หลีกเลี่ยงเขตปิดการจราจรรอบเกาะรัตนโกสินทร์ได้อย่างชาญฉลาด แม้แต่โชเฟอร์แท็กซี่บางรายที่ขึ้นชื่อเรื่องความใจร้อนก็ดูจะลดคันเร่งลงและขับขี่อย่างใจเย็นตามบรรยากาศอันสงบของเมือง ส่วนนักท่องเที่ยวต่างชาติที่อาจประหลาดใจเมื่อพบว่าพิพิธภัณฑ์หรือสถานที่ท่องเที่ยวรอบพระบรมมหาราชวังปิดทำการหรือปรับเวลาเปิด ก็ได้รับคำแนะนำเส้นทางท่องเที่ยวทางเลือกอย่างสุภาพจากเจ้าหน้าที่ตำรวจท่องเที่ยวและจิตอาสา ตั้งแต่พรุ่งนี้เป็นต้นไป ชีพจรอันเร่งรีบของมหานครแห่งนี้จะค่อยๆ กลับมาเต้นตามจังหวะเดิมอีกครั้ง แต่วันพุธอันเงียบสงบวันนี้จะยังคงตราตรึงอยู่ในความทรงจำของผู้พบเห็นไปอีกนาน</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -517,7 +575,7 @@
             <div>เหมาะเที่ยวทะเล ฟ้าใส (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">พายุฝนหลงฤดู</span> · พัทยา · กองบรรณาธิการชายฝั่งตะวันออก</div>
@@ -556,7 +614,10 @@
               <div class="article-body"><p><strong class="dateline">พัทยา —</strong> คลิปวิดีโอจากกล้องหน้ารถในเมืองพัทยาที่กลายเป็นไวรัลในวันนี้จุดกระแสวิพากษ์วิจารณ์ไปไกลเกินขอบเขตจังหวัดชลบุรี ตามรายงานของ The Thaiger กลุ่มผู้ขับขี่รถจักรยานยนต์ชาวไทยและไรเดอร์แอป Bolt มากกว่าสิบคันได้ขี่รถไล่ติดตามรถยนต์ของชายชาวต่างชาติไปทั่วกลางเมืองอย่างดุเดือด ชนวนเหตุของฉากไล่ล่าอันโกลาหลครั้งนี้เริ่มจากอุบัติเหตุเฉี่ยวชนและการกระทบกระทั่งกันบริเวณใกล้ถนนคนเดินวอล์กกิ้งสตรีท ซึ่งมีรายงานว่ารถของชาวต่างชาติรายนี้ได้ไปเฉี่ยวชนรถสองแถวโดยสาร แทนที่จะจอดรอตำรวจจราจรมาเคลียร์ในจุดเกิดเหตุ คนขับกลับเลือกเหยียบคันเร่งหนี ซึ่งถือเป็นการตัดสินใจที่แทบไม่เคยเอาชนะฝูงรถจักรยานยนต์สุดคล่องตัวในสภาพการจราจรเมืองพัทยาได้เลยสักครั้ง</p>
 <p>การไล่ล่าสุดระทึกสิ้นสุดลงบนถนนพัทยาสายสาม เมื่อกลุ่มผู้ขับขี่รถจักรยานยนต์ที่อยู่ในอารมณ์เดือดดาลสามารถขี่รถปาดหน้าและล้อมกรอบรถยนต์คันดังกล่าวไว้ได้ โชคดีที่พลเมืองดีและชาวบ้านในละแวกนั้นยังคงมีสติ รีบเข้าไกล่เกลี่ยห้ามทัพและแจ้งเจ้าหน้าที่ตำรวจให้มาถึงจุดเกิดเหตุได้ทันก่อนที่สถานการณ์จะบานปลาย เจ้าหน้าที่ตำรวจได้เชิญคู่กรณีทั้งสองฝ่ายไปสอบปากคำที่โรงพัก พร้อมเร่งตรวจสอบภาพจากกล้องวงจรปิดทุกมุมเพื่อชี้ขาดความผิด บนโลกโซเชียล เสียงวิจารณ์แตกออกเป็นสองฝ่ายอย่างชัดเจน ทั้งฝั่งที่ตำหนิพฤติกรรมชนแล้วหนี และฝั่งที่เตือนสติว่าไม่ควรตั้งศาลเตี้ยกลางถนน สำหรับใครที่จับพวงมาลัยในพัทยา บทเรียนนี้ชัดเจนยิ่งกว่าอะไรทั้งหมด: หากเกิดอุบัติเหตุควรจอดรออย่างสงบ เพราะการซิ่งหนีมักทำให้ค่าเสียหายแพงขึ้นและเจ็บตัวมากขึ้นเสมอ</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">สรุปยอดเทศกาลระดับโลก</span> · พัทยา / วิสดอมแวลลีย์ · กองบรรณาธิการท่องเที่ยวและเศรษฐกิจ</div>
               <h3>เงินสะพัด 5 พันล้านบาท: ททท. ปลื้มกระแส Tomorrowland ประเดิมไทย พร้อมปักหมุดปี 2027 ทันที</h3>
@@ -586,7 +647,6 @@
               <div class="article-body"><p><strong class="dateline">พัทยา / จอมเทียน —</strong> ในเมืองพัทยา เส้นแบ่งระหว่างความสุขสดใสแบบเทศกาลคริสต์มาสริมทะเลกับพาดหัวข่าวอาชญากรรมสุดเข้มข้นมักห่างกันเพียงไม่กี่หัวมุมถนน ขณะที่ Der Farang และ Wochenblitz เริ่มโหมโรงบรรยากาศงานยักษ์ “Pattaya Countdown Festival 2027” ริมชายหาด และนักท่องเที่ยวต่างพากันถ่ายรูปอย่างสนุกสนานกับตุ๊กตาหมีคริสต์มาสขนาดยักษ์บนผืนทราย ฝ่ายสืบสวนของเมืองตากอากาศแห่งนี้กลับต้องทำงานกันมือเป็นระวิงตลอด 48 ชั่วโมงที่ผ่านมา โดยในซอยเวลคัม ย่านจอมเทียน ตำรวจสามารถจับกุมชายวัย 26 ปีจากกรุงเทพฯ หลังก่อเหตุทะเลาะวิวาทเลือดสาดในบาร์เบียร์เพราะปมหึงหวงอดีตแฟนสาว จนใช้มีดแทงนักท่องเที่ยวชาวออสเตรเลียวัย 38 ปีได้รับบาดเจ็บ นอกจากนี้ ชุมชนชาวต่างชาติในท้องถิ่นยังต้องเศร้าสลดกับเหตุการณ์ชายชาวฝรั่งเศสวัย 86 ปีจมน้ำเสียชีวิตในสระว่ายน้ำส่วนตัวภายในหมู่บ้านจัดสรรใกล้ซอยเขาตาโลเมื่อวันอังคาร</p>
 <p>ขณะเดียวกัน คดีดังที่สื่อต่างประเทศจับตามองอย่างกรณีการจับกุมชายชาวเกาหลีใต้วัย 28 ปีภายในคอนโดมิเนียมหรูทางตอนใต้ของพัทยาก็ยังคงอยู่ในขั้นตอนการขยายผลของพนักงานสอบสวน ส่วนเหตุการณ์ที่จบลงอย่างโล่งอกขึ้นมาหน่อยคือนาทีระทึกนานครึ่งชั่วโมงบนระเบียงชั้น 7 ของคอนโดแห่งหนึ่ง เมื่อเจ้าหน้าที่กู้ภัยสามารถเกลี้ยกล่อมและช่วยเหลือหญิงนักท่องเที่ยววัย 29 ปีที่เกิดอารมณ์เครียดจากปากเสียงเรื่องเงิน 8,000 บาท กลับเข้าห้องได้อย่างปลอดภัย ตำรวจพัทยาประกาศเพิ่มกำลังสายตรวจให้ถี่ขึ้นตลอดแนวชายหาด บาร์เบียร์ และย่านที่พักอาศัยรับช่วงวันหยุดยาว สมกับความเป็นเมืองพัทยาที่เต็มไปด้วยความต่างสุดขั้วในทุกฉบับ</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -618,7 +678,7 @@
             <div>อากาศดีขึ้นตามลำดับ (☂ 30%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">ไฮซีซันและอีเวนต์ใหญ่</span> · เกาะสมุย / เกาะพะงัน · กองบรรณาธิการข่าวหมู่เกาะ</div>
@@ -657,7 +717,10 @@
               <div class="article-body"><p><strong class="dateline">สุราษฎร์ธานี / กรุงเทพฯ —</strong> ประเด็นทางการทูตที่น่าจับตาจากการหารือระดับผู้นำระหว่างไทยและมาเลเซียครั้งล่าสุด ได้กลายเป็นหัวข้อสนทนาอย่างกว้างขวางบนเกาะสมุยและเกาะพะงัน ตามรายงานของ Bangkok Post นายกรัฐมนตรีอันวาร์ อิบราฮิม ของมาเลเซีย ได้หยิบยกความกังวลเกี่ยวกับการขยายตัวของชุมชนชาวอิสราเอลในเมืองท่องเที่ยวทางภาคใต้ของไทยขึ้นหารือกับนายกรัฐมนตรีอนุทิน ชาญวีรกูล ที่กรุงเทพฯ โดยเอ่ยชื่อจังหวัดภูเก็ต เกาะสมุย และเกาะพะงันอย่างชัดเจน ในมุมมองของกรุงกัวลาลัมเปอร์ การรวมตัวของชุมชนชาวต่างชาติขนาดใหญ่ในพื้นที่ซึ่งอยู่ไม่ไกลจากแนวชายแดนไทย-มาเลเซีย เป็นเรื่องที่ฝ่ายความมั่นคงติดตามประเมินอย่างใกล้ชิด</p>
 <p>ด้านฝ่ายไทยรีบชี้แจงด้วยท่าทีที่สุขุมและตั้งอยู่บนข้อเท็จจริง เพื่อรักษาสมดุลทั้งมิตรภาพกับประเทศเพื่อนบ้านและผลประโยชน์ของอุตสาหกรรมท่องเที่ยวที่เป็นเส้นเลือดหลักของประเทศ หน่วยงานภาครัฐของไทยอธิบายว่ายอดนักท่องเที่ยวชาวอิสราเอลที่เดินทางเข้ามาราว 390,000 คนจนถึงสิ้นปี 2026 ส่วนใหญ่คือนักท่องเที่ยวทั่วไป ครอบครัว และผู้พำนักระยะยาวกลุ่มดิจิทัลโนแมด ซึ่งทุกคนอยู่ภายใต้กฎหมายไทยอย่างเท่าเทียมกับนักท่องเที่ยวชาติอื่น ขณะเดียวกัน ฝ่ายความมั่นคงในจังหวัดสุราษฎร์ธานียืนยันว่าการตรวจสอบคนเข้าเมืองและการบังคับใช้กฎหมายท้องถิ่นบนเกาะยังคงดำเนินการอย่างเคร่งครัดกับทุกสัญชาติโดยไม่เลือกปฏิบัติ สำหรับเจ้าของร้านอาหารและผู้ประกอบการบนเกาะสมุยแล้ว สิ่งที่พวกเขาต้องการที่สุดมีเพียงไม่กี่ข้อ นั่นคือแขกที่รักสงบ การอยู่ร่วมกันอย่างให้เกียรติ และความสุขสงบของเกาะสวรรค์แห่งนี้</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">ธุรกิจโรงแรมและการลงทุน</span> · เกาะสมุย · กองบรรณาธิการเศรษฐกิจภาคใต้</div>
               <h3>เชื่อมั่นตลาดท่องเที่ยวหรู: เครือเซ็นทาราเดินหน้าขยายพอร์ตโรงแรมบนเกาะสมุย</h3>
@@ -687,7 +750,6 @@
               <div class="article-body"><p><strong class="dateline">เกาะสมุย / สุราษฎร์ธานี —</strong> ใครที่แอบเปิดกิจการเล็กๆ บนหมู่เกาะอ่าวไทยโดยไม่เคารพกฎหมายการถือครองกรรมสิทธิ์และใบอนุญาตทำงานอันเข้มงวดของไทย ช่วงหลายสัปดาห์มานี้คงนอนหลับไม่สนิทเท่าไรนัก ชุดปฏิบัติการร่วมซึ่งประกอบด้วยตำรวจตรวจคนเข้าเมือง ฝ่ายปกครองจังหวัดสุราษฎร์ธานี และเจ้าหน้าที่กระทรวงพาณิชย์ ยังคงเดินหน้าปูพรมตรวจสอบโครงสร้างธุรกิจนอมินีและกิจการเถื่อนบนเกาะสมุยและเกาะพะงันอย่างต่อเนื่อง เป้าหมายหลักมุ่งเน้นไปที่ธุรกิจปล่อยเช่าวิลล่าที่ไร้ใบอนุญาต บริการนำเที่ยวที่จัดกันเองแบบไม่จดทะเบียน รวมถึงบริษัทรับเหมาก่อสร้างและบริการขนาดเล็กที่ใช้ชื่อคนไทยถือหุ้นบังหน้า โดยเฉพาะก่อนเข้าสู่จุดสูงสุดของไฮซีซัน ทางการต้องการสร้างสนามแข่งขันที่เป็นธรรมให้แก่ผู้ประกอบการท้องถิ่นที่ทำธุรกิจอย่างถูกกฎหมาย</p>
 <p>นอกจากนี้ ตำรวจภูธรและตำรวจท่องเที่ยวยังเพิ่มกำลังตั้งจุดตรวจตามท้องถนนและจุดชมวิวยอดนิยมเพื่อกวดขันใบขับขี่ การสวมหมวกนิรภัย และใบอนุญาตประกอบธุรกิจอย่างเข้มข้น นักธุรกิจชาวต่างชาติที่ดำเนินการถูกต้องตามกฎหมายบนเกาะสมุยส่วนใหญ่กลับสนับสนุนท่าทีเด็ดขาดนี้อย่างเปิดเผย เพราะมองว่ากลุ่มผู้ทำผิดกฎหมายไม่กี่รายทำให้ภาพลักษณ์ของชุมชนชาวต่างชาติทั้งหมดต้องพลอยเสื่อมเสีย ด้านสำนักงานบัญชีและสำนักงานกฎหมายบนเกาะต่างรายงานตรงกันว่าช่วงนี้มีลูกค้าแห่เข้ามาปรึกษาด้วยความร้อนรนเกี่ยวกับการจัดโครงสร้างบริษัทและใบอนุญาตทำงานให้ถูกต้องมากขึ้นเป็นประวัติการณ์ สารที่ส่งตรงมาจากจังหวัดสุราษฎร์ธานีชัดเจนไร้ข้อกังขา: ยินดีต้อนรับสู่สวรรค์บนดิน แต่เอกสารทุกใบต้องประทับตราอย่างถูกต้องตามกฎหมาย</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -719,7 +781,7 @@
             <div>โปร่งใส ลมพัดเย็นสบาย (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">ไฮซีซันหมู่เกาะตราด</span> · เกาะช้าง / ตราด · ผู้สื่อข่าวประจำจังหวัดตราด</div>
@@ -758,7 +820,10 @@
               <div class="article-body"><p><strong class="dateline">ตราด / เกาะช้าง —</strong> แทบไม่มีประเด็นใดที่ปลุกวงสนทนายามค่ำระหว่างหาดทรายขาวกับหาดท่าน้ำให้แบ่งข้างถกเถียงกันได้อย่างถึงพริกถึงขิงเท่ากับแผนก่อสร้างสะพานเชื่อมแผ่นดินใหญ่สู่เกาะช้างอีกแล้ว ตามรายงานของ Bangkok Post นักวางแผนด้านคมนาคมยังคงเดินหน้าศึกษาความเป็นไปได้ทางเศรษฐกิจและเทคนิคของอภิมหาโครงการนี้อย่างต่อเนื่อง เพื่อยกระดับระบบโลจิสติกส์ของจังหวัดตราดและยุติปัญหารถติดรอลงเรือเฟอร์รี่ยาวเหยียดในช่วงวันหยุดยาวเสียที สำหรับช่างฝีมือ ซัพพลายเออร์ขนส่งสินค้า และรถพยาบาลฉุกเฉิน การมีเส้นทางรถยนต์เชื่อมตรงโดยไม่ต้องเสียเวลารอเรือที่ท่าเรือย่อมเป็นความเปลี่ยนแปลงครั้งประวัติศาสตร์ ขณะที่นักพัฒนาอสังหาริมทรัพย์และหอการค้าบางส่วนก็มองว่าสะพานจะช่วยจุดกระแสการเติบโตทางเศรษฐกิจให้ทั้งภูมิภาคได้อย่างมหาศาล</p>
 <p>ทว่าบนเกาะเอง ท่ามกลางเสียงเชียร์กลับมีเสียงทักท้วงหนักแน่นจากกลุ่มนักอนุรักษ์ ผู้อยู่อาศัยระยะยาว และเจ้าของรีสอร์ตขนาดเล็ก พวกเขาเตือนว่าถนนคดเคี้ยวและลาดชันตามแนวชายฝั่งตะวันตกของเกาะในปัจจุบันก็แทบจะรับมือปริมาณรถในวันพีคไม่ไหวอยู่แล้ว หากเปิดทางให้ขบวนรถยนต์จากแผ่นดินใหญ่ทะลักเข้ามาโดยไร้ตัวกรอง เกาะช้างอันแสนสงบอาจกลายเป็นคอขวดจราจรแห่งใหม่ในพริบตา ยิ่งไปกว่านั้น องค์กรด้านสิ่งแวดล้อมยังเรียกร้องให้มีการศึกษาผลกระทบอย่างรอบด้านเพื่อปกป้องป่าชายเลนอันเปราะบางและกระแสน้ำในช่องแคบ กว่าเสาตอม่อต้นแรกจะมีโอกาสได้ปักลงทะเลจริงๆ คงต้องผ่านการพิจารณาอีกหลายปี ระหว่างนี้ การนั่งเรือเฟอร์รี่รับลมทะเลเค็มๆ ราวครึ่งชั่วโมงก็ยังคงเป็น “เครื่องกรองความเร่งรีบ” ที่มีเสน่ห์ที่สุดแห่งหนึ่งของเมืองไทยต่อไป</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">ความปลอดภัยการเดินทาง</span> · ตราด / เกาะช้าง · กองบรรณาธิการภูมิภาคตะวันออก</div>
               <h3>เคลียร์ชัดคลายกังวลนักท่องเที่ยว: เกาะช้างและเกาะกูดสงบสุข เปิดบริการไฮซีซันตามปกติ 100%</h3>
@@ -788,7 +853,6 @@
               <div class="article-body"><p><strong class="dateline">อุทยานแห่งชาติหมู่เกาะช้าง —</strong> เมื่อจำนวนเรือนำเที่ยวที่เต็มไปด้วยนักท่องเที่ยวเพิ่มขึ้นในช่วงไฮซีซัน ความรับผิดชอบในการดูแลแนวปะการังอันเปราะบางรอบเกาะรังและเกาะยักษ์ในเขตอุทยานแห่งชาติหมู่เกาะช้างก็ยิ่งทวีความสำคัญตามไปด้วย เจ้าหน้าที่พิทักษ์อุทยานฯ จึงเพิ่มความถี่ในการลาดตระเวนทางทะเลรับช่วงเทศกาลคริสต์มาส และบังคับใช้กฎระเบียบเรื่องทุ่นจอดเรือและการทิ้งสมออย่างเข้มงวด กัปตันเรือนำเที่ยวทุกลำถูกสั่งห้ามทิ้งสมอลงบนแนวปะการังโดยเด็ดขาด และต้องผูกเรือไว้กับทุ่นจอดเรือที่กำหนดไว้ซึ่งได้รับการตรวจสอบบำรุงรักษาโดยนักประดาน้ำของอุทยานฯ อย่างสม่ำเสมอ พร้อมกันนี้ เจ้าหน้าที่ยังตรวจตราอย่างเคร่งครัดเพื่อกันพลาสติกแบบใช้ครั้งเดียว กล่องโฟม และครีมกันแดดที่มีสารทำลายปะการังไม่ให้เล็ดลอดเข้าสู่เขตอ่าวอนุรักษ์</p>
 <p>ศูนย์ดำน้ำและผู้ประกอบการทริปดำน้ำตื้นบนเกาะช้างต่างสนับสนุนมาตรการตรวจสอบนี้อย่างเต็มที่ เพราะแนวปะการังที่สมบูรณ์เต็มไปด้วยปลาการ์ตูน ปลานกแก้ว และเต่าทะเลที่แวะเวียนมาให้เห็นเป็นครั้งคราว คือสินทรัพย์ล้ำค่าที่สุดของทั้งเกาะ นักท่องเที่ยวจะได้รับคำแนะนำอย่างสุภาพตั้งแต่ก่อนเรือออกจากท่าเรือบางเบ้า ให้รักษาระยะห่างจากปะการังขณะดำน้ำ และห้ามนำขนมปังมาโปรยให้อาหารปลาโดยเด็ดขาด แม้ปลาบางฝูงจะดูเหมือนยังจดจำบุฟเฟต์ฟรีในอดีตได้ดีอยู่ก็ตาม ทัศนวิสัยใต้น้ำอันใสกระจ่างกลางเดือนธันวาคมกำลังมอบรางวัลตอบแทนความทุ่มเทของนักอนุรักษ์ด้วยภาพโลกใต้ทะเลอันน่าตื่นตา การท่องเที่ยวอย่างยั่งยืนอาจเริ่มต้นจากวินัยเล็กๆ น้อยๆ แต่ผลลัพธ์ของมันปรากฏชัดอยู่ตรงหน้าในผืนน้ำใสแจ๋วรอบเกาะรังนี่เอง</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -820,7 +884,7 @@
             <div>แดดดี มีเมฆประปราย (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">พิธีถวายอาลัยและคลื่นการเดินทาง</span> · ภูเก็ต · กองบรรณาธิการภูเก็ต</div>
@@ -859,7 +923,10 @@
               <div class="article-body"><p><strong class="dateline">ป่าตอง / ภูเก็ต —</strong> บางครั้งเราก็อดสงสัยไม่ได้ว่านักท่องเที่ยวบางคนตอนลงจากเครื่องบิน นอกจากจะถอดเสื้อโค้ตกันหนาวเก็บไว้แล้ว เผลอลืมสามัญสำนึกทิ้งไว้บนช่องเก็บสัมภาระเหนือศีรษะด้วยหรือเปล่า ตามรายงานของ The Thaiger คลิปวิดีโอที่เพิ่งถูกบันทึกได้บริเวณหาดป่าตองได้จุดกระแสวิพากษ์วิจารณ์อย่างดุเดือดไปทั่วโลกโซเชียลของไทย ในคลิปเผยให้เห็นนักท่องเที่ยวชาวต่างชาติสามคนขี่รถจักรยานยนต์เช่าแล่นฉิวไปบนผืนทรายของหาดป่าตองที่พลุกพล่าน แถมยังขี่ลุยลงไปในน้ำทะเลตื้นอย่างไม่สะทกสะท้าน ท่ามกลางเด็กเล็กที่กำลังเล่นทราย นักท่องเที่ยวที่นอนอาบแดด และเตียงผ้าใบ การขี่รถแช่น้ำเค็มเช่นนี้ไม่ได้ดูไร้มารยาทเท่านั้น แต่ยังเข้าขั้นอันตรายอย่างยิ่ง จนผู้เห็นเหตุการณ์จำนวนมากต้องหยิบสมาร์ตโฟนขึ้นมาถ่ายเก็บไว้ด้วยความไม่อยากเชื่อสายตา</p>
 <p>ชาวบ้านในพื้นที่ นักท่องเที่ยว และคนขับแท็กซี่ท้องถิ่นต่างพากันเรียกร้องให้ตำรวจป่าตองเร่งกวดขันและปรับเงินให้หนักหน่วง นอกจากความเสี่ยงอุบัติเหตุต่อคนเดินเท้าอย่างเห็นได้ชัดแล้ว นักอนุรักษ์สิ่งแวดล้อมยังชี้ว่าคราบน้ำมันเครื่องและน้ำมันเชื้อเพลิงไม่มีสิทธิ์มาปนเปื้อนในน้ำทะเลบริเวณชายหาดสาธารณะโดยเด็ดขาด ส่วนร้านให้เช่ารถจักรยานยนต์เองพอเห็นคลิปนี้ก็คงกุมขมับไม่แพ้กัน เพราะน้ำทะเลอันดามันอุ่นๆ ไม่เคยอยู่ในรายการน้ำยาบำรุงรักษาจานเบรกและระบบไฟจุดระเบิดแต่อย่างใด ด้านเทศบาลป่าตองเตรียมติดตั้งป้ายห้ามบริเวณทางลงหาดให้เห็นเด่นชัดยิ่งขึ้น ขณะที่ตำรวจภูเก็ตย้ำเตือนแขกผู้มาเยือนทุกคนว่าชายหาดคือพื้นที่สำหรับคนเดินเท้า หากอยากเปียกน้ำกรุณาสวมชุดว่ายน้ำ ไม่ใช่ขี่สกู๊ตเตอร์เกียร์ออโต้ลงทะเล</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">อาชญากรรมทางเศรษฐกิจ</span> · ถลาง / ภูเก็ต · กองบรรณาธิการยุติธรรมภาคใต้</div>
               <h3>รวบคาโรงแรมหรูเชิงทะเล: ตำรวจตามตะครุบนักธุรกิจหญิงหนีคดีฉ้อโกงมูลค่ากว่า 200 ล้านบาท</h3>
@@ -889,7 +956,6 @@
               <div class="article-body"><p><strong class="dateline">ภูเก็ต —</strong> พักจากข่าวจราจรและแฟ้มคดีอาชญากรรม ภูเก็ตยังมีข่าวดีเชิงสร้างสรรค์สองเรื่องใหญ่เพื่ออนาคตอันยั่งยืนของเกาะ ตามรายงานของ Wochenblitz หน่วยงานภาครัฐและกลุ่มอนุรักษ์ทะเลในท้องถิ่นกำลังเดินหน้าฟื้นฟูระบบนิเวศใต้ท้องทะเลนอกชายฝั่งอย่างแข็งขัน ด้วยการนำโครงสร้างปะการังเทียมหลายร้อยชุดลงไปจัดวางใต้น้ำ โครงสร้างที่ออกแบบและจัดวางอย่างเป็นระบบเหล่านี้จะกลายเป็นบ้านหลังใหม่ให้แก่ปะการังวัยอ่อน ฝูงปลา และสัตว์น้ำมีเปลือกอย่างรวดเร็ว พร้อมช่วยแบ่งเบาภาระจากแหล่งดำน้ำธรรมชาติรอบเกาะที่รับนักท่องเที่ยวหนาแน่นอยู่เดิม ในอีกไม่กี่ปีข้างหน้า นักดำน้ำลึกและนักดำน้ำตื้นจะได้สัมผัสภูมิทัศน์ใต้น้ำแห่งใหม่ที่อุดมสมบูรณ์ไปด้วยความหลากหลายทางชีวภาพ</p>
 <p>ในเวทีการทูตท้องถิ่น นายโชตินรินทร์ เกิดสม ผู้ว่าราชการจังหวัดภูเก็ต ยังได้ให้การต้อนรับนายวินาร์ดี ฮานาฟี ลัคกี กงสุลใหญ่อินโดนีเซีย เพื่อหารือข้อราชการอย่างเข้มข้นเมื่อวันอังคาร ตามรายงานของ The Thaiger ทั้งสองฝ่ายเห็นพ้องที่จะขยายความร่วมมือระหว่างเมืองศูนย์กลางอันดามันกับเมืองคู่ค้าในอินโดนีเซียทั้งด้านการท่องเที่ยวคุณภาพอย่างยั่งยืน การแลกเปลี่ยนทางวัฒนธรรม และการศึกษา โดยตั้งเป้าผลักดันเส้นทางบินตรงและการจัดแสดงนิทรรศการร่วมกันเพื่อเชื่อมโยงนักเดินทางระหว่างสองจุดหมายปลายทางในฝันของเอเชียตะวันออกเฉียงใต้ให้แน่นแฟ้นยิ่งขึ้น หลังเปิดฉากไฮซีซันอย่างสวยงามจากงานเทศกาลเปิดฤดูกาลท่องเที่ยวป่าตองครั้งที่ 40 ภูเก็ตจึงก้าวเข้าสู่ปีใหม่ด้วยความมั่นใจเต็มเปี่ยม</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -921,7 +987,7 @@
             <div>อากาศแห้ง ฟ้าโปร่งใส (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">ภาพซึ้งใจแดนล้านนา</span> · เชียงใหม่ · กองบรรณาธิการภาคเหนือ</div>
@@ -960,7 +1026,10 @@
               <div class="article-body"><p><strong class="dateline">เชียงใหม่ / กรุงเทพฯ —</strong> ความกังวลเกี่ยวกับสารโลหะหนักและสารเคมีที่ปนเปื้อนในแม่น้ำสายสำคัญทางภาคเหนือของไทยซึ่งไหลมาจากเขตเหมืองแร่นอกพรมแดน กำลังได้รับข้อเสนอแนวทางจัดหาแหล่งเงินทุนที่เป็นรูปธรรมในรัฐสภาเสียที ตามรายงานของ Thai PBS World นายภัทรพงษ์ ลีลาภัทร์ สส.เชียงใหม่ พรรคประชาชน ในฐานะประธานคณะกรรมาธิการป้องกันและบรรเทาผลกระทบจากภัยธรรมชาติฯ ได้เสนอให้ไทยผลักดันการดึงงบประมาณจากกองทุนพิเศษความร่วมมือล้านช้าง-แม่น้ำโขง (Lancang-Mekong Cooperation Special Fund) มาใช้แก้ปัญหาอย่างจริงจัง โดยเขาเร่งเร้าไม่ให้มีการประวิงเวลาแนวทางแก้ไขปัญหาข้ามพรมแดนอีกต่อไป เงินกองทุนระดับภูมิภาคดังกล่าวควรถูกนำไปสร้างระบบบำบัดน้ำเสียที่ได้มาตรฐานบริเวณเหมืองแร่หายากและเหมืองแร่โลหะในรัฐฉานของเมียนมา เพื่อดักจับสารพิษตั้งแต่ต้นทาง หลังจากหลายเดือนที่ผ่านมาชาวบ้านริมลำน้ำภาคเหนือต่างส่งเสียงเตือนถึงความเสี่ยงต่อน้ำดื่มและพื้นที่เกษตรกรรมอย่างต่อเนื่อง</p>
 <p>ที่ผ่านมา หน่วยงานราชการและท้องถิ่นในเชียงใหม่กับเชียงรายมักตกอยู่ในภาวะจนปัญญาอย่างน่าอึดอัด เพราะอำนาจกฎหมายไทยสิ้นสุดลงแค่เส้นเขตแดน แต่น้ำเสียไม่เคยต้องพกพาสปอร์ตเวลาไหลข้ามประเทศ กลุ่มอนุรักษ์สิ่งแวดล้อมและเกษตรกรภาคเหนือต่างขานรับข้อเสนอที่จับต้องได้ของประธานกรรมาธิการ แต่ก็ย้ำว่าแรงกดดันทางการทูตต่อประเทศเพื่อนบ้านที่เกี่ยวข้องทั้งหมดยังคงเป็นสิ่งจำเป็นอย่างยิ่ง ขณะเดียวกัน การประปาในท้องถิ่นยังคงเรียกร้องให้มีการตรวจวัดคุณภาพน้ำทางห้องปฏิบัติการอย่างต่อเนื่องและจัดตั้งระบบเตือนภัยล่วงหน้าที่ชัดเจนสำหรับหมู่บ้านริมน้ำ หากกองทุนแม่น้ำโขงถูกนำมาใช้สร้างน้ำสะอาดได้จริงแทนที่จะจบลงแค่โบรชัวร์งานประชุม นี่จะเป็นจุดเปลี่ยนครั้งสำคัญของคนภาคเหนือทั้งภูมิภาค</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">ตรวจคนเข้าเมืองและกฎหมายพาณิชย์</span> · เชียงใหม่ · โต๊ะข่าวท้องถิ่นเชียงใหม่</div>
               <h3>บุกทลายเครือข่ายย่านหายยา: ตม.เชียงใหม่รวบแก๊งนอมินีต่างชาติเงินหมุนเวียนกว่า 3 ล้านบาท</h3>
@@ -990,7 +1059,6 @@
               <div class="article-body"><p><strong class="dateline">เชียงใหม่ —</strong> ขณะที่ผู้คนในกรุงเทพฯ ยังต้องเดินหลบแดด 35 องศาหาประตูห้างแอร์เย็นๆ ในช่วงบ่าย เมืองเชียงใหม่กลางเดือนธันวาคมกลับกำลังดื่มด่ำกับความฝันประจำฤดูกาลที่ทุกคนรอคอย ตามพยากรณ์อากาศของกรมอุตุนิยมวิทยา (TMD) อุณหภูมิในช่วงเช้ามืดตลอดหลายวันข้างหน้าจะลดต่ำลงแตะระดับเย็นฉ่ำที่ 14 ถึง 16 องศาเซลเซียส สายหมอกยามเช้าลอยอ้อยอิ่งคลอเคลียไปตามหุบเขา ขณะที่บนยอดดอยอย่างดอยอินทนนท์ ลมหนาวเย็นยะเยือกคอยต้อนรับนักท่องเที่ยวที่ตื่นมาชมพระอาทิตย์ขึ้น สำหรับชาวเชียงใหม่ นี่คือสัญญาณเปิดฤดูกาลอย่างเป็นทางการในการหยิบหมวกไหมพรม ผ้าพันคอ และเสื้อแจ็กเก็ตบุนวมออกมาสวมใส่อย่างภาคภูมิใจ ซึ่งเป็นภาพที่ทำให้นักท่องเที่ยวผู้คุ้นเคยกับหิมะจากฮัมบูร์กหรือซูริกอดอมยิ้มด้วยความเอ็นดูไม่ได้ แม้แต่น้องหมาเจ้าถิ่นตามตรอกซอกซอยในเขตเมืองเก่าบางตัวยังได้สวมเสื้อไหมพรมสีสันสดใสอวดโฉมกับเขาด้วย</p>
 <p>หลังจากกระแสความคึกคักจากค่ำคืนชมฝนดาวตกเจมินิดส์ท่ามกลางทิวทัศน์อันงดงามของอำเภอเชียงดาว ตอนนี้จุดชมวิว โรงคั่วกาแฟ และถนนคนเดินในเขตเมืองเก่าก็เนืองแน่นไปด้วยนักท่องเที่ยวฤดูหนาวที่เดินเล่นกันอย่างผ่อนคลาย ช่วงกลางวันอุณหภูมิขยับขึ้นมาอยู่ที่ 28–29 องศาแบบแห้งสบาย สามารถเดินชมวัดวาอารามในเมืองเก่าได้โดยไม่เหนียวตัวจนหายใจไม่ออก เจ้าของร้านกาแฟสเปเชียลตี้แถวถนนนิมมานเหมินท์เล่าว่าช่วงนี้เมนูกาแฟดริปร้อนขายดิบขายดีแซงหน้ากาแฟเย็นแก้วจัมโบ้ที่ปกติขายเป็นลิตรไปเรียบร้อยแล้ว กุหลาบแห่งเวียงพิงค์จะยังคงได้เพลิดเพลินกับอากาศบริสุทธิ์โปร่งใสเช่นนี้ไปอีกหลายสัปดาห์ ใครอยู่เชียงใหม่ยามนี้จึงไม่ควรพลาดที่จะตื่นเช้ามาสูดอากาศสดชื่นให้เต็มปอด</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -1022,7 +1090,7 @@
             <div>ฟ้าโปร่ง เย็นสบายกำลังดี (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">การค้นพบทางโบราณคดีที่โคราช</span> · นครราชสีมา (โคราช) · ผู้สื่อข่าวประจำภาคอีสาน</div>
@@ -1061,7 +1129,10 @@
               <div class="article-body"><p><strong class="dateline">อุดรธานี —</strong> มหกรรมพืชสวนโลกนานาชาติ 2026 ณ พื้นที่ชุ่มน้ำหนองแด จังหวัดอุดรธานี กำลังเดินหน้าอยู่กลางทางของระยะเวลาจัดงาน 134 วันจนถึงเดือนมีนาคม 2027 และเพิ่งได้รับแรงหนุนสำคัญเพื่อเร่งเครื่องรับฤดูหนาว ตามรายงานของ The Nation และ ASEAN NOW กระทรวงเกษตรและสหกรณ์พร้อมหน่วยงานในพื้นที่ได้ตอบสนองต่อกระแสการเข้าชมอันคึกคักด้วยการปรับปรุงจุดบกพร่องและจัดสรรงบประมาณเพิ่มเติม ในช่วงสัปดาห์แรกๆ หลังเปิดงาน ผู้เข้าชมบางส่วนได้สะท้อนปัญหาเรื่องแสงแดดร้อนแรงยามเที่ยง เส้นทางเดินที่ยังขาดร่มเงา และจุดคอขวดในการบริหารจัดการฝูงชน น่ายินดีที่คณะผู้จัดงานไม่ได้กวาดคำติชมเหล่านี้ซุกไว้ใต้พรมดอกไม้ แต่รีบแปลงข้อเสนอแนะเป็นจุดพักผ่อนในร่ม ป้ายบอกทางที่ชัดเจนขึ้น และรถชัตเทิลบัสที่เพิ่มความถี่ในการรับส่ง พร้อมติดตั้งจุดบริการน้ำดื่มเพิ่มเติมตลอดแนวสวนอันกว้างใหญ่</p>
 <p>งบประมาณส่วนเพิ่มนี้ยังมุ่งรับประกันว่าศาลาจัดแสดงพันธุ์ไม้ทุกหลังจะสามารถรักษามาตรฐานระดับสากลอันเข้มงวดของสมาคมพืชสวนระหว่างประเทศ (AIPH) ได้อย่างสมบูรณ์แบบตลอดทั้งฤดูกาล โดยเฉพาะในสัปดาห์ที่อากาศเย็นสบายของเดือนธันวาคม ซึ่งมีลมตะวันออกเฉียงเหนือพัดโชยเหนือผืนน้ำที่อุณหภูมิยามเช้าราว 20 องศา สวนกล้วยไม้และภูมิทัศน์ทางน้ำอันงดงามจึงยิ่งเปล่งประกายเสน่ห์ออกมาอย่างเต็มที่ โรงแรม ร้านอาหาร และคาเฟ่ในตัวเมืองอุดรธานีต่างสัมผัสได้ถึงเม็ดเงินสะพัดจากงานระดับโลกนี้กันถ้วนหน้า ถึงอย่างนั้นใครที่อยากเดินชมงานพืชสวนโลกอย่างเพลิดเพลินที่สุดก็ควรคว้าหมวกกันแดดแล้วมารอตั้งแต่ประตูเปิดช่วงสาย จะได้เดินชมสวนอย่างสบายใจก่อนผู้คนจะแน่นขนัดในช่วงเที่ยง</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">ความปลอดภัยก่อนเทศกาลปีใหม่</span> · ขอนแก่น · กองบรรณาธิการจราจรภาคอีสาน</div>
               <h3>หลังโศกนาฏกรรมรถทัวร์ชนด่านที่ขอนแก่น: ขนส่งฯ คุมเข้มตรวจเบรกตลอดถนนมิตรภาพ</h3>
@@ -1091,7 +1162,6 @@
               <div class="article-body"><p><strong class="dateline">อุดรธานี / บุรีรัมย์ —</strong> บริเวณสวนสาธารณะทุ่งศรีเมืองใจกลางจังหวัดอุดรธานีในวันพุธนี้ปกคลุมไปด้วยความสงบเปี่ยมความเคารพ เมื่อพสกนิกรจำนวนมากทยอยเดินทางไปยังซุ้มถวายอาลัยที่จัดเตรียมไว้อย่างงดงาม เนื่องในวันหยุดราชการกรณีพิเศษ ทุกคนต่างสวมใส่ชุดดำสุภาพมาร่วมวางดอกไม้จันทน์เพื่อรำลึกในพระมหากรุณาธิคุณของสมเด็จพระบรมราชชนนีพันปีหลวง เช่นเดียวกับในจังหวัดนครราชสีมา ขอนแก่น บุรีรัมย์ และอุบลราชธานี ที่ครอบครัว นักเรียน และผู้นำชุมชนต่างพร้อมใจกันร่วมพิธีอันสมเกียรติ สะท้อนถึงสายใยความผูกพันอันแน่นแฟ้นของพี่น้องชาวอีสาน วันสำคัญนี้ยังเปิดโอกาสให้ผู้คนในหลายพื้นที่ได้พักจากความเหนื่อยล้าทางเศรษฐกิจชั่วครู่และหันกลับมามองคุณค่าของการดูแลซึ่งกันและกัน</p>
 <p>ทว่าความสามัคคีและการช่วยกันสอดส่องดูแลยังคงจำเป็นอย่างยิ่ง ดังที่ปรากฏในรายงานข่าวสุดสะเทือนใจของ Bangkok Post จากจังหวัดบุรีรัมย์ ชายวัย 54 ปีจากพื้นที่ชนบทของภาคอีสานถูกคนรู้จักหลอกลวงด้วยคำมั่นสัญญาจอมปลอมว่าจะพาไปทำงานฟาร์มเกษตรในประเทศออสเตรเลีย แต่กลับถูกส่งตัวไปยังประเทศรัสเซียแทน จากความฝันที่จะได้ทำงานเกษตรกรรมหาเลี้ยงครอบครัว เขาต้องจบชีวิตลงอย่างน่าสลดในฐานะทหารรับจ้างในสงครามยูเครน กระทรวงการต่างประเทศและผู้นำชุมชนท้องถิ่นจึงออกประกาศเตือนภัยอย่างแข็งกร้าวอีกครั้งให้ระวังนายหน้าจัดหางานต่างประเทศเถื่อนที่ชอบโพสต์ล่อใจหัวหน้าครอบครัวด้วยค่าจ้างสวยหรูบนโซเชียลมีเดีย ใครที่ได้รับข้อเสนองานในต่างแดนควรนำไปตรวจสอบฟรีกับสำนักงานจัดหางานของรัฐทุกครั้งก่อนจะยอมจองตั๋วเครื่องบินแม้แต่ใบเดียว</p></div>
             </article>
-            
           </div>
           
         </section></main>

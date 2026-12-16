@@ -118,25 +118,43 @@ export function buildStandaloneEditionHtml(
       .join('');
 
   const marketsHtml = `
-    <aside class="markets-box">
-      <h3>${escapeHtml(ui.marketsHeading)}</h3>
-      <p class="meta-mono">${escapeHtml(ui.marketsSubheading)}</p>
-      <h4>${escapeHtml(ui.stockSectionLabel)}</h4>
-      ${renderMarketRows(THAI_MARKET_DATA.stocks)}
-      <h4>${escapeHtml(ui.fxSectionLabel)}</h4>
-      ${renderMarketRows(THAI_MARKET_DATA.fx)}
-      <h4>${escapeHtml(ui.commoditiesSectionLabel)}</h4>
-      ${renderMarketRows(THAI_MARKET_DATA.commodities)}
-      <h4>${escapeHtml(ui.fuelSectionLabel)}</h4>
-      ${renderMarketRows(THAI_MARKET_DATA.fuel)}
+    <aside class="markets-banner" aria-label="${escapeHtml(ui.marketsHeading)}">
+      <div class="markets-head">
+        <h3>${escapeHtml(ui.marketsHeading)}</h3>
+        <p class="meta-mono">${escapeHtml(ui.marketsSubheading)}</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>${escapeHtml(ui.stockSectionLabel)}</h4>
+          ${renderMarketRows(THAI_MARKET_DATA.stocks)}
+          <h4 class="markets-sub-h4">${escapeHtml(ui.commoditiesSectionLabel)}</h4>
+          ${renderMarketRows(THAI_MARKET_DATA.commodities)}
+        </div>
+        <div class="markets-col">
+          <h4>${escapeHtml(ui.fxSectionLabel)}</h4>
+          ${renderMarketRows(THAI_MARKET_DATA.fx)}
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>${escapeHtml(ui.fuelSectionLabel)}</h4>
+            ${renderMarketRows(THAI_MARKET_DATA.fuel)}
+          </div>
+          <p class="markets-note">${escapeHtml(ui.marketsSubheading)}</p>
+        </div>
+      </div>
     </aside>`;
 
   const cartoonHtml = `
     <figure class="cartoon-box">
-      <div class="box-kicker">${escapeHtml(ui.cartoonHeading)} · ${escapeHtml(ui.aiGeneratedCredit)}</div>
+      <div class="cartoon-head">
+        <span class="box-kicker">${escapeHtml(ui.cartoonHeading)}</span>
+        <span class="meta-mono">${escapeHtml(ui.aiGeneratedCredit)}</span>
+      </div>
       <h3>${escapeHtml(ui.cartoonTitle)}</h3>
-      <img src="${STATIC_CARTOON_IMAGE_PATH}" alt="${escapeHtml(ui.cartoonTitle)}" />
-      <figcaption><em>${escapeHtml(ui.cartoonCaption)}</em> (${escapeHtml(ui.aiGeneratedCredit)})</figcaption>
+      <div class="cartoon-frame">
+        <img src="${STATIC_CARTOON_IMAGE_PATH}" alt="${escapeHtml(ui.cartoonTitle)}" />
+      </div>
+      <figcaption><em>${escapeHtml(ui.cartoonCaption)}</em> <span class="ai-tag">(${escapeHtml(ui.aiGeneratedCredit)})</span></figcaption>
     </figure>`;
 
   const rubricsHtml = edition.rubrics
@@ -152,29 +170,28 @@ export function buildStandaloneEditionHtml(
         )
         .join('');
 
-      const articlesHtml = rubric.articles
-        .map((art) => {
-          const slotId = art.photoSlotId;
-          const insertedUrl = slotId ? sharedImages[slotId] : undefined;
-          const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
-          const masterControlsHtml = isGermanMaster
-            ? `
+      const renderArticleHtml = (art: NewspaperEdition['rubrics'][number]['articles'][number]) => {
+        const slotId = art.photoSlotId;
+        const insertedUrl = slotId ? sharedImages[slotId] : undefined;
+        const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
+        const masterControlsHtml = isGermanMaster
+          ? `
               <form class="slot-editor no-print" data-slot-editor="${slotId}">
                 <label class="slot-editor-label" for="input-${slotId}">Foto aus <code>/img/</code> verknüpfen (gilt für alle 7 Ausgaben):</label>
                 <div class="slot-editor-row">
                   <input id="input-${slotId}" type="text" class="slot-editor-input" placeholder="img/${slotId}.jpg" value="${escapeHtml(
-                insertedUrl || ''
-              )}" />
+              insertedUrl || ''
+            )}" />
                   <button type="submit" class="slot-editor-btn">Einfügen</button>
                   <button type="button" class="slot-editor-clear" data-clear-slot="${slotId}"${
-                insertedUrl ? '' : ' style="display:none"'
-              }>Entfernen</button>
+              insertedUrl ? '' : ' style="display:none"'
+            }>Entfernen</button>
                 </div>
               </form>`
-            : '';
+          : '';
 
-          const photoHtml = slotId
-            ? `
+        const photoHtml = slotId
+          ? `
             <figure class="photo-slot" data-slot-id="${slotId}">
               <div class="photo-live"${insertedUrl ? '' : ' style="display:none"'}>
                 <img src="${escapeHtml(insertedUrl || '')}" alt="${escapeHtml(art.photoCaption || art.headline)}" />
@@ -192,44 +209,61 @@ export function buildStandaloneEditionHtml(
               </div>
               ${masterControlsHtml}
               <figcaption><em>${escapeHtml(art.photoCaption || art.headline)}</em> · <span class="ai-tag">${escapeHtml(
-                ui.aiGeneratedCredit
-              )}</span></figcaption>
+              ui.aiGeneratedCredit
+            )}</span></figcaption>
             </figure>`
-            : '';
+          : '';
 
-          const parasHtml = art.paragraphs
-            .map(
-              (p, i) =>
-                `<p>${i === 0 ? `<strong class="dateline">${escapeHtml(art.location)} —</strong> ` : ''}${escapeHtml(p)}</p>`
-            )
-            .join('\n');
+        const parasHtml = art.paragraphs
+          .map(
+            (p, i) =>
+              `<p>${i === 0 ? `<strong class="dateline">${escapeHtml(art.location)} —</strong> ` : ''}${escapeHtml(p)}</p>`
+          )
+          .join('\n');
 
-          return `
+        return `
             <article class="article${art.spanTwoColumns ? ' span-2' : ''}">
               <div class="article-meta"><span class="kicker">${escapeHtml(art.kicker)}</span> · ${escapeHtml(
-            art.location
-          )} · ${escapeHtml(art.byline)}</div>
+          art.location
+        )} · ${escapeHtml(art.byline)}</div>
               <h3>${escapeHtml(art.headline)}</h3>
               ${art.subheadline ? `<p class="subhead">${escapeHtml(art.subheadline)}</p>` : ''}
               ${photoHtml}
               ${art.pullQuote ? `<blockquote class="pullquote">${escapeHtml(art.pullQuote)}</blockquote>` : ''}
               <div class="article-body${art.spanTwoColumns ? ' two-col-text' : ''}">${parasHtml}</div>
             </article>`;
-        })
-        .join('\n');
+      };
+
+      const topArticlesHtml = rubric.articles.slice(0, 2).map(renderArticleHtml).join('\n');
+      const bottomArticlesHtml = rubric.articles.slice(2).map(renderArticleHtml).join('\n');
 
       const videoHtml = rubric.includeVideoPlaceholder
         ? `
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">${escapeHtml(ui.videoHeading)}</div>
+            <div class="video-head">
+              <div class="box-kicker">${escapeHtml(ui.videoHeading)}</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong>
               <p>${escapeHtml(ui.videoPlaceholderDesc)}</p>
               ${sharedVideoUrl ? `<p class="meta-mono">Video-URL: ${escapeHtml(sharedVideoUrl)}</p>` : ''}
             </div>
+            <div class="video-meta">
+              <strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong>
+              <p>${escapeHtml(ui.videoCaption)}</p>
+            </div>
           </section>`
         : '';
+
+      const mediaSatireRowHtml =
+        rIdx === 0
+          ? `
+          <div class="media-satire-row">
+            ${videoHtml}
+            ${cartoonHtml}
+          </div>`
+          : videoHtml;
 
       return `
         <section id="${rubric.id}" class="rubric">
@@ -246,11 +280,14 @@ export function buildStandaloneEditionHtml(
       )}</p></div>
             <div class="wday-grid">${weatherDaysHtml}</div>
           </div>
-          <div class="broadsheet-grid">
-            ${articlesHtml}
-            ${rIdx === 0 ? `<div class="sidebar-col">${marketsHtml}${cartoonHtml}</div>` : ''}
+          <div class="broadsheet-grid broadsheet-top">
+            ${topArticlesHtml}
           </div>
-          ${videoHtml}
+          ${rIdx === 0 ? marketsHtml : ''}
+          <div class="broadsheet-grid broadsheet-bottom">
+            ${bottomArticlesHtml}
+          </div>
+          ${mediaSatireRowHtml}
         </section>`;
     })
     .join('\n');
@@ -302,7 +339,9 @@ export function buildStandaloneEditionHtml(
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -327,21 +366,45 @@ export function buildStandaloneEditionHtml(
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }

@@ -12,8 +12,10 @@ interface RubricSectionProps {
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
   onSaveVideo: (url: string | null) => void;
-  /** Optional right-column broadsheet inset (e.g., Markets + Cartoon on the front national section) */
-  frontSidebar?: React.ReactNode;
+  /** Full-width 3-column markets banner (rendered between Row 1 and Row 2 on THAILAND ÜBERREGIONAL) */
+  marketsBanner?: React.ReactNode;
+  /** Editorial cartoon paired beside the 2-column video box in a balanced 3-column strip */
+  cartoonFeature?: React.ReactNode;
 }
 
 function ArticleCard({
@@ -117,9 +119,10 @@ export function RubricSection({
   onOpenInsertPhoto,
   onRemovePhoto,
   onSaveVideo,
-  frontSidebar,
+  marketsBanner,
+  cartoonFeature,
 }: RubricSectionProps) {
-  const [leadArticle, ...restArticles] = rubric.articles;
+  const [leadArticle, secondArticle, ...bottomArticles] = rubric.articles;
 
   return (
     <section
@@ -146,7 +149,7 @@ export function RubricSection({
       {/* Per-Rubric 3-Day Regional Weather Box */}
       <RubricWeatherBox weather={rubric.weather} forecastLabel={ui.forecastLabel} />
 
-      {/* Top Row: Lead 2-Column Feature + Sidebar (or 2nd article) */}
+      {/* Top Row: Lead 2-Column Feature + 2nd Article (always fills 3 columns evenly) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-0 lg:divide-x lg:divide-[#CBC4B6]">
         {leadArticle && (
           <div className="lg:col-span-2 lg:pr-7">
@@ -162,31 +165,25 @@ export function RubricSection({
         )}
 
         <div className="lg:col-span-1 lg:pl-7">
-          {frontSidebar ? (
-            <div className="space-y-6">{frontSidebar}</div>
-          ) : (
-            restArticles[0] && (
-              <ArticleCard
-                article={restArticles[0]}
-                activeLang={activeLang}
-                ui={ui}
-                sharedImages={sharedImages}
-                onOpenInsertPhoto={onOpenInsertPhoto}
-                onRemovePhoto={onRemovePhoto}
-              />
-            )
+          {secondArticle && (
+            <ArticleCard
+              article={secondArticle}
+              activeLang={activeLang}
+              ui={ui}
+              sharedImages={sharedImages}
+              onOpenInsertPhoto={onOpenInsertPhoto}
+              onRemovePhoto={onRemovePhoto}
+            />
           )}
         </div>
       </div>
 
-      {/* Embedded Video Placeholder strictly in THAILAND ÜBERREGIONAL */}
-      {rubric.includeVideoPlaceholder && (
-        <VideoPlaceholder ui={ui} videoUrl={sharedVideoUrl} onSaveVideo={onSaveVideo} />
-      )}
+      {/* Full-Width 3-Column Markets Banner (THAILAND ÜBERREGIONAL) */}
+      {marketsBanner}
 
       {/* Remaining Articles in Clean 3-Column Broadsheet Grid with Vertical Column Dividers */}
       <div className="mt-7 pt-7 border-t border-[#CBC4B6] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-x-0 lg:gap-y-7">
-        {(frontSidebar ? restArticles : restArticles.slice(1)).map((article, index) => {
+        {bottomArticles.map((article, index) => {
           const colPos = index % 3;
           return (
             <div
@@ -207,6 +204,22 @@ export function RubricSection({
           );
         })}
       </div>
+
+      {/* Balanced 3-Column Media & Satire Row: Video (2 cols) + Editorial Cartoon (1 col) */}
+      {(rubric.includeVideoPlaceholder || cartoonFeature) && (
+        <div className="mt-7 pt-7 border-t border-[#CBC4B6] grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {rubric.includeVideoPlaceholder && (
+            <div className={cartoonFeature ? 'lg:col-span-2' : 'lg:col-span-3'}>
+              <VideoPlaceholder ui={ui} videoUrl={sharedVideoUrl} onSaveVideo={onSaveVideo} />
+            </div>
+          )}
+          {cartoonFeature && (
+            <div className={rubric.includeVideoPlaceholder ? 'lg:col-span-1' : 'lg:col-span-3'}>
+              {cartoonFeature}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

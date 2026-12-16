@@ -10,7 +10,10 @@ export function EditorialCartoon({ ui }: EditorialCartoonProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <figure className="bg-[#EFECE3] border border-[#161412] p-4 break-inside-avoid">
+    <figure
+      data-testid="editorial-cartoon"
+      className="h-full flex flex-col bg-[#EFECE3] border border-[#161412] p-4 sm:p-5 break-inside-avoid"
+    >
       <div className="flex items-baseline justify-between gap-2 pb-2 mb-3 border-b border-[#CBC4B6]">
         <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B1E24]">
           {ui.cartoonHeading}
@@ -18,18 +21,18 @@ export function EditorialCartoon({ ui }: EditorialCartoonProps) {
         <span className="font-mono text-[10px] text-[#6E665B]">{ui.aiGeneratedCredit}</span>
       </div>
 
-      <h3 className="font-display text-lg font-bold text-[#161412] leading-snug mb-2.5 text-balance">
+      <h3 className="font-display text-lg font-bold text-[#161412] leading-snug mb-3 text-balance">
         {ui.cartoonTitle}
       </h3>
 
-      <div className="border border-[#161412] bg-[#F8F5EE] overflow-hidden">
+      <div className="border border-[#161412] bg-[#F8F5EE] overflow-hidden my-auto">
         {!imgError ? (
           <img
             src={CARTOON_IMAGE_PATH}
             alt={`${ui.cartoonTitle} — ${ui.cartoonCaption}`}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full aspect-[4/3] object-cover block"
+            className="w-full h-auto block"
           />
         ) : (
           <div className="w-full aspect-[4/3] flex flex-col items-center justify-center p-6 text-center bg-[#F4F0E6]">
@@ -39,7 +42,7 @@ export function EditorialCartoon({ ui }: EditorialCartoonProps) {
         )}
       </div>
 
-      <figcaption className="mt-2.5 text-xs font-serif text-[#3A352E] leading-relaxed">
+      <figcaption className="mt-3 pt-2.5 border-t border-[#D6D0C4] text-xs font-serif text-[#3A352E] leading-relaxed">
         <span className="italic">{ui.cartoonCaption}</span>{' '}
         <span className="text-[#6E665B] font-sans text-[11px] not-italic">
           ({ui.aiGeneratedCredit})

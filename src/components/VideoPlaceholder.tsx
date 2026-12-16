@@ -37,7 +37,7 @@ export function VideoPlaceholder({ ui, videoUrl, onSaveVideo }: VideoPlaceholder
     <section
       aria-label={ui.videoHeading}
       data-testid="national-video-slot"
-      className="my-6 border border-[#161412] bg-[#EFECE3] p-4 sm:p-5 break-inside-avoid"
+      className="h-full flex flex-col border border-[#161412] bg-[#EFECE3] p-4 sm:p-5 break-inside-avoid"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#CBC4B6]">
         <div className="flex items-center gap-2">
@@ -84,80 +84,77 @@ export function VideoPlaceholder({ ui, videoUrl, onSaveVideo }: VideoPlaceholder
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-7">
-          {normalized ? (
-            <div className="aspect-video w-full bg-[#161412] border border-[#161412] overflow-hidden">
-              {normalized.kind === 'video' ? (
-                <video src={normalized.src} controls className="w-full h-full object-contain" />
-              ) : (
-                <iframe
-                  src={normalized.src}
-                  title={ui.videoHeading}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              )}
+      <div className="w-full">
+        {normalized ? (
+          <div className="aspect-video w-full bg-[#161412] border border-[#161412] overflow-hidden">
+            {normalized.kind === 'video' ? (
+              <video src={normalized.src} controls className="w-full h-full object-contain" />
+            ) : (
+              <iframe
+                src={normalized.src}
+                title={ui.videoHeading}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            )}
+          </div>
+        ) : (
+          <div className="aspect-video w-full border border-dashed border-[#8A8275] bg-[#F8F5EE] flex flex-col items-center justify-center p-5 text-center">
+            <div className="w-11 h-11 border border-[#161412] flex items-center justify-center mb-2.5 bg-[#EFECE3]">
+              <Play className="w-5 h-5 text-[#8B1E24] ml-0.5" aria-hidden="true" />
             </div>
-          ) : (
-            <div className="aspect-video w-full border border-dashed border-[#8A8275] bg-[#F8F5EE] flex flex-col items-center justify-center p-5 text-center">
-              <div className="w-11 h-11 border border-[#161412] flex items-center justify-center mb-2.5 bg-[#EFECE3]">
-                <Play className="w-5 h-5 text-[#8B1E24] ml-0.5" aria-hidden="true" />
-              </div>
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#524B42]">
-                16:9 · Video-Platzhalter
-              </span>
-              <span className="font-mono text-[11px] text-[#6E665B] mt-1">
-                YouTube / Vimeo / MP4
-              </span>
-            </div>
-          )}
-        </div>
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#524B42]">
+              16:9 · Video-Platzhalter
+            </span>
+            <span className="font-mono text-[11px] text-[#6E665B] mt-1">
+              YouTube / Vimeo / MP4
+            </span>
+          </div>
+        )}
+      </div>
 
-        <div className="lg:col-span-5 flex flex-col justify-between">
-          <p className="font-display text-lg sm:text-xl font-bold text-[#161412] leading-snug text-balance">
+      <div className="mt-3 pt-2.5 border-t border-[#D6D0C4] flex flex-col justify-between flex-1">
+        <div>
+          <p className="font-display text-base sm:text-lg font-bold text-[#161412] leading-snug text-balance">
             {ui.videoPlaceholderTitle}
           </p>
-          <p className="font-serif text-sm text-[#464038] mt-2 leading-relaxed">
-            {ui.videoPlaceholderDesc}
-          </p>
-          <p className="font-serif italic text-xs text-[#524B42] mt-3 pt-2.5 border-t border-[#D6D0C4]">
+          <p className="font-serif italic text-xs text-[#524B42] mt-1 leading-relaxed">
             {ui.videoCaption}
           </p>
-
-          {showEditor && (
-            <form onSubmit={handleSubmit} className="mt-3 pt-3 border-t border-[#CBC4B6] no-print">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <label htmlFor="national-video-url-input" className="sr-only">
-                  {ui.videoInsertButton}
-                </label>
-                <input
-                  id="national-video-url-input"
-                  type="url"
-                  value={draftUrl}
-                  onChange={(e) => {
-                    setDraftUrl(e.target.value);
-                    if (errorMsg) setErrorMsg('');
-                  }}
-                  placeholder={ui.videoUrlPlaceholder}
-                  className="flex-1 min-w-0 px-3 py-2 text-xs font-mono bg-[#F8F5EE] border border-[#9A9184] text-[#161412] focus:outline-none focus:border-[#8B1E24]"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-xs font-sans font-semibold bg-[#8B1E24] text-[#F8F5EE] hover:bg-[#6E161B] transition-colors whitespace-nowrap"
-                >
-                  {ui.videoInsertButton}
-                </button>
-              </div>
-              {errorMsg && (
-                <p role="alert" className="text-xs font-sans text-[#8B1E24] mt-1.5">
-                  {errorMsg}
-                </p>
-              )}
-            </form>
-          )}
         </div>
+
+        {showEditor && (
+          <form onSubmit={handleSubmit} className="mt-3 pt-3 border-t border-[#CBC4B6] no-print">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <label htmlFor="national-video-url-input" className="sr-only">
+                {ui.videoInsertButton}
+              </label>
+              <input
+                id="national-video-url-input"
+                type="url"
+                value={draftUrl}
+                onChange={(e) => {
+                  setDraftUrl(e.target.value);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                placeholder={ui.videoUrlPlaceholder}
+                className="flex-1 min-w-0 px-3 py-2 text-xs font-mono bg-[#F8F5EE] border border-[#9A9184] text-[#161412] focus:outline-none focus:border-[#8B1E24]"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 text-xs font-sans font-semibold bg-[#8B1E24] text-[#F8F5EE] hover:bg-[#6E161B] transition-colors whitespace-nowrap"
+              >
+                {ui.videoInsertButton}
+              </button>
+            </div>
+            {errorMsg && (
+              <p role="alert" className="text-xs font-sans text-[#8B1E24] mt-1.5">
+                {errorMsg}
+              </p>
+            )}
+          </form>
+        )}
       </div>
     </section>
   );

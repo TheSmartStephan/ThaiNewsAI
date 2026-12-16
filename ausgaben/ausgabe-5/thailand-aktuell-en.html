@@ -42,7 +42,9 @@
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -67,21 +69,45 @@
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
@@ -191,7 +217,7 @@
             <div>Dry air &amp; clear skies (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">National Holiday &amp; Royal Rites</span> · Bangkok · Political Desk</div>
@@ -249,7 +275,95 @@
               <div class="article-body"><p><strong class="dateline">Bangkok —</strong> For years, Thailand’s tourist entry fee hovered on the horizon like a tropical squall — announced, postponed, rebranded, and shelved again — yet now the Cabinet has finally put its formal stamp on it. As Der Farang, Khaosod English, and ScandAsia report, ministers officially approved a flat 450-baht entry fee for foreign visitors on Tuesday. Worth roughly twelve euros, the charge is earmarked not only for upgrading tourism infrastructure and heritage sites, but also for funding time-limited basic travel insurance for incoming guests. One welcome detail for frequent travelers and regional commuters is the new multiple-entry rule: within thirty days of paying once, visitors may exit and re-enter Thailand as often as they like without being billed again.</p>
 <p>Holiday budgets will not take an immediate hit, however, because the bureaucracy is granting itself an orderly warm-up period. Phase one begins only 180 days after publication in the Royal Gazette, and applies exclusively to air arrivals at first. Travelers crossing by land or arriving by sea enjoy an extra year of grace before collection expands to their checkpoints as well. Diplomats, young children, and foreigners holding a valid Thai work permit remain among those exempt. On expat forums, commentators are already placing tongue-in-cheek bets on whether the levy will vanish discreetly into airline fares or birth an entirely new airport queuing culture. The travel industry itself has reacted with calm, hoping above all that the bundled insurance coverage will sharply cut down on awkward crowdfunding drives after uninsured scooter crashes.</p></div>
             </article>
-
+          </div>
+          
+    <aside class="markets-banner" aria-label="Markets, Forex &amp; Commodities">
+      <div class="markets-head">
+        <h3>Markets, Forex &amp; Commodities</h3>
+        <p class="meta-mono">Bangkok Reference Rates · 16 Dec 2026 (SET, BOT, GTA, EPPO)</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>Thai Stock Exchange</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">SET</span> SET Index (Bangkok)</div>
+          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">SET50</span> SET50 Blue Chips</div>
+          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
+        </div>
+          <h4 class="markets-sub-h4">Gold &amp; Crude Oil</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">GOLD TH</span> Thai Gold Bar (96.5% / 1 Baht)</div>
+          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">XAU/USD</span> Global Spot Gold (oz)</div>
+          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">BRENT</span> Brent Crude Oil (bbl)</div>
+          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col">
+          <h4>Exchange Rates (THB)</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">EUR/THB</span> 1 Euro</div>
+          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">USD/THB</span> 1 US Dollar</div>
+          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CHF/THB</span> 1 Swiss Franc</div>
+          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">GBP/THB</span> 1 British Pound</div>
+          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CNY/THB</span> 1 Chinese Yuan</div>
+          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">RUB/THB</span> 1 Russian Ruble</div>
+          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>Retail Fuel (Bangkok)</h4>
+            
+        <div class="market-row">
+          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
+          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">G91</span> Gasohol 91</div>
+          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">E20</span> Gasohol E20</div>
+          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">DIESEL</span> Diesel B7 Standard</div>
+          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+          </div>
+          <p class="markets-note">Bangkok Reference Rates · 16 Dec 2026 (SET, BOT, GTA, EPPO)</p>
+        </div>
+      </div>
+    </aside>
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Armed Forces &amp; Digital Conduct</span> · Bangkok · National Affairs Desk</div>
               <h3>Eleven Commandments for the Smartphone: Defense Ministry Reins In Soldiers Online</h3>
@@ -279,96 +393,38 @@
               <div class="article-body"><p><strong class="dateline">Bangkok / Prachuap Khiri Khan —</strong> While the Stock Exchange of Thailand dipped a modest 0.62 percent on Tuesday to close at 1,441.49 points, the government placed an ambitious economic stimulus and reform blueprint on the table. As The Thaiger reports, the Cabinet is targeting steady annual growth of at least three percent and a place among the world’s twenty most competitive economies by 2030. The centerpiece of the drive is a package of “Fast Pass” legal reforms intended to hack sluggish permitting processes for foreign investors out of Thailand’s bureaucratic jungle at last. Business associations welcomed the political resolve, though not without wryly noting that more than one promised “fast lane” in the Kingdom has previously ground to a halt at the very next rubber-stamp desk.</p>
 <p>A far darker shadow fell early Wednesday morning over southern Thailand’s main Phetkasem Road artery in Prachuap Khiri Khan province. According to Thai Examiner, a white electric vehicle veered out of control, struck a guardrail, and slammed at full force into a roadside utility pole. Three people were killed in the devastating impact, including a two-year-old toddler. Ahead of the looming Christmas and New Year travel rush, highway police issued an urgent plea for moderated speeds and regular rest stops on long interprovincial drives. The heartbreaking tragedy underscores once again that modern automotive technology alone cannot compensate for fatigue behind the wheel.</p></div>
             </article>
-            <div class="sidebar-col">
-    <aside class="markets-box">
-      <h3>Markets, Forex &amp; Commodities</h3>
-      <p class="meta-mono">Bangkok Reference Rates · 16 Dec 2026 (SET, BOT, GTA, EPPO)</p>
-      <h4>Thai Stock Exchange</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">SET</span> SET Index (Bangkok)</div>
-          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">SET50</span> SET50 Blue Chips</div>
-          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
-        </div>
-      <h4>Exchange Rates (THB)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">EUR/THB</span> 1 Euro</div>
-          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">USD/THB</span> 1 US Dollar</div>
-          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CHF/THB</span> 1 Swiss Franc</div>
-          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">GBP/THB</span> 1 British Pound</div>
-          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CNY/THB</span> 1 Chinese Yuan</div>
-          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">RUB/THB</span> 1 Russian Ruble</div>
-          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
-        </div>
-      <h4>Gold &amp; Crude Oil</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">GOLD TH</span> Thai Gold Bar (96.5% / 1 Baht)</div>
-          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">XAU/USD</span> Global Spot Gold (oz)</div>
-          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">BRENT</span> Brent Crude Oil (bbl)</div>
-          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
-        </div>
-      <h4>Retail Fuel (Bangkok)</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">G95</span> Gasohol 95 (PTT / Bangchak)</div>
-          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">G91</span> Gasohol 91</div>
-          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">E20</span> Gasohol E20</div>
-          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">DIESEL</span> Diesel B7 Standard</div>
-          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-    </aside>
-    <figure class="cartoon-box">
-      <div class="box-kicker">Cartoon of the Day · AI-generated illustration</div>
-      <h3>“Mai Phet” — The Thai Spice Scale</h3>
-      <img src="img/cartoon.jpg" alt="“Mai Phet” — The Thai Spice Scale" />
-      <figcaption><em>“Don’t worry, sir, this is our extra-mild tourist version — just six bird’s-eye chilies instead of twelve.”</em> (AI-generated illustration)</figcaption>
-    </figure></div>
           </div>
           
+          <div class="media-satire-row">
+            
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">Editorial Video Dispatch</div>
+            <div class="video-head">
+              <div class="box-kicker">Editorial Video Dispatch</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>Embedded Video Placeholder (National Thailand)</strong>
               <p>Insert a YouTube, Vimeo, or MP4 link to display a daily video report for Issue No. 5 inside the National Thailand section.</p>
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
+            <div class="video-meta">
+              <strong>Embedded Video Placeholder (National Thailand)</strong>
+              <p>Editorial video report on the national holiday and current events across the Kingdom.</p>
+            </div>
           </section>
+            
+    <figure class="cartoon-box">
+      <div class="cartoon-head">
+        <span class="box-kicker">Cartoon of the Day</span>
+        <span class="meta-mono">AI-generated illustration</span>
+      </div>
+      <h3>“Mai Phet” — The Thai Spice Scale</h3>
+      <div class="cartoon-frame">
+        <img src="img/cartoon.jpg" alt="“Mai Phet” — The Thai Spice Scale" />
+      </div>
+      <figcaption><em>“Don’t worry, sir, this is our extra-mild tourist version — just six bird’s-eye chilies instead of twelve.”</em> <span class="ai-tag">(AI-generated illustration)</span></figcaption>
+    </figure>
+          </div>
         </section>
 
         <section id="bangkok" class="rubric">
@@ -398,7 +454,7 @@
             <div>Dry &amp; very warm (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Old Town &amp; Crowd Management</span> · Bangkok · Bangkok Metro Desk</div>
@@ -455,7 +511,10 @@
               <div class="article-body"><p><strong class="dateline">Bangkok–Bang Khen —</strong> Cutting sharply across the calm holiday mood, an alarming workplace accident unfolded on Wednesday in Bangkok’s northern Bang Khen district. As Khaosod English reports, a construction crane toppled at a work site directly bordering busy Phahon Yothin Road, triggering anxious moments for laborers and passersby alike. Three women sustained hand injuries in the incident and were swiftly transported by rescue crews to nearby Bhumibol Adulyadej Hospital for medical care. Fortunately, none of the injuries proved life-threatening, though the shock of such a narrow escape lingered heavily among nearby residents.</p>
 <p>Police and municipal building inspectors cordoned off the immediate hazard zone and launched a technical inquiry into what caused the collapse. In Bangkok, every report of a listing crane or falling concrete slab sets off an immediate wave of unease, as memories of earlier construction mishaps along major arterial roads remain painfully fresh. Engineering associations renewed their call for unannounced safety inspections of subcontractors, particularly when year-end deadlines tempt crews to cut corners. Work at the affected Bang Khen section remains suspended pending a full technical report. For drivers along Phahon Yothin Road, the sensible motto for now is to keep one eye upward — and preferably avoid idling at red lights directly beneath a swinging boom.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Urban Expressway</span> · Bangkok · Traffic Desk</div>
               <h3>Fiery Shock on Bangkok Expressway: Luxury Sports Car Goes Up in Flames, Two Injured</h3>
@@ -485,7 +544,6 @@
               <div class="article-body"><p><strong class="dateline">Bangkok —</strong> Stroll through the colossal shopping complexes around Siam, Ratchaprasong, or Phrom Phong on an ordinary December Wednesday and you are normally engulfed by looping Christmas pop, dazzling light installations, and frantic holiday retail energy. Today, however, a strikingly hushed, dignified calm settled over the metropolis. Most malls, cafés, and restaurants kept their doors open for residents and international visitors alike, yet deliberately switched off loud sound systems, promotional roadshows, and festive stage acts. Staff across countless shops wore plain black or muted attire as a quiet gesture of respect.</p>
 <p>Out on Bangkok’s chronically gridlocked expressways, the 24-hour toll waiver delivered an unusually relaxed drive — at least for anyone who steered skillfully clear of the sweeping Old Town roadblocks. Even famously impatient cab drivers seemed to downshift a gear and match the city’s contemplative pace. Tourists caught off guard by closed museums or altered hours near the Grand Palace were patiently steered toward alternative sights by helpful Tourist Police officers and volunteers. Tomorrow, the megacity’s accustomed pulse will gradually return, yet this unusually still Wednesday is bound to linger in the memory of everyone who witnessed it.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -517,7 +575,7 @@
             <div>Clear &amp; beach weather (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Dry-Season Downpour</span> · Pattaya · Eastern Seaboard Desk</div>
@@ -556,7 +614,10 @@
               <div class="article-body"><p><strong class="dateline">Pattaya —</strong> A viral dashcam video shot in Pattaya is fueling lively debate well beyond Chon Buri province today. As The Thaiger reports, more than ten local motorcyclists and Bolt riders launched a heated pursuit across downtown Pattaya behind a car driven by a foreign motorist. The chaotic chase erupted after a collision and brief physical scuffle near Walking Street, where the foreign driver’s vehicle allegedly clipped a songthaew passenger truck. Rather than pulling over and waiting for traffic police, the motorist hit the accelerator — a gamble that has rarely succeeded against a determined pack of nimble scooters in Pattaya traffic.</p>
 <p>The wild chase finally came to a halt on Pattaya Third Road, where the incensed group of bikers boxed in and surrounded the car. Fortunately, level-headed bystanders and nearby residents stepped in to calm tempers and summoned police before the confrontation could spiral further out of control. Officers escorted both parties to the station for questioning and are now reviewing CCTV and dashcam footage to establish exact liability. Online, comment threads split swiftly between condemning hit-and-run driving and warning sharply against street vigilante justice. Anyone taking the wheel in Pattaya would do well to remember one golden rule: after any fender-bender, stay put calmly — fleeing almost always makes the bill steeper and considerably more painful.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Mega-Festival Tally</span> · Pattaya / Wisdom Valley · Tourism &amp; Business Desk</div>
               <h3>Five Billion Baht Windfall: TAT Celebrates Tomorrowland Debut and Locks In 2027 Dates</h3>
@@ -586,7 +647,6 @@
               <div class="article-body"><p><strong class="dateline">Pattaya / Jomtien —</strong> In Pattaya, tropical Christmas cheer and gritty crime headlines traditionally live just a few blocks apart. While Der Farang and Wochenblitz are already building anticipation for the massive “Pattaya Countdown Festival 2027” along Beach Road — where tourists happily pose beside giant holiday bears on the sand — local detectives have had their hands full over the past forty-eight hours. On Soi Welcome in Jomtien, police arrested a 26-year-old man from Bangkok following a bloody beer-bar altercation in which he allegedly stabbed a 38-year-old Australian during a dispute over an ex-girlfriend. The local expat community was also saddened by the death of an 86-year-old French resident who drowned Tuesday in a private swimming pool at a housing estate near Soi Khao Talo.</p>
 <p>Investigators and international media also continue following the high-profile case of a 28-year-old South Korean national arrested inside a luxury condominium in South Pattaya. Fortunately, a tense thirty-minute balcony standoff on the seventh floor of a residential complex ended safely after rescue teams talked down a distressed 29-year-old tourist following an argument over 8,000 baht. Police have vowed an even tighter patrol presence along beach promenades, entertainment strips, and residential estates throughout the holidays. Between sparkling seasonal displays and sobering reality, Pattaya remains a city of stark contrasts in Issue No. 5.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -618,7 +678,7 @@
             <div>Gradually brighter (☂ 30%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Peak Season &amp; Island Events</span> · Koh Samui / Koh Phangan · Gulf Islands Desk</div>
@@ -657,7 +717,10 @@
               <div class="article-body"><p><strong class="dateline">Surat Thani / Bangkok —</strong> A notable diplomatic footnote from the latest Thai-Malaysian summit talks has sparked lively discussion across Koh Samui and Koh Phangan. As the Bangkok Post reported, Malaysian Prime Minister Anwar Ibrahim raised concerns during discussions with Thai Prime Minister Anutin Charnvirakul in Bangkok regarding growing communities of Israeli nationals in southern Thai resort hubs — explicitly naming Phuket, Koh Samui, and Koh Phangan. From Kuala Lumpur’s perspective, expanding foreign enclaves relatively close to the Thai-Malaysian border are being monitored closely through a security lens.</p>
 <p>On the Thai side, officials swiftly offered measured, matter-of-fact reassurances to avoid inflaming either bilateral neighborly ties or the vital tourism economy. Thai authorities pointed out that the roughly 390,000 Israeli arrivals recorded through late 2026 consist overwhelmingly of regular holidaymakers, families, and long-stay digital nomads who remain subject to Thai law just like every other visitor. Security officials in Surat Thani province simultaneously affirmed that immigration checks and local ordinances on the islands are enforced consistently across all nationalities. For Samui’s restaurateurs and landlords, the bottom line remains refreshingly simple: peaceful guests, mutual respect, and tranquility in paradise.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Hospitality &amp; Investment</span> · Koh Samui · Southern Business Desk</div>
               <h3>Betting Boldly on the Tropics: Centara Expands Its Hotel Portfolio on Koh Samui</h3>
@@ -687,7 +750,6 @@
               <div class="article-body"><p><strong class="dateline">Koh Samui / Surat Thani —</strong> Anyone running a small business on the Gulf islands without observing Thailand’s strict ownership and labor statutes is sleeping considerably less soundly these weeks. Joint task forces drawn from Immigration Police, Surat Thani provincial authorities, and the Ministry of Commerce continue conducting tight sweeps across Koh Samui and Koh Phangan targeting illegal nominee structures and unregistered ventures. Particular scrutiny falls on unlicensed villa rentals, informal private tour operators, and small construction or service firms formally fronted by Thai straw shareholders. Ahead of peak season, officials say they are determined to guarantee fair competition for compliant local businesses.</p>
 <p>On island roads and at popular scenic viewpoints, regular and Tourist Police have also stepped up checks on driver’s licenses, helmet compliance, and commercial permits. Law-abiding foreign entrepreneurs on Samui generally applaud the firm line, noting that bad apples tarnish the reputation of the entire expat community. Local accountants and law offices meanwhile report a brisk surge of anxious inquiries regarding clean corporate filings and proper work permits. The message from Surat Thani leaves zero room for misunderstanding: welcome to paradise — provided your paperwork carries every required stamp.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -719,7 +781,7 @@
             <div>Bright, gentle breeze (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Archipelago High Season</span> · Koh Chang / Trat · Trat Correspondent</div>
@@ -758,7 +820,10 @@
               <div class="article-body"><p><strong class="dateline">Trat / Koh Chang —</strong> Few topics divide evening dinner tables between White Sand Beach and Lonely Beach more reliably than the recurring debate over building a fixed bridge from the mainland to Koh Chang. As the Bangkok Post reports, transport planners continue refining economic and technical assessments for the megaproject, which would tie Trat’s mainland logistics far more closely to the island and banish notorious holiday ferry queues. For tradespeople, supply trucks, and emergency ambulances, a direct road link free of pier waits would undeniably bring historic relief. Property developers and segments of the local chamber of commerce likewise anticipate a major economic lift across the province.</p>
 <p>On the island itself, however, enthusiasm meets plenty of sober warnings from conservationists, long-term residents, and smaller resort owners. They point out that the west coast’s narrow, steep switchbacks already strain under peak-day traffic — an unfiltered avalanche of mainland cars could quickly turn tranquil Elephant Island into a brand-new traffic chokepoint. Environmental groups are also demanding airtight impact studies to safeguard delicate mangroves and tidal currents across the strait. Years of scrutiny still lie ahead before a single concrete piling could ever touch the water. Until then, the breezy thirty-minute ferry crossing remains Thailand’s most charming built-in slowdown filter.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Travel Reassurance</span> · Trat / Koh Chang · Eastern Regional Desk</div>
               <h3>All Clear for Visitors: Koh Chang and Koh Kood Calm and Running at Full Normal Operation</h3>
@@ -788,7 +853,6 @@
               <div class="article-body"><p><strong class="dateline">Mu Ko Chang National Park —</strong> As peak-season excursion boats fill to capacity, responsibility for safeguarding the fragile coral reefs surrounding Koh Rang and Koh Yak inside Mu Ko Chang Marine National Park grows right alongside visitor numbers. National park rangers have therefore stepped up daily sea patrols ahead of Christmas week and are strictly enforcing mooring-buoy and anchoring rules. No tour boat captain is permitted to drop anchor onto coral beds; vessels must instead tie up exclusively at designated mooring buoys regularly maintained by park divers. Officers are also keeping a sharp eye out to ensure single-use plastics, foam coolers, and reef-harming sunscreens stay out of protected bays.</p>
 <p>Snorkeling and dive centers on Koh Chang strongly back the enforcement drive, knowing full well that vibrant reefs teeming with clownfish, parrotfish, and occasional sea turtles are the island’s greatest asset. Before leaving Bang Bao Pier, guests are courteously reminded to keep a respectful distance from living coral and never feed fish with bread — even if a few bold reef fish clearly still remember past free buffets. Mid-December’s crystal-clear underwater visibility is already rewarding conservationists with dazzling marine views. Sustainable tourism may start with small habits, yet in the glass-clear waters off Koh Rang its payoff is immediately visible.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -820,7 +884,7 @@
             <div>Sunny, light clouds (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Royal Tribute &amp; Travel Wave</span> · Phuket · Phuket Desk</div>
@@ -859,7 +923,10 @@
               <div class="article-body"><p><strong class="dateline">Patong / Phuket —</strong> Occasionally one cannot help wondering whether certain vacationers accidentally left their common sense in the overhead bin alongside their winter coats. As The Thaiger reports, a freshly surfaced clip from Patong sparked nationwide indignation across Thai social media. The footage shows three foreign tourists nonchalantly riding rented motorbikes across the busy sands of Patong Beach and straight into the shallow surf. Weaving past playing children, sunbathers, and beach loungers, the motorized saltwater excursion looked not merely inconsiderate but downright hazardous, prompting stunned onlookers to pull out their smartphones in disbelief.</p>
 <p>Outraged locals, beachgoers, and taxi drivers immediately called on Patong police for tighter patrols and stiff fines. Beyond the obvious danger to pedestrians, environmentalists underscored that motor oil and fuel residue have zero place in public bathing waters. Even the scooter rental shops can hardly have enjoyed the footage, since warm Andaman seawater is famously not on any manufacturer’s list of recommended treatments for brake discs and ignition electronics. Municipal officials pledged clearer prohibition signs at beach access points, while Phuket police reminded every visitor that beaches are pedestrian sanctuaries — anyone eager to get wet should wear swim trunks, not an automatic scooter.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">White-Collar Crime</span> · Thalang / Phuket · Southern Justice Desk</div>
               <h3>200-Million-Baht Fraud: Police Arrest Fugitive Businesswoman at Luxury Cherng Talay Resort</h3>
@@ -889,7 +956,6 @@
               <div class="article-body"><p><strong class="dateline">Phuket —</strong> Away from traffic snarls and police dockets, Phuket delivered two markedly constructive stories for the island’s long-term future. As Wochenblitz reports, provincial authorities and local marine conservationists are pressing ahead with underwater habitat restoration off the coast, deploying hundreds of artificial reef structures onto the seabed. These purpose-built modules swiftly attract juvenile corals, reef fish, and crustaceans while easing visitor pressure on heavily frequented natural dive spots around the island. Over the coming years, divers and snorkelers can look forward to flourishing new underwater ecosystems.</p>
 <p>On the diplomatic front, Phuket Governor Chotinarin Kerdsom also welcomed Indonesian Consul-General Winardi Hanafi Lucky on Tuesday for an intensive working meeting, according to The Thaiger. Both sides agreed to deepen cooperation between the Andaman hub and Indonesian partner regions across sustainable quality tourism, cultural exchange, and education. Direct air links and joint trade-fair promotions are envisioned to connect travelers even more seamlessly between Southeast Asia’s premier island destinations. Fresh off a vibrant high-season launch around the 40th Patong Festival, Phuket looks toward the new year with unmistakable confidence.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -921,7 +987,7 @@
             <div>Crystal clear &amp; dry (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Moving Northern Tribute</span> · Chiang Mai · Northern Thailand Desk</div>
@@ -960,7 +1026,10 @@
               <div class="article-body"><p><strong class="dateline">Chiang Mai / Bangkok —</strong> Growing anxiety over heavy-metal and chemical contamination in northern Thai rivers fed by mining zones across the border has finally yielded a concrete funding proposal in Parliament. As Thai PBS World reports, Chiang Mai MP Phattarapong Leelaphat of the People’s Party is proposing to tap resources from the Lancang-Mekong Cooperation Special Fund. Chairing the parliamentary committee on disaster prevention, he is pressing officials not to kick cross-border remedies any further down the road. Under his proposal, regional funds would finance proper wastewater treatment facilities at rare-earth and ore mines in Myanmar’s neighboring Shan State to trap toxic runoff right at the source, following months of warnings from northern riverside villagers over drinking water and farmland safety.</p>
 <p>Until now, provincial officials and communities in Chiang Mai and Chiang Rai have often stood frustratingly powerless before the cross-border challenge — Thai statutes stop at the frontier, whereas polluted water notoriously needs no passport. Environmental groups and northern farmers welcomed the committee chairman’s pragmatic initiative, while stressing that steady diplomatic pressure on all neighboring stakeholders remains indispensable. Local waterworks simultaneously continue calling for unbroken laboratory testing and reliable early-warning alerts for riverside villages. If the Mekong fund genuinely delivers clean rivers instead of glossy conference brochures, it would mark a genuine breakthrough for northern Thailand.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Immigration &amp; Business Law</span> · Chiang Mai · Local Desk Chiang Mai</div>
               <h3>Hai Ya Raid: Police Dismantle Three-Million-Baht Foreign Nominee Network</h3>
@@ -990,7 +1059,6 @@
               <div class="article-body"><p><strong class="dateline">Chiang Mai —</strong> While Bangkokians still hunt for the nearest air-conditioned mall entrance in 35-degree afternoon heat, mid-December Chiang Mai is living its favorite seasonal dream. According to the Thai Meteorological Department (TMD), early-morning lows over the next several days will dip to a crisp 14 to 16 degrees Celsius, sending picturesque ribbons of mist drifting through the valleys while brisk mountain air greets sunrise watchers atop Doi Inthanon. For locals, this is the official green light to step out proudly in knit beanies, scarves, and quilted puffer jackets — an endearing spectacle that reliably draws affectionate smiles from winter-hardened visitors from Hamburg or Zurich. Even neighborhood soi dogs in the Old City alleys have begun sporting colorful knitted sweaters.</p>
 <p>Fresh off enthusiastic crowds for the Geminid meteor shower in scenic Chiang Dao, hilltop viewpoints, specialty coffee roasters, and Old City walking streets are filling with relaxed winter travelers. Daytime highs settle at an ideal dry 28 to 29 degrees, letting visitors wander ancient temple lanes without losing their breath to humidity. Owners of indie cafés around Nimmanhaemin report surging orders for hot pour-over brews in place of the usual buckets of iced coffee. For several glorious weeks ahead, the Rose of the North gets to savor this crystal-clear air — and everyone here does well to step outside early and take a deep breath.</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -1022,7 +1090,7 @@
             <div>Clear &amp; pleasantly mild (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">Korat Archaeology Sensation</span> · Nakhon Ratchasima (Korat) · Isaan Correspondent</div>
@@ -1061,7 +1129,10 @@
               <div class="article-body"><p><strong class="dateline">Udon Thani —</strong> The grand International Horticultural Expo 2026 across Udon Thani’s Nong Dae Wetland stands right in the middle of its 134-day run through March 2027 — and has just received welcome momentum for the winter stretch. As The Nation and ASEAN NOW report, the Ministry of Agriculture and local organizers are responding to brisk attendance with targeted upgrades and additional budget allocations. During the opening weeks, some guests had noted fierce midday sun, unshaded walkways, and minor crowd-flow bottlenecks. Refreshingly, organizers did not sweep those remarks under the flowerbeds, translating feedback rapidly into shaded rest pavilions, clearer wayfinding signage, tighter shuttle intervals, and extra drinking-water stations along the sprawling garden paths.</p>
 <p>The supplementary funding is also meant to guarantee that every botanical pavilion meets the rigorous international benchmarks of the International Association of Horticultural Producers (AIPH) throughout the full season. Especially during cooler December mornings, when a brisk 20-degree northeast breeze ripples across the wetlands, the lush orchid displays and aquatic gardens show off their full magic. Hotels, restaurants, and cafés across Udon Thani are already seeing a lively boost at the cash register. Visitors eager to savor the expo at leisure should still grab a sun hat and arrive right at morning opening before the midday rush swells.</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">Pre-New-Year Road Safety</span> · Khon Kaen · Isaan Traffic Desk</div>
               <h3>After Fatal Khon Kaen Bus Crash: Tougher Brake Inspections Along Mittraphap Road</h3>
@@ -1091,7 +1162,6 @@
               <div class="article-body"><p><strong class="dateline">Udon Thani / Buriram —</strong> Quiet reverence filled Udon Thani’s central Thung Si Mueang park on Wednesday as crowds of residents visited carefully prepared memorial pavilions. Marking the nationwide special holiday, citizens dressed in plain black laid sandalwood flowers in tribute to Queen Mother Sirikit. Similar dignified gatherings unfolded in Korat, Khon Kaen, Buriram, and Ubon Ratchathani, bringing together families, students, and village heads in a visible display of northeastern community spirit. For many, the day offered a brief pause from everyday economic pressures and a chance to reflect on mutual solidarity.</p>
 <p>How urgently that solidarity and vigilance are needed was underscored simultaneously by a harrowing Bangkok Post report from Buriram province. A 54-year-old man from the rural Northeast had been lured to Russia by an acquaintance with bogus promises of agricultural farm work in Australia. Instead of the hoped-for farm job, he ended up deployed as a mercenary in the Ukraine war, where he was killed. Today, the Foreign Ministry and local community leaders renewed stark warnings against shady overseas brokers pitching dream wages to breadwinners on social media. Anyone offered work abroad should have the contract vetted free of charge through official labor offices before booking a single plane ticket.</p></div>
             </article>
-            
           </div>
           
         </section></main>

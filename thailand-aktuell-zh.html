@@ -42,7 +42,9 @@
     .rubric-weather p { margin:4px 0 0; color:var(--muted); }
     .wday-grid { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
     .broadsheet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .broadsheet-bottom { margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .article { border-bottom:1px solid var(--rule); padding-bottom:18px; }
+    .broadsheet-top .article, .broadsheet-bottom .article { border-bottom:0; padding-bottom:6px; }
     .article.span-2 { grid-column:span 2; }
     .article-meta { font-family:system-ui,sans-serif; font-size:11px; color:var(--muted); margin-bottom:6px; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
@@ -67,21 +69,45 @@
     .slot-editor-clear { padding:5px 10px; background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
-    .markets-box, .cartoon-box { background:var(--tint); border:1px solid var(--rule); padding:14px; margin-bottom:18px; }
-    .markets-box h3, .cartoon-box h3 { font-family:'Playfair Display',serif; margin:0 0 6px; }
-    .markets-box h4 { font-family:system-ui,sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:12px 0 6px; }
-    .market-row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
-    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+    .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
+    .markets-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
+    .markets-head h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0; }
+    .markets-head p { margin:0; }
+    .markets-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
+    .markets-col:first-child { padding-left:0; border-left:0; }
+    .markets-col:last-child { padding-right:0; }
+    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
+    .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+    .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
+    .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
-    .cartoon-box img { width:100%; border:1px solid var(--ink); display:block; }
-    .video-slot { margin:20px 0; padding:16px; border:1px solid var(--ink); background:var(--tint); }
-    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; margin-top:8px; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; margin-top:8px; }
+    .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
+    .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
+    .cartoon-box h3 { font-family:'Playfair Display',serif; font-size:19px; line-height:1.25; margin:0 0 12px; }
+    .cartoon-frame { margin:auto 0; border:1px solid var(--ink); background:var(--paper); overflow:hidden; }
+    .cartoon-frame img { width:100%; height:auto; display:block; }
+    .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
+    .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
+    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
+    .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
+    .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
     footer { margin-top:36px; padding:24px; border-top:3px solid var(--ink); background:var(--tint); font-size:13px; }
     .ai-notice { padding:12px; background:var(--paper); border:1px solid var(--ink); font-weight:600; margin-bottom:14px; }
-    @media (max-width: 960px) { .broadsheet-grid { grid-template-columns:1fr; } .article.span-2 { grid-column:span 1; } .article-body.two-col-text { columns:1; } }
+    @media (max-width: 960px) {
+      .broadsheet-grid, .markets-cols, .media-satire-row { grid-template-columns:1fr; }
+      .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
+      .markets-col:first-child { padding-top:0; border-top:0; }
+      .article.span-2 { grid-column:span 1; }
+      .article-body.two-col-text { columns:1; }
+    }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
@@ -191,7 +217,7 @@
             <div>空气干爽，晴空万里 (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">特别公休日与国葬大典</span> · 曼谷 · 本报政治新闻部</div>
@@ -249,7 +275,95 @@
               <div class="article-body"><p><strong class="dateline">曼谷 —</strong> 多年来，泰国的外国游客入境费就像地平线上悬而未落的热带雷雨——一次次宣布、延期、更名又束之高阁——而如今泰国内阁终于正式盖下了批准大印。据Der Farang、Khaosod English及ScandAsia报道，内阁已于周二正式通过面向外国访客统一征收450泰铢入境费的方案。这笔折合约12欧元的费用不仅将投入旅游基础设施与名胜古迹升级，还将为入境游客附带一份限时基础旅行保险。令常旅客和区域商务人士颇感欣慰的是新规加入了多次入境豁免条款：首次缴费后的30天内，旅客可不限次数出入境而无需重复缴费。</p>
 <p>不过，游客的度假预算并不会立刻“缩水”，因为行政部门为自己留出了循序渐进的准备期。第一阶段要待法令在《王室公报》正式刊登180天后才启动，且初期仅对乘飞机入境的旅客征收。经由陆路口岸或水路入境的游客则额外享有整整一年的缓冲期。此外，外交官、幼童以及持有合法泰国工作许可的外国人均在豁免之列。在旅泰外籍人士论坛上，大家早已半开玩笑地打赌：这笔费用日后究竟会悄无声息地并入机票税费，还是会在机场催生出一种全新的排队文化。旅游业界整体反应平静，并普遍期待附带的保险保障能大幅减少无保险游客骑摩托出事后在网络上尴尬募捐的现象。</p></div>
             </article>
-
+          </div>
+          
+    <aside class="markets-banner" aria-label="股市、汇率与能源行情">
+      <div class="markets-head">
+        <h3>股市、汇率与能源行情</h3>
+        <p class="meta-mono">曼谷参考行情 · 2026年12月16日 (SET, BOT, GTA, EPPO)</p>
+      </div>
+      <div class="markets-cols">
+        <div class="markets-col">
+          <h4>泰国证券交易所</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">SET</span> SET指数（曼谷）</div>
+          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">SET50</span> SET50 蓝筹股</div>
+          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
+        </div>
+          <h4 class="markets-sub-h4">黄金与原油</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">GOLD TH</span> 泰国金条（96.5% / 1铢）</div>
+          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">XAU/USD</span> 国际现货黄金（盎司）</div>
+          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">BRENT</span> 布伦特原油（桶）</div>
+          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col">
+          <h4>泰铢汇率</h4>
+          
+        <div class="market-row">
+          <div><span class="mono-sym">EUR/THB</span> 1 欧元</div>
+          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">USD/THB</span> 1 美元</div>
+          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CHF/THB</span> 1 瑞士法郎</div>
+          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">GBP/THB</span> 1 英镑</div>
+          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">CNY/THB</span> 1 人民币</div>
+          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">RUB/THB</span> 1 俄罗斯卢布</div>
+          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
+        </div>
+        </div>
+        <div class="markets-col markets-col-fuel">
+          <div>
+            <h4>曼谷零售油价</h4>
+            
+        <div class="market-row">
+          <div><span class="mono-sym">G95</span> 95号乙醇汽油 (PTT / Bangchak)</div>
+          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">G91</span> 91号乙醇汽油</div>
+          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">E20</span> E20 乙醇汽油</div>
+          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+        <div class="market-row">
+          <div><span class="mono-sym">DIESEL</span> B7 标准柴油</div>
+          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
+        </div>
+          </div>
+          <p class="markets-note">曼谷参考行情 · 2026年12月16日 (SET, BOT, GTA, EPPO)</p>
+        </div>
+      </div>
+    </aside>
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">军队纪律与数字管理</span> · 曼谷 · 国内新闻部</div>
               <h3>智能手机“十一条军规”：泰国国防部收紧官兵社交媒体红线</h3>
@@ -279,96 +393,38 @@
               <div class="article-body"><p><strong class="dateline">曼谷 / 巴蜀府 —</strong> 尽管泰国证券交易所指数周二小幅回调0.62%，收报1,441.49点，但泰国内阁已拿出一份雄心勃勃的经济刺激与改革蓝图。据The Thaiger报道，政府设定目标，力争到2030年实现至少3%的稳健年增长率，并跻身全球最具竞争力经济体前二十强。这项攻势的核心是所谓“快速通道（Fast Pass）”法律改革，旨在彻底砍去繁文缛节，将外资项目漫长的审批流程从官僚热带雨林中解放出来。各大商会对政府的政治决心表示欢迎，但也颇具幽默感地提醒道：历史上泰国不少号称“超车道”的方案，最后往往都堵在了下一个盖章柜台前。</p>
 <p>然而周三清晨，一则沉重悲剧为通往泰南的主干道——巴蜀府境内的碧甲盛路（Phetkasem Road）蒙上阴影。据Thai Examiner报道，一辆白色电动汽车在行驶途中失控撞上道路护栏，随后猛烈撞击路旁电线杆。惨烈的撞击造成车内三人不幸身亡，其中包括一名年仅两岁的幼童。随着圣诞与新年返乡出游高峰临近，泰国公路警察紧急呼吁所有驾驶者控制车速、长途行车务必定时停车休息。这起令人心碎的事故再次敲响警钟：再先进的现代车辆科技，也无法替方向盘后的疲惫买单。</p></div>
             </article>
-            <div class="sidebar-col">
-    <aside class="markets-box">
-      <h3>股市、汇率与能源行情</h3>
-      <p class="meta-mono">曼谷参考行情 · 2026年12月16日 (SET, BOT, GTA, EPPO)</p>
-      <h4>泰国证券交易所</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">SET</span> SET指数（曼谷）</div>
-          <div class="market-val"><strong>1.441,49</strong><br><span class="delta-down">-8,94 (-0,62 %)</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">SET50</span> SET50 蓝筹股</div>
-          <div class="market-val"><strong>982,32</strong><br><span class="delta-down">-6,37 (-0,64 %)</span></div>
-        </div>
-      <h4>泰铢汇率</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">EUR/THB</span> 1 欧元</div>
-          <div class="market-val"><strong>36,45 ฿</strong><br><span class="delta-down">-0,08 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">USD/THB</span> 1 美元</div>
-          <div class="market-val"><strong>34,01 ฿</strong><br><span class="delta-down">-0,12 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CHF/THB</span> 1 瑞士法郎</div>
-          <div class="market-val"><strong>39,31 ฿</strong><br><span class="delta-down">-0,10 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">GBP/THB</span> 1 英镑</div>
-          <div class="market-val"><strong>43,54 ฿</strong><br><span class="delta-down">-0,14 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">CNY/THB</span> 1 人民币</div>
-          <div class="market-val"><strong>5,07 ฿</strong><br><span class="delta-down">-0,20 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">RUB/THB</span> 1 俄罗斯卢布</div>
-          <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
-        </div>
-      <h4>黄金与原油</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">GOLD TH</span> 泰国金条（96.5% / 1铢）</div>
-          <div class="market-val"><strong>59.400 ฿</strong><br><span class="delta-down">-250 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">XAU/USD</span> 国际现货黄金（盎司）</div>
-          <div class="market-val"><strong>3.686,00 $</strong><br><span class="delta-down">-0,41 %</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">BRENT</span> 布伦特原油（桶）</div>
-          <div class="market-val"><strong>84,65 $</strong><br><span class="delta-up">+2,15 %</span></div>
-        </div>
-      <h4>曼谷零售油价</h4>
-      
-        <div class="market-row">
-          <div><span class="mono-sym">G95</span> 95号乙醇汽油 (PTT / Bangchak)</div>
-          <div class="market-val"><strong>38,19 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">G91</span> 91号乙醇汽油</div>
-          <div class="market-val"><strong>37,82 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">E20</span> E20 乙醇汽油</div>
-          <div class="market-val"><strong>29,60 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-        <div class="market-row">
-          <div><span class="mono-sym">DIESEL</span> B7 标准柴油</div>
-          <div class="market-val"><strong>38,64 ฿/L</strong><br><span class="delta-flat">0,00 ฿</span></div>
-        </div>
-    </aside>
-    <figure class="cartoon-box">
-      <div class="box-kicker">每日时事漫画 · AI生成插图</div>
-      <h3>“不辣”——泰式辣度标尺</h3>
-      <img src="img/cartoon.jpg" alt="“不辣”——泰式辣度标尺" />
-      <figcaption><em>“先生别担心，这已经是超温和游客版了——只放了六颗小米辣，平时都是十二颗。”</em> (AI生成插图)</figcaption>
-    </figure></div>
           </div>
           
+          <div class="media-satire-row">
+            
           <section class="video-slot" data-video-slot="true">
-            <div class="box-kicker">编辑部视频报道</div>
+            <div class="video-head">
+              <div class="box-kicker">编辑部视频报道</div>
+            </div>
             <div class="video-live" style="display:none"></div>
             <div class="video-placeholder">
               <strong>嵌入式视频占位（泰国全国栏目）</strong>
               <p>粘贴 YouTube、Vimeo 或 MP4 链接，即可在第5期全国版块直接播放今日视频报道。</p>
               <p class="meta-mono">Video-URL: https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S</p>
             </div>
+            <div class="video-meta">
+              <strong>嵌入式视频占位（泰国全国栏目）</strong>
+              <p>编辑部视频观察：特别国定假日与泰国各地最新动态。</p>
+            </div>
           </section>
+            
+    <figure class="cartoon-box">
+      <div class="cartoon-head">
+        <span class="box-kicker">每日时事漫画</span>
+        <span class="meta-mono">AI生成插图</span>
+      </div>
+      <h3>“不辣”——泰式辣度标尺</h3>
+      <div class="cartoon-frame">
+        <img src="img/cartoon.jpg" alt="“不辣”——泰式辣度标尺" />
+      </div>
+      <figcaption><em>“先生别担心，这已经是超温和游客版了——只放了六颗小米辣，平时都是十二颗。”</em> <span class="ai-tag">(AI生成插图)</span></figcaption>
+    </figure>
+          </div>
         </section>
 
         <section id="bangkok" class="rubric">
@@ -398,7 +454,7 @@
             <div>干燥炎热，日照充足 (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">老城区与交通管制</span> · 曼谷 · 本报曼谷新闻部</div>
@@ -455,7 +511,10 @@
               <div class="article-body"><p><strong class="dateline">曼谷·邦肯区 —</strong> 就在首都沉浸在宁静公休日氛围之际，曼谷北部邦肯区（Bang Khen）周三突发一起令人揪心的工地事故。据Khaosod English报道，紧邻车流密集的拍凤裕庭路（Phahon Yothin Road）一处建筑工地内，一台施工吊车突然倾覆倒塌，令现场工人与过往路人惊出一身冷汗。事故造成三名女性手部受伤，救援人员迅速赶赴现场，将伤者送往附近的普密蓬·阿杜德医院接受救治。所幸伤势均无生命危险，但这起有惊无险的意外仍令周边居民心有余悸。</p>
 <p>警方与曼谷市政府建筑督察部门随即封锁了危险区域，并对吊车倒塌原因展开专业技术调查。在曼谷，任何关于塔吊倾斜或混凝土块坠落的消息都会瞬间触动市民敏感神经，因为过往多条主干道施工惨剧的记忆仍历历在目。工程行业协会再次强烈呼吁，应对分包商开展不打招呼的突击安全检查，尤其是年底各大工程赶工期之际。在最终技术评估报告出炉前，邦肯区涉事工段已全面停工。至于途经拍凤裕庭路的车主们，近来恐怕得多留一双眼睛抬头看天——等红灯时最好别直接停在吊臂正下方。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">城市高架快线</span> · 曼谷 · 交通新闻组</div>
               <h3>曼谷高架高速惊现火龙：豪华超跑行驶中起火焚毁，两人受伤</h3>
@@ -485,7 +544,6 @@
               <div class="article-body"><p><strong class="dateline">曼谷 —</strong> 若换作寻常的十二月星期三，漫步在暹罗、拉差帕颂或澎蓬的巨型购物中心里，迎面而来的定是单曲循环的圣诞金曲、炫目灯光秀和喧闹的年末血拼人潮。但今天，这座超级大都市却笼罩在一层格外克制、庄重的宁静之中。各大商场、咖啡馆与餐厅虽大多照常向本地居民和国际游客敞开大门，却不约而同地关掉了喧哗音响、促销路演与节日舞台活动，无数店员更身着素黑或深色服饰以示无声敬意。</p>
 <p>在平日里常年水泄不通的城市高架高速上，24小时免收通行费带来了罕见的舒心驾车体验——前提是精明地避开老城区的大范围封路区。就连一向以急性子著称的曼谷出租车司机，今天似乎也主动降了一挡车速，心平气和地融入全城舒缓的节奏。偶有游客在大皇宫周边因博物馆闭馆或营业时间调整而略感错愕，热心的旅游警察与志愿者便耐心为其推介替代游览去处。从明天起，大都会熟悉的快节奏又将逐步回归，但这个静谧的星期三定会久久留在许多亲历者的记忆中。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -517,7 +575,7 @@
             <div>晴朗宜游海滩 (☂ 10%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">旱季突袭暴雨</span> · 芭堤雅 · 本报东海岸新闻部</div>
@@ -556,7 +614,10 @@
               <div class="article-body"><p><strong class="dateline">芭堤雅 —</strong> 一段在芭堤雅拍下的行车记录仪视频今日迅速走红，引发远超春武里府范围的热烈讨论。据The Thaiger报道，十余名本地摩托车骑手与Bolt网约车骑手在芭堤雅市中心对一名外籍男子驾驶的轿车展开激烈追逐。这场街头骚动源于步行街（Walking Street）附近的一起刮擦碰撞与肢体冲突，该外籍司机涉嫌擦撞一辆双条车。但他并未留在原地等待交警处理，反而一脚油门加速逃离——在芭堤雅拥挤的市区车流中，试图甩开一群灵活敏捷的摩托车队从来不是什么明智选择。</p>
 <p>狂飙追逐最终在芭堤雅三路（Third Road）画上句号，怒气冲冲的骑手们成功别停并团团围住了轿车。所幸周边冷静的市民和路人及时上前劝架并报警，才避免了事态进一步恶化。警方随后将双方带回警局问询，并全面调取沿线监控与行车记录仪画面以厘清责任归属。社交网络上的评论迅速分化：一边严厉谴责肇事逃逸，另一边则警告切勿在街头动用私刑。对任何在芭堤雅握方向盘的人而言，教训再清楚不过：发生任何刮蹭都请原地淡定等候，一跑了之往往只会让账单更贵、代价更痛。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">顶级电音节成绩单</span> · 芭堤雅 / Wisdom Valley · 旅游与财经新闻组</div>
               <h3>豪揽50亿泰铢旅游红利：泰国旅局盛赞Tomorrowland首秀并官宣2027年档期</h3>
@@ -586,7 +647,6 @@
               <div class="article-body"><p><strong class="dateline">芭堤雅 / 中天海滩 —</strong> 在芭堤雅，热带圣诞的欢声笑语与硬核警情头条向来只隔着几个街口。就在Der Farang与Wochenblitz热情预热海滩路超大型“2027芭堤雅跨年倒数节”、游客们兴高采烈与沙滩上的巨型圣诞熊合影之际，当地刑警在过去48小时里却忙得不可开交。在中天海滩的Welcome巷，警方在一场血腥啤酒吧冲突后逮捕了一名26岁曼谷男子，他涉嫌因前女友感情纠纷持刀刺伤一名38岁澳大利亚游客。此外，一名86岁法国籍长者周二在考塔洛巷（Soi Khao Talo）附近一处住宅区的私人泳池不幸溺亡，令本地外侨社区深感痛惜。</p>
 <p>备受国际媒体关注的28岁韩国籍男子在南芭堤雅豪华公寓落网一案，目前也仍在深入侦办中。相对令人松一口气的是一场发生在某公寓七楼阳台的半小时惊魂：救援人员成功安抚并安全救下一名因8,000泰铢纠纷情绪失控的29岁女游客。警方已宣布，节日期间将在海滨长廊、酒吧街区与住宅社区进一步加密巡逻频次。在璀璨节日彩灯与沉重现实之间，第五期中的芭堤雅依然是那座反差强烈的海滨之城。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -618,7 +678,7 @@
             <div>逐步转晴向好 (☂ 30%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">旺季与派对热潮</span> · 苏梅岛 / 帕岸岛 · 本报海岛新闻部</div>
@@ -657,7 +717,10 @@
               <div class="article-body"><p><strong class="dateline">素叻他尼 / 曼谷 —</strong> 近期泰马两国高层会晤中的一则外交插曲，如今也在苏梅岛与帕岸岛引发热议。据《曼谷邮报》报道，马来西亚总理安瓦尔·易卜拉欣在曼谷与泰国总理阿努廷·参威拉恭会谈时，对泰南度假胜地不断壮大的以色列籍侨民与游客群体表达了安全层面的关切，并明确点名普吉岛、苏梅岛与帕岸岛。从吉隆坡的视角看，毗邻泰马边境区域出现较大规模的外籍社群，自然成为安全部门密切注视的议题。</p>
 <p>泰方随即以冷静务实的口吻作出回应，避免影响邻邦睦邻关系，也力保至关重要的旅游经济免受干扰。泰国官方指出，截至2026年底录得的约39万人次以色列游客入境中，绝大多数为普通度假客、家庭游客及数字游民长居者，均与各国访客一样受泰国法律同等管辖。素叻他尼府安全部门同时重申，岛上的移民核查与治安执法对所有国籍人士一视同仁。对苏梅岛当地的餐饮业主与房东来说，他们真正关心的始终简单明了：平和友善的宾客、彼此尊重的氛围，以及海岛天堂的宁静秩序。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">酒店业与资本布局</span> · 苏梅岛 · 南部财经新闻组</div>
               <h3>笃定热带高端市场：盛泰澜集团逆势加码苏梅岛酒店版图</h3>
@@ -687,7 +750,6 @@
               <div class="article-body"><p><strong class="dateline">苏梅岛 / 素叻他尼 —</strong> 近几周里，凡是在泰国湾诸岛暗中经营小型生意却无视泰国严格外资持股与劳工法规的人，晚上恐怕都睡得不太踏实。由移民警察、素叻他尼府行政当局与商业部组成的联合执法小组，持续在苏梅岛和帕岸岛展开密集清查，严打非法“泰籍人头代持”架构与无证经营实体。重点核查对象涵盖无照别墅短租、私营地下导游团，以及名义上挂靠泰籍挂名股东的小型建筑与服务公司。当局明确表示，赶在旺季最高峰前出手，旨在为守法本地商家捍卫公平竞争环境。</p>
 <p>在环岛公路与热门观景台，普通警方与旅游警察同样加密路检，严格查验驾照、头盔佩戴及商业运营资质。岛上守法经营的外籍创业者大多对铁腕执法拍手称快，认为少数害群之马损害了整个外侨群体的声誉。当地会计师事务所与律所则迎来一波焦急咨询潮，客户们争相核查公司股权架构与工作许可是否合规。素叻他尼府传递的信号再清晰不过：欢迎来到海岛天堂，但请务必带齐盖满公章的合法证件。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -719,7 +781,7 @@
             <div>晴间多云，微风轻拂 (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">群岛旺季热潮</span> · 象岛 / 达叻府 · 本报达叻特约记者</div>
@@ -758,7 +820,10 @@
               <div class="article-body"><p><strong class="dateline">达叻 / 象岛 —</strong> 在白沙滩与孤独沙滩之间的晚间餐桌上，几乎没有哪个话题比“是否该修一座陆岛跨海大桥”更能瞬间点燃激辩。据《曼谷邮报》报道，交通规划部门仍在持续推进这项大型跨海大桥的经济与技术可行性评估，意在将达叻本土物流与象岛更紧密相连，彻底终结节假日臭名昭著的渡轮大排长龙。对岛上工匠、货运商和急救转运车而言，免去码头漫长等待的直通公路无疑是历史性福音；房产开发商及部分商会成员也期待大桥能为全府注入强劲经济动能。</p>
 <p>然而在岛屿本地，热切期盼之中夹杂着来自环保人士、长居外侨和中小度假村业主的清醒警示。他们指出，象岛西海岸狭窄陡峭的盘山弯道在旺季高峰期早已捉襟见肘，一旦任由本土私家车毫无过滤地汹涌上岛，宁静的象岛很快就会沦为新的交通瓶颈。环保组织同时要求展开毫无死角的环评，保护海峡脆弱的红树林与海流生态。在第一根桥墩真正打入海水之前，恐怕还有漫长的数年审查路要走。在此之前，迎着咸湿海风的半小时轮渡航程，依然是泰国最具魅力的天然“减速滤镜”。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">出行安全定心丸</span> · 达叻 / 象岛 · 东部地区新闻组</div>
               <h3>官方再派定心丸：象岛与阁骨岛安宁祥和，旺季全面正常运转</h3>
@@ -788,7 +853,6 @@
               <div class="article-body"><p><strong class="dateline">象岛国家海洋公园 —</strong> 随着旺季满载游客的出海游船日益增多，守护象岛国家海洋公园内兰岛（Koh Rang）与亚克岛（Koh Yak）周边脆弱珊瑚礁的责任也随之加重。国家公园巡护员赶在圣诞周前全面加密海上日常巡逻，严格执行系泊浮标与禁锚规定。所有游船船长均严禁直接向珊瑚礁抛锚，必须系泊于由公园潜水员定期维护的指定浮标之上。与此同时，执法人员也严防一次性塑料制品、泡沫保温箱及含珊瑚有害成分的防晒霜流入保护海湾。</p>
 <p>象岛各大潜水与浮潜中心对严管举措举双手赞成，因为栖息着小丑鱼、鹦嘴鱼以及偶现海龟的健康珊瑚礁正是整座海岛最宝贵的资产。在游船驶离邦宝码头（Bang Bao Pier）前，工作人员便会礼貌提醒游客浮潜时与珊瑚保持距离，切勿用吐司面包投喂鱼群——哪怕有些大胆的礁鱼显然还惦记着从前的“免费自助餐”。十二月中旬如水晶般清澈的水下能见度，正以惊艳的海底画卷回馈环保者的努力。可持续旅游始于点滴细节，在兰岛澄澈的海水里却立竿见影。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -820,7 +884,7 @@
             <div>晴朗为主，零星白云 (☂ 15%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">追思盛典与节庆客潮</span> · 普吉岛 · 本报普吉新闻部</div>
@@ -859,7 +923,10 @@
               <div class="article-body"><p><strong class="dateline">芭东 / 普吉岛 —</strong> 有时候真让人忍不住纳闷，某些游客下飞机时是不是顺手把冬大衣和基本常识一块儿落在了头顶行李舱里。据The Thaiger报道，一段刚在芭东拍下的短视频在泰国社交网络掀起全国公愤。画面显示，三名外籍游客竟泰然自若地骑着租来的摩托车横穿游人如织的芭东沙滩，甚至径直把车开进了浅海浪花之中。在嬉戏孩童、日光浴游客与沙滩躺椅之间上演这场“机动盐水游”，不仅目中无人，更是危险至极，众多目击者难以置信地掏出手机录下了这出荒唐戏码。</p>
 <p>怒不可遏的本地居民、游客与出租车司机齐声呼吁芭东警方严查重罚。除对行人的显见碰撞风险外，环保人士指出机油与汽油残液绝不容许污染公共浴场海水。就连摩托车行老板看到这段视频恐怕也要血压飙升——温暖的安达曼海水可从来不在刹车盘和点火电路的保养清单上。芭东市政随即表态将在各处海滩入口加装更醒目的禁行标识，普吉警方也再次提醒所有来客：沙滩是步行专属区，想玩水请穿泳裤，别骑自动挡踏板车。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">经济犯罪追逃</span> · 他朗 / 普吉岛 · 南部司法新闻组</div>
               <h3>涉案金额逾2亿泰铢：警方在邦涛海滩奢华酒店擒获十项通缉女商人</h3>
@@ -889,7 +956,6 @@
               <div class="article-body"><p><strong class="dateline">普吉岛 —</strong> 在交通拥堵与警情简报之外，普吉岛今日还传来两则着眼长远发展的积极喜讯。据Wochenblitz报道，地方当局与海洋保育组织正大力推进近海海底生态修复，向海中投放了数百座人工珊瑚礁结构。这些定向沉放的生态模块能迅速为幼年珊瑚、礁鱼与甲壳类动物提供全新栖息家园，同时有效分担周边热门天然潜点的生态承载压力。未来数年，潜水与浮潜爱好者将迎来生机盎然的全新海底花园。</p>
 <p>在地方外交舞台上，据The Thaiger报道，普吉府尹乔蒂纳林·格颂于周二会见了印尼驻当地总领事维纳迪·哈纳菲·拉基（Winardi Hanafi Lucky），双方展开务实会谈。两地达成共识，将在可持续优质旅游、人文交流与教育合作方面全面提速，并探索直航航线与联合参展机制，让东南亚两大明星海岛目的地的游客往来更加便捷。伴随第40届芭东旅游节漂亮拉开旺季大幕，普吉岛正意气风发迈向新的一年。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -921,7 +987,7 @@
             <div>天朗气清，干爽舒适 (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">泰北动人追思</span> · 清迈 · 本报泰北新闻部</div>
@@ -960,7 +1026,10 @@
               <div class="article-body"><p><strong class="dateline">清迈 / 曼谷 —</strong> 长期困扰泰北民众的跨境河流重金属及化学污染问题，如今终于在泰国国会迎来一项务实的资金方案。据泰国公共电视台世界频道（Thai PBS World）报道，来自人民党的清迈议员帕塔拉蓬·利拉帕（Phattarapong Leelaphat）提议申请动用澜沧江—湄公河合作专项基金。身为国会防灾减灾委员会主席，他敦促政府切勿再将跨境水污染治理束之高阁。按其构想，该区域基金应专项用于在缅甸掸邦临近边境的稀土与金属矿区建设规范污水处理设施，从源头截留有毒尾矿废水，回应近月来泰北沿河村民对饮水与农田安全的反复呼救。</p>
 <p>此前，清迈与清莱的地方政府和民众面对跨境污染常常陷入无力感——泰国法律止步于国境线，而污水顺流而下显然不需要护照。泰北环保组织与农户对委员会主席的务实建言表示欢迎，但也强调对所有相关邻邦保持持续外交沟通仍不可或缺。与此同时，当地水务机构呼吁维持不间断实验室水质监测并建立清晰的沿河预警机制。若澜湄基金真能化作清澈河水而非仅仅停留在会议宣传册上，对整个泰北无疑是一场真正的突破。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">移民执法与商业合规</span> · 清迈 · 清迈地方新闻组</div>
               <h3>海雅区突击收网：清迈移民局端掉涉案300万泰铢外籍代持经营网</h3>
@@ -990,7 +1059,6 @@
               <div class="article-body"><p><strong class="dateline">清迈 —</strong> 当曼谷人午后还在35度热浪中寻找最近的商场冷气大门时，十二月中旬的清迈正尽情沉醉于一年中最受宠爱的季节美梦。据泰国气象厅（TMD）预报，未来数日泰北清晨最低气温将下探至清爽的14至16摄氏度，如诗如画的晨雾漫过山谷，而茵他侬山（Doi Inthanon）等高峰之巅更以沁骨山风迎接守候日出的游人。对清迈本地人而言，这无异于正式鸣枪开赛——毛线帽、围巾与羽绒棉服纷纷自豪登场，这番可爱景象总让见惯冰雪的汉堡或苏黎世游客会心一笑，甚至连古城小巷里的中华田园犬也被套上了色彩缤纷的针织小毛衣。</p>
 <p>继清道县双子座流星雨之夜掀起观星热潮后，各大观景台、精品咖啡烘焙坊与古城夜市如今迎来大批悠闲的冬季旅人。午间气温回升至干爽宜人的28至29度，穿梭古刹街巷丝毫不觉闷热。宁曼路一带的独立咖啡店主笑称，近来热手冲咖啡订单暴涨，罕见压过了往常动辄成桶售卖的冰美式。接下来还有数周绝美时光让“北方玫瑰”沐浴在透亮清冽的空气里——眼下身在清迈，最惬意的事莫过于清晨推窗深吸一口冷冽花香。</p></div>
             </article>
-            
           </div>
           
         </section>
@@ -1022,7 +1090,7 @@
             <div>晴空通透，温和宜人 (☂ 5%)</div>
           </div></div>
           </div>
-          <div class="broadsheet-grid">
+          <div class="broadsheet-grid broadsheet-top">
             
             <article class="article span-2">
               <div class="article-meta"><span class="kicker">呵叻考古轰动发现</span> · 呵叻府（那空叻差是玛） · 本报依善特派记者</div>
@@ -1061,7 +1129,10 @@
               <div class="article-body"><p><strong class="dateline">乌隆他尼 —</strong> 在乌隆他尼府农代湿地（Nong Dae Wetland）盛大举行的2026国际园艺博览会正值134天展期（持续至2027年3月）的中段，并刚刚迎来冬季冲刺的强劲东风。据《民族报》与ASEAN NOW报道，面对居高不下的观展热情，泰国农业部与当地主办方迅速跟进追加预算并实施定向优化。开园头几周，部分游客曾吐槽正午烈日当头、步道遮阳不足及客流疏导略有拥堵。可喜的是，主办方并未把批评扫进花坛底下，而是迅速落地大批遮阳休憩区、清晰导览牌、更密班次的园区接驳车，并在漫长花径沿线增设免费直饮水点。</p>
 <p>这笔追加经费同样旨在确保各大园艺展馆在整个展季始终高标准契合国际园艺生产者协会（AIPH）的严苛规范。尤其在十二月清凉宜人的周次里，清晨二十度左右的东北微风轻拂湖面，缤纷兰花与湿地水景尽显迷人风韵。乌隆他尼全城的酒店、餐厅与咖啡馆早已真切感受到世园会带来的火爆消费潮。不过，想要最从容地游览花海，还是建议戴好遮阳帽、赶在上午开园第一时间入场，避开午间观展大军。</p></div>
             </article>
-
+          </div>
+          
+          <div class="broadsheet-grid broadsheet-bottom">
+            
             <article class="article">
               <div class="article-meta"><span class="kicker">元旦返乡前夕交通安全</span> · 孔敬 · 依善交通新闻组</div>
               <h3>孔敬长途客车致命惨剧次日：友谊公路全面升级客运大巴刹车安检</h3>
@@ -1091,7 +1162,6 @@
               <div class="article-body"><p><strong class="dateline">乌隆他尼 / 武里南 —</strong> 今天，乌隆他尼市中心的通西曼公园（Thung Si Mueang）沉浸在一片庄严静谧之中，络绎不绝的市民走进精心布置的纪念追思亭。值此全国特别公休日，人们身着素黑服装敬献檀香木花，深切缅怀诗丽吉王太后。在呵叻、孔敬、武里南与乌汶府，无数家庭、师生与村长同样齐聚一堂举行庄重仪式，充分彰显东北部深厚的社区凝聚力。这一天也让忙碌于生计的人们短暂放缓脚步，重温守望相助的温情。</p>
 <p>然而，《曼谷邮报》来自武里南府的一则令人心碎的报道，恰恰凸显了这份彼此守望与高度警惕何等必要。当地一名54岁农村男子轻信熟人所谓“赴澳大利亚农场务工”的虚假承诺，结果竟被一路骗往俄罗斯，非但没有迎来梦想中的农业岗位，反而沦为俄乌战场的雇佣兵并不幸丧命异国。泰国外交部与地方社区领袖今日再次发出最严厉警告，警惕社交网络上专盯家庭顶梁柱、高薪画饼的黑中介。凡遇海外招工邀约，务必在购买哪怕一张机票前，先通过官方劳工部门免费核验真伪。</p></div>
             </article>
-            
           </div>
           
         </section></main>

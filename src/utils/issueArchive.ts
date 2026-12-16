@@ -54,6 +54,7 @@ function assertSafeSlug(slug: string): string {
  * `thailand-aktuell-de.html` while offering immediate language links as fallback.
  */
 export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
+  const target = 'thailand-aktuell-de.html';
   const links = LANGUAGES.map(
     (l) =>
       `<a class="lang-link" href="thailand-aktuell-${l.code}.html"><img src="img/flag-${l.code}.svg" alt="" width="18" height="12" />${escapeHtml(
@@ -66,8 +67,10 @@ export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=thailand-aktuell-de.html" />
+  <meta http-equiv="refresh" content="0; url=${target}" />
+  <link rel="canonical" href="${target}" />
   <title>${escapeHtml(meta.title)}</title>
+  <script>window.location.replace(${JSON.stringify(target)});</script>
   <style>
     body { font-family: Georgia, 'Times New Roman', serif; background: #faf6ee; color: #161412; margin: 0; padding: 36px 20px; }
     .card { max-width: 680px; margin: 0 auto; background: #fffdf8; border: 1px solid #d4cab8; border-top: 4px solid #161412; padding: 28px; }
@@ -81,7 +84,7 @@ export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
 <body>
   <main class="card">
     <h1>THAILAND AKTUELL — Ausgabe Nr. ${meta.issueNumber}</h1>
-    <p>${escapeHtml(meta.dateLine)} · Weiterleitung zur deutschen Hauptausgabe…</p>
+    <p>${escapeHtml(meta.dateLine)} · <a href="${target}">Zur deutschen Hauptausgabe</a></p>
     <div class="links">
       ${links}
     </div>
@@ -92,7 +95,52 @@ export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
 }
 
 /**
- * Builds the classic broadsheet-styled archive index (`ausgaben/index.html`) listing every
+ * Generates `ausgaben/index.html` which automatically forwards directly to the
+ * German edition of the newest archived issue (`ausgabe-N/thailand-aktuell-de.html`).
+ */
+export function buildLatestIssueRedirectHtml(issues: ArchivedIssueMeta[]): string {
+  const latest = issues[0];
+  if (!latest) {
+    return buildArchiveIndexHtml(issues);
+  }
+  const target = `${encodeURIComponent(latest.slug)}/thailand-aktuell-de.html`;
+
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="0; url=${target}" />
+  <link rel="canonical" href="${target}" />
+  <title>${escapeHtml(latest.title)}</title>
+  <script>window.location.replace(${JSON.stringify(target)});</script>
+  <style>
+    body { font-family: Georgia, 'Times New Roman', serif; background: #faf6ee; color: #161412; margin: 0; padding: 36px 20px; }
+    .card { max-width: 680px; margin: 0 auto; background: #fffdf8; border: 1px solid #d4cab8; border-top: 4px solid #161412; padding: 28px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: .04em; }
+    p { margin: 0 0 18px; color: #544d42; font-size: 15px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid #161412; color: #161412; text-decoration: none; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; }
+    .btn-primary { background: #161412; color: #fff; }
+    .btn:hover { background: #8c1d18; border-color: #8c1d18; color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>THAILAND AKTUELL — Ausgabe Nr. ${latest.issueNumber}</h1>
+    <p>${escapeHtml(latest.dateLine)} · Weiterleitung zur aktuellen deutschen Ausgabe…</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="${target}">Aktuelle Ausgabe (Deutsch) öffnen</a>
+      <a class="btn" href="archiv.html">Alle Ausgaben im Archiv</a>
+    </div>
+  </main>
+</body>
+</html>
+`;
+}
+
+/**
+ * Builds the classic broadsheet-styled archive overview (`ausgaben/archiv.html`) listing every
  * archived issue folder (`ausgabe-N`) newest first.
  */
 export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
@@ -288,10 +336,12 @@ export function syncCurrentIssueArchive(
   fs.writeFileSync(path.join(issueDir, 'issue-meta.json'), `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   fs.writeFileSync(path.join(issueDir, 'index.html'), buildIssueRedirectHtml(meta), 'utf8');
 
-  // Rebuild ausgaben/index.html covering ALL archived issues on disk
+  // Rebuild ausgaben/index.html (direct redirect to newest German edition) and ausgaben/archiv.html (full archive)
   const archivedIssues = listArchivedIssues(rootDir);
   const archiveIndexPath = path.join(archiveRoot, 'index.html');
-  fs.writeFileSync(archiveIndexPath, buildArchiveIndexHtml(archivedIssues), 'utf8');
+  const archiveListPath = path.join(archiveRoot, 'archiv.html');
+  fs.writeFileSync(archiveIndexPath, buildLatestIssueRedirectHtml(archivedIssues), 'utf8');
+  fs.writeFileSync(archiveListPath, buildArchiveIndexHtml(archivedIssues), 'utf8');
 
   return {
     issueDir,

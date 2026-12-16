@@ -302,6 +302,11 @@ test('mediaDiskStore persists valid uploaded photos to /img, updates all 7 stati
 test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting previous issues', () => {
   const rootDir = path.resolve(import.meta.dirname, '../..');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/archiv.html')), 'Missing /ausgaben/archiv.html');
+  assert.match(
+    fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8'),
+    /ausgabe-5\/thailand-aktuell-de\.html/
+  );
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/index.html')), 'Missing /ausgaben/ausgabe-5/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing /ausgaben/ausgabe-5/shared-media.js');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-5/img/cartoon.jpg');
@@ -350,9 +355,13 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
     );
 
     const indexHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/index.html'), 'utf8');
-    assert.match(indexHtml, /ausgabe-6\/thailand-aktuell-de\.html/);
-    assert.match(indexHtml, /ausgabe-5\/thailand-aktuell-de\.html/);
-    assert.ok(indexHtml.indexOf('Ausgabe Nr. 6') < indexHtml.indexOf('Ausgabe Nr. 5'));
+    assert.match(indexHtml, /url=ausgabe-6\/thailand-aktuell-de\.html/);
+    assert.match(indexHtml, /window\.location\.replace\("ausgabe-6\/thailand-aktuell-de\.html"\)/);
+
+    const archivHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/archiv.html'), 'utf8');
+    assert.match(archivHtml, /ausgabe-6\/thailand-aktuell-de\.html/);
+    assert.match(archivHtml, /ausgabe-5\/thailand-aktuell-de\.html/);
+    assert.ok(archivHtml.indexOf('Ausgabe Nr. 6') < archivHtml.indexOf('Ausgabe Nr. 5'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

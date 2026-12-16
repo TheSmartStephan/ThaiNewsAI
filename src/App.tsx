@@ -282,14 +282,8 @@ export default function App() {
               onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
               onRemovePhoto={handleRemovePhoto}
               onSaveVideo={handleSaveVideo}
-              frontSidebar={
-                idx === 0 ? (
-                  <>
-                    <MarketsWidget ui={ui} activeLang={activeLang} />
-                    <EditorialCartoon ui={ui} />
-                  </>
-                ) : undefined
-              }
+              marketsBanner={idx === 0 ? <MarketsWidget ui={ui} activeLang={activeLang} /> : undefined}
+              cartoonFeature={idx === 0 ? <EditorialCartoon ui={ui} /> : undefined}
             />
           ))}
         </main>
