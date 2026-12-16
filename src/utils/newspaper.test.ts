@@ -313,10 +313,9 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
   const rootDir = path.resolve(import.meta.dirname, '../..');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/archiv.html')), 'Missing /ausgaben/archiv.html');
-  assert.match(
-    fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8'),
-    /ausgabe-5\/thailand-aktuell-de\.html/
-  );
+  const realArchiveIndex = fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8');
+  assert.match(realArchiveIndex, /url=ausgabe-5\/thailand-aktuell-de\.html/);
+  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-5\/thailand-aktuell-de\.html"\)/);
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/index.html')), 'Missing /ausgaben/ausgabe-5/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing /ausgaben/ausgabe-5/shared-media.js');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-5/img/cartoon.jpg');
