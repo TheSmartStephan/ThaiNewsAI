@@ -21,5 +21,5 @@ window.THAILAND_AKTUELL_MEDIA = {
     photo_isaan_expo: "img/photo_isaan_expo.jpg", // z. B. "img/photo_isaan_expo.jpg"
   },
   // Video-Link für die Rubrik THAILAND ÜBERREGIONAL (YouTube, Vimeo oder MP4-Datei)
-  videoUrl: "https://youtu.be/jmewEXp4_8A?is=TW-O-fxQNA6Wnd7S",
+  videoUrl: "",
 };

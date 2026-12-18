@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { listArchivedIssues } from './src/utils/issueArchive.ts';
 import { readDiskMediaState, syncMediaToDisk, type MediaSyncPatch } from './src/utils/mediaDiskStore.ts';
 
 const ROOT_DIR = path.resolve(import.meta.dirname);
@@ -55,6 +56,17 @@ async function startServer() {
       res.type('application/javascript').sendFile(sharedMediaPath);
     } else {
       res.status(404).end();
+    }
+  });
+
+  // Read dynamically discovered archived issues from /ausgaben/
+  app.get('/api/archive', (_req, res) => {
+    try {
+      const issues = listArchivedIssues(ROOT_DIR);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ issues });
+    } catch {
+      res.status(500).json({ error: 'Ausgaben-Archiv konnte nicht gelesen werden.' });
     }
   });
 

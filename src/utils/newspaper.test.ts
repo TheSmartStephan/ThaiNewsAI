@@ -4,6 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import {
+  ARCHIVE_LABELS,
+  PUBLISHED_ISSUES_FALLBACK,
+  resolveArchiveOverviewHref,
+  resolveIssueHref,
+} from '../data/archiveCatalog';
 import { EDITIONS, resolveActiveLang } from '../data/editions/index';
 import {
   NANO_BANANA_PROMPTS,
@@ -58,14 +64,14 @@ test('all 7 language editions exist with strict 8-rubric structure and 5 article
       assert.equal(rubric.weather.days.length, 3, `${lang.code}/${rubric.id} should have 3-day weather`);
     }
     assert.equal(edition.rubrics[0].includeVideoPlaceholder, true);
-    assert.match(edition.ui.issueLine, /5/, `${lang.code} issueLine must reference Issue No. 5`);
+    assert.match(edition.ui.issueLine, /6/, `${lang.code} issueLine must reference Issue No. 6`);
     assert.match(
       edition.ui.editorInChiefLine,
       /Stephan Schmidt/,
       `${lang.code} editorInChiefLine must credit Stephan Schmidt`
     );
-    assert.match(edition.ui.dateLine, /16/, `${lang.code} dateLine must reference December 16`);
-    assert.match(edition.metaTitle, /16/, `${lang.code} metaTitle must reference December 16`);
+    assert.match(edition.ui.dateLine, /17/, `${lang.code} dateLine must reference December 17`);
+    assert.match(edition.metaTitle, /17/, `${lang.code} metaTitle must reference December 17`);
     assert.match(
       edition.ui.impressumAiNotice,
       /Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft\./
@@ -169,36 +175,47 @@ test('URL sanitizers accept safe media URLs and reject javascript: injection', (
   assert.equal(normalizeEmbedVideoUrl('javascript:alert(1)'), null);
 });
 
-test('standalone HTML exporter outputs valid linked broadsheet HTML with /img assets and hides prompt when image is present', () => {
-  const htmlWithoutPhoto = buildStandaloneEditionHtml(EDITIONS.de, {}, '');
-  assert.match(htmlWithoutPhoto, /THAILAND AKTUELL/);
-  assert.match(htmlWithoutPhoto, /Ausgabe Nr\. 5/);
-  assert.match(htmlWithoutPhoto, /Chefredakteur: Stephan Schmidt/);
-  assert.match(htmlWithoutPhoto, /Stephan Schmidt<br>/);
-  assert.match(htmlWithoutPhoto, /Liebigstraße 29<br>/);
-  assert.match(htmlWithoutPhoto, /30163 Hannover<br>/);
-  assert.match(htmlWithoutPhoto, /stephan@trindo\.de/);
-  assert.match(htmlWithoutPhoto, /class="impressum-grid"/);
-  assert.doesNotMatch(htmlWithoutPhoto, /data-slot-editor/);
-  assert.doesNotMatch(htmlWithoutPhoto, /Foto aus <code>\/img\/<\/code> verknüpfen/);
-  assert.match(htmlWithoutPhoto, /thailand-aktuell-th\.html/);
-  assert.match(htmlWithoutPhoto, /img\/flag-de\.svg/);
-  assert.match(htmlWithoutPhoto, /img\/cartoon\.jpg/);
-  assert.match(htmlWithoutPhoto, /src="shared-media\.js"/);
-  assert.match(htmlWithoutPhoto, /data-active-lang="de"/);
+test('standalone HTML exporter outputs valid linked broadsheet HTML and strips all placeholders and Nano Banana prompts in live output', () => {
+  const htmlLiveEmpty = buildStandaloneEditionHtml(EDITIONS.de, {}, '');
+  assert.match(htmlLiveEmpty, /THAILAND AKTUELL/);
+  assert.match(htmlLiveEmpty, /Ausgabe Nr\. 6/);
+  assert.match(htmlLiveEmpty, /Chefredakteur: Stephan Schmidt/);
+  assert.match(htmlLiveEmpty, /Stephan Schmidt<br>/);
+  assert.match(htmlLiveEmpty, /Liebigstraße 29<br>/);
+  assert.match(htmlLiveEmpty, /30163 Hannover<br>/);
+  assert.match(htmlLiveEmpty, /stephan@trindo\.de/);
+  assert.match(htmlLiveEmpty, /class="impressum-grid"/);
+  assert.doesNotMatch(htmlLiveEmpty, /data-slot-editor/);
+  assert.doesNotMatch(htmlLiveEmpty, /Foto aus <code>\/img\/<\/code> verknüpfen/);
+  assert.doesNotMatch(htmlLiveEmpty, /photo-placeholder|video-placeholder|prompt-box|Nano Banana/i);
+  assert.match(htmlLiveEmpty, /class="media-satire-row is-cartoon-only"/);
+  assert.match(htmlLiveEmpty, /thailand-aktuell-th\.html/);
+  assert.match(htmlLiveEmpty, /img\/flag-de\.svg/);
+  assert.match(htmlLiveEmpty, /img\/cartoon\.jpg/);
+  assert.match(htmlLiveEmpty, /src="shared-media\.js"/);
+  assert.match(htmlLiveEmpty, /data-active-lang="de"/);
 
-  const htmlWithPhoto = buildStandaloneEditionHtml(
+  // Explicit draft mode can still render unfilled placeholders if requested
+  const htmlDraftEmpty = buildStandaloneEditionHtml(EDITIONS.de, {}, '', {
+    stripUnfilledPlaceholders: false,
+  });
+  assert.match(htmlDraftEmpty, /class="photo-placeholder"/);
+  assert.match(htmlDraftEmpty, /class="video-placeholder"/);
+  assert.match(htmlDraftEmpty, /Nano Banana 3/);
+
+  const htmlWithMedia = buildStandaloneEditionHtml(
     EDITIONS.en,
     { photo_nat_cremation: '/images/custom.jpg' },
     'https://www.youtube.com/watch?v=test123'
   );
-  assert.match(htmlWithPhoto, /data-active-lang="en"/);
-  assert.match(htmlWithPhoto, /Issue No\. 5/);
-  assert.match(htmlWithPhoto, /Editor-in-Chief: Stephan Schmidt/);
-  assert.match(htmlWithPhoto, /src="\/images\/custom\.jpg"/);
-  assert.match(htmlWithPhoto, /class="photo-placeholder" style="display:none"/);
-  assert.doesNotMatch(htmlWithPhoto, /data-slot-editor/);
-  const videoMetaMatch = htmlWithPhoto.match(/<div class="video-meta">([\s\S]*?)<\/div>/);
+  assert.match(htmlWithMedia, /data-active-lang="en"/);
+  assert.match(htmlWithMedia, /Issue No\. 6/);
+  assert.match(htmlWithMedia, /Editor-in-Chief: Stephan Schmidt/);
+  assert.match(htmlWithMedia, /src="\/images\/custom\.jpg"/);
+  assert.match(htmlWithMedia, /https:\/\/www\.youtube-nocookie\.com\/embed\/test123/);
+  assert.doesNotMatch(htmlWithMedia, /photo-placeholder|video-placeholder|prompt-box|Nano Banana/i);
+  assert.doesNotMatch(htmlWithMedia, /data-slot-editor/);
+  const videoMetaMatch = htmlWithMedia.match(/<div class="video-meta">([\s\S]*?)<\/div>/);
   assert.ok(videoMetaMatch, 'Missing .video-meta block');
   assert.doesNotMatch(videoMetaMatch[1], /Placeholder|Platzhalter/i);
 
@@ -219,6 +236,11 @@ test('generated static HTML editions, shared-media.js, and /img assets exist in 
     assert.match(content, new RegExp(`data-active-lang="${lang.code}"`));
     assert.match(content, /src="img\/cartoon\.jpg"/);
     assert.match(content, /src="shared-media\.js"/);
+    assert.doesNotMatch(
+      content,
+      /photo-placeholder|video-placeholder|prompt-box|Nano Banana/i,
+      `Live root HTML thailand-aktuell-${lang.code}.html must not contain placeholders or Nano Banana prompts`
+    );
     const inlineScriptMatch = content.match(/<script>([\s\S]*?)<\/script>/);
     assert.ok(inlineScriptMatch, `Missing inline sync script in thailand-aktuell-${lang.code}.html`);
     assert.doesNotThrow(
@@ -286,7 +308,8 @@ test('mediaDiskStore persists valid uploaded photos to /img, updates all 7 stati
 
     const enStatic = fs.readFileSync(path.join(tmpDir, 'thailand-aktuell-en.html'), 'utf8');
     assert.match(enStatic, /src="img\/photo_nat_cremation\.jpg"/);
-    assert.match(enStatic, /class="photo-placeholder" style="display:none"/);
+    assert.match(enStatic, /https:\/\/www\.youtube-nocookie\.com\/embed\/test123/);
+    assert.doesNotMatch(enStatic, /photo-placeholder|video-placeholder|prompt-box|Nano Banana/i);
 
     // Reading back from disk detects the saved file and videoUrl
     const reread = readDiskMediaState(tmpDir);
@@ -314,19 +337,35 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/archiv.html')), 'Missing /ausgaben/archiv.html');
   const realArchiveIndex = fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8');
-  assert.match(realArchiveIndex, /url=ausgabe-5\/thailand-aktuell-de\.html/);
-  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-5\/thailand-aktuell-de\.html"\)/);
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/index.html')), 'Missing /ausgaben/ausgabe-5/index.html');
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing /ausgaben/ausgabe-5/shared-media.js');
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-5/img/cartoon.jpg');
+  assert.match(realArchiveIndex, /url=ausgabe-6\/thailand-aktuell-de\.html/);
+  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-6\/thailand-aktuell-de\.html"\)/);
+  const realArchiveList = fs.readFileSync(path.join(rootDir, 'ausgaben/archiv.html'), 'utf8');
+  assert.match(realArchiveList, /Ausgabe Nr\. 6/);
+  assert.match(realArchiveList, /Ausgabe Nr\. 5/);
+  assert.ok(realArchiveList.indexOf('Ausgabe Nr. 6') < realArchiveList.indexOf('Ausgabe Nr. 5'));
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/index.html')), 'Missing /ausgaben/ausgabe-6/index.html');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/shared-media.js')), 'Missing /ausgaben/ausgabe-6/shared-media.js');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-6/img/cartoon.jpg');
+  // Preserve Issue 5 archive completely untouched
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/issue-meta.json')), 'Missing preserved /ausgaben/ausgabe-5/issue-meta.json');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing preserved /ausgaben/ausgabe-5/shared-media.js');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing preserved /ausgaben/ausgabe-5/img/cartoon.jpg');
+  const issue5Photos = fs
+    .readdirSync(path.join(rootDir, 'ausgaben/ausgabe-5/img'))
+    .filter((f) => f.startsWith('photo_'));
+  assert.equal(issue5Photos.length, 10, 'Issue 5 archived photos must remain untouched (10 files)');
   for (const lang of LANGUAGES) {
     assert.ok(
-      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/thailand-aktuell-${lang.code}.html`)),
-      `Missing archived HTML for ${lang.code}`
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-6/thailand-aktuell-${lang.code}.html`)),
+      `Missing Issue 6 archived HTML for ${lang.code}`
     );
     assert.ok(
-      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/img/flag-${lang.code}.svg`)),
-      `Missing archived flag for ${lang.code}`
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-6/img/flag-${lang.code}.svg`)),
+      `Missing Issue 6 archived flag for ${lang.code}`
+    );
+    assert.ok(
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/thailand-aktuell-${lang.code}.html`)),
+      `Missing preserved Issue 5 HTML for ${lang.code}`
     );
   }
 
@@ -371,7 +410,74 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
     assert.match(archivHtml, /ausgabe-6\/thailand-aktuell-de\.html/);
     assert.match(archivHtml, /ausgabe-5\/thailand-aktuell-de\.html/);
     assert.ok(archivHtml.indexOf('Ausgabe Nr. 6') < archivHtml.indexOf('Ausgabe Nr. 5'));
+
+    // Archived Issue 6 HTML must render the archive section before #impressum with relative links to Issue 5
+    const issue6DeHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/ausgabe-6/thailand-aktuell-de.html'), 'utf8');
+    const archivIdx = issue6DeHtml.indexOf('<section id="archiv"');
+    const impressumIdx = issue6DeHtml.indexOf('<footer id="impressum">');
+    assert.ok(archivIdx > 0 && impressumIdx > archivIdx, 'Archive section must appear before Impressum');
+    assert.match(issue6DeHtml, /href="\.\.\/ausgabe-5\/thailand-aktuell-de\.html"/);
+    assert.match(issue6DeHtml, /href="\.\.\/ausgabe-5\/thailand-aktuell-en\.html"/);
+    assert.match(issue6DeHtml, /href="\.\.\/archiv\.html"/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('multilingual published issues archive links work across SPA, root static, and archived contexts', () => {
+  assert.equal(resolveIssueHref('ausgabe-5', 'en', 'archive-issue', 'ausgabe-6'), '../ausgabe-5/thailand-aktuell-en.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'en', 'archive-issue', 'ausgabe-6'), 'thailand-aktuell-en.html');
+  assert.equal(resolveIssueHref('ausgabe-5', 'th', 'root-static', 'ausgabe-6'), 'ausgaben/ausgabe-5/thailand-aktuell-th.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'th', 'root-static', 'ausgabe-6'), 'thailand-aktuell-th.html');
+  assert.equal(resolveIssueHref('ausgabe-5', 'ru', 'spa', 'ausgabe-6'), '/ausgaben/ausgabe-5/thailand-aktuell-ru.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'ru', 'spa', 'ausgabe-6'), '/ru.html');
+  assert.equal(resolveArchiveOverviewHref('archive-issue'), '../archiv.html');
+  assert.equal(resolveArchiveOverviewHref('root-static'), 'ausgaben/archiv.html');
+  assert.equal(resolveArchiveOverviewHref('spa'), '/ausgaben/archiv.html');
+
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  const discovered = listArchivedIssues(rootDir);
+  assert.ok(discovered.length >= 2, 'Expected at least Issue 6 and Issue 5 in ausgaben/');
+
+  for (const lang of LANGUAGES) {
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-6/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    const archivIdx = html.indexOf('<section id="archiv"');
+    const impressumIdx = html.indexOf('<footer id="impressum">');
+    assert.ok(
+      archivIdx > 0 && impressumIdx > archivIdx,
+      `${lang.code}: Archive section must appear before Impressum`
+    );
+    assert.ok(
+      html.includes(ARCHIVE_LABELS[lang.code].heading),
+      `${lang.code}: Missing localized archive heading`
+    );
+    assert.ok(
+      html.includes(`href="../ausgabe-5/thailand-aktuell-${lang.code}.html"`),
+      `${lang.code}: Missing relative link to Issue 5 in matching language`
+    );
+    for (const targetLang of LANGUAGES) {
+      assert.ok(
+        html.includes(`href="../ausgabe-5/thailand-aktuell-${targetLang.code}.html"`),
+        `${lang.code}: Missing Issue 5 link for language ${targetLang.code}`
+      );
+    }
+    assert.ok(
+      PUBLISHED_ISSUES_FALLBACK.every((issue) => Boolean(issue.localized?.[lang.code]?.leadHeadline)),
+      `${lang.code}: Fallback catalog must include localized headlines`
+    );
+    assert.doesNotMatch(
+      html,
+      /photo-placeholder|video-placeholder|prompt-box|Nano Banana|Platzhalter/i,
+      `Live archived Issue 6 (${lang.code}) must have zero photo/video placeholders or Nano Banana prompts`
+    );
+    const livePhotoMatches = html.match(/src="img\/photo_[a-z0-9_]+\.jpg"/g) ?? [];
+    assert.equal(
+      livePhotoMatches.length,
+      10,
+      `Live archived Issue 6 (${lang.code}) should embed all 10 live photos`
+    );
   }
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from './data/archiveCatalog';
 import { EDITIONS, resolveActiveLang } from './data/editions';
 import {
   SHARED_MEDIA_STORAGE_KEY,
@@ -13,6 +14,7 @@ import { FrontPageWeatherStrip } from './components/WeatherWidgets';
 import { MarketsWidget } from './components/MarketsWidget';
 import { EditorialCartoon } from './components/EditorialCartoon';
 import { RubricSection } from './components/RubricSection';
+import { PublishedIssuesArchive } from './components/PublishedIssuesArchive';
 import { ImpressumFooter } from './components/ImpressumFooter';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
@@ -31,6 +33,9 @@ export default function App() {
   const [modalSlot, setModalSlot] = useState<{ slotId: MediaSlotId; caption: string } | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [zipBusy, setZipBusy] = useState<boolean>(false);
+  const [archivedIssues, setArchivedIssues] = useState<PublishedIssueEntry[]>(PUBLISHED_ISSUES_FALLBACK);
+  const [isLiveReadOnly, setIsLiveReadOnly] = useState<boolean>(false);
+  const [mediaHydrated, setMediaHydrated] = useState<boolean>(false);
 
   // Keep <title> and <html lang> synced with active language edition
   useEffect(() => {
@@ -100,6 +105,10 @@ export default function App() {
         };
         const diskImages = serverData.images ?? {};
         const diskVideo = serverData.videoUrl ?? '';
+        const writable = serverData.writable !== false;
+        if (!cancelled) {
+          setIsLiveReadOnly(!writable);
+        }
         const local = loadSharedMedia();
 
         // Find photos present in browser localStorage (e.g. uploaded earlier) not yet persisted in /img/
@@ -113,7 +122,7 @@ export default function App() {
         }
         const pendingVideo = local.videoUrl && !diskVideo ? local.videoUrl : undefined;
 
-        if (serverData.writable && (Object.keys(pendingUploads).length > 0 || pendingVideo)) {
+        if (writable && (Object.keys(pendingUploads).length > 0 || pendingVideo)) {
           const synced = await postMediaSync({
             images: pendingUploads,
             ...(pendingVideo !== undefined ? { videoUrl: pendingVideo } : {}),
@@ -128,23 +137,53 @@ export default function App() {
                 `${synced.savedSlots.length} Foto${synced.savedSlots.length === 1 ? '' : 's'} automatisch im /img-Ordner gespeichert & in allen 7 HTML-Ausgaben verknüpft.`
               );
             }
+            setMediaHydrated(true);
             return;
           }
         }
 
-        // Merge server /img/ files with local state
-        const mergedImages: Partial<Record<MediaSlotId, string>> = { ...local.images, ...diskImages };
-        const mergedVideo = diskVideo || local.videoUrl;
+        // In read-only live view, trust persisted disk media only; in editor mode, merge with local state
+        const mergedImages: Partial<Record<MediaSlotId, string>> = writable
+          ? { ...local.images, ...diskImages }
+          : diskImages;
+        const mergedVideo = writable ? diskVideo || local.videoUrl : diskVideo;
         if (!cancelled) {
           setSharedImages(mergedImages);
           setSharedVideoUrl(mergedVideo);
-          writeImagesToLocalStorage(mergedImages);
+          if (writable) {
+            writeImagesToLocalStorage(mergedImages);
+          }
+          setMediaHydrated(true);
         }
       } catch {
         // Fallback to localStorage only
+        if (!cancelled) {
+          setMediaHydrated(true);
+        }
       }
     }
     void hydrateAndMigrate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load dynamically discovered archived issues from /api/archive
+  useEffect(() => {
+    let cancelled = false;
+    async function loadArchive() {
+      try {
+        const res = await fetch('/api/archive', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { issues?: PublishedIssueEntry[] };
+        if (!cancelled && Array.isArray(data.issues) && data.issues.length > 0) {
+          setArchivedIssues(data.issues);
+        }
+      } catch {
+        // Keep PUBLISHED_ISSUES_FALLBACK when running without API server
+      }
+    }
+    void loadArchive();
     return () => {
       cancelled = true;
     };
@@ -212,7 +251,10 @@ export default function App() {
   }
 
   function handleExportCurrentHtml() {
-    const html = buildStandaloneEditionHtml(edition, sharedImages, sharedVideoUrl);
+    const html = buildStandaloneEditionHtml(edition, sharedImages, sharedVideoUrl, {
+      archivedIssues,
+      linkContext: 'archive-issue',
+    });
     triggerHtmlDownload(`thailand-aktuell-${activeLang}.html`, html);
     flashStatus(`Exportiert: thailand-aktuell-${activeLang}.html`);
   }
@@ -223,7 +265,8 @@ export default function App() {
     try {
       const { extractedPhotoCount, filename } = await downloadWebPackageZip(
         sharedImages,
-        sharedVideoUrl
+        sharedVideoUrl,
+        archivedIssues
       );
       flashStatus(
         `Web-Paket (${filename}) heruntergeladen — 7 HTML-Ausgaben, shared-media.js + ${extractedPhotoCount} Fotos im /img-Ordner.`
@@ -244,6 +287,7 @@ export default function App() {
           rubrics={edition.rubrics}
           zipBusy={zipBusy}
           uploadedPhotoCount={Object.keys(sharedImages).length}
+          isLiveReadOnly={isLiveReadOnly}
           onPrintPdf={handlePrintPdf}
           onExportCurrentHtml={handleExportCurrentHtml}
           onExportWebZip={handleExportWebZip}
@@ -279,6 +323,8 @@ export default function App() {
               ui={ui}
               sharedImages={sharedImages}
               sharedVideoUrl={sharedVideoUrl}
+              isLiveReadOnly={isLiveReadOnly}
+              mediaHydrated={mediaHydrated}
               onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
               onRemovePhoto={handleRemovePhoto}
               onSaveVideo={handleSaveVideo}
@@ -287,6 +333,9 @@ export default function App() {
             />
           ))}
         </main>
+
+        {/* Published Issues Archive across all 7 language editions */}
+        <PublishedIssuesArchive activeLang={activeLang} issues={archivedIssues} />
 
         {/* Legally Required Impressum & Linked Editions Footer */}
         <ImpressumFooter activeLang={activeLang} ui={ui} />

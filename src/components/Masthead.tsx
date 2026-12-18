@@ -1,4 +1,5 @@
 import { Download, FolderArchive, Printer } from 'lucide-react';
+import { ARCHIVE_LABELS } from '../data/archiveCatalog';
 import { LANGUAGES, type EditionUI, type LangCode, type RubricSectionData } from '../data/types';
 import { FlagIcon } from './FlagIcon';
 
@@ -8,6 +9,7 @@ interface MastheadProps {
   rubrics: RubricSectionData[];
   zipBusy?: boolean;
   uploadedPhotoCount?: number;
+  isLiveReadOnly?: boolean;
   onPrintPdf: () => void;
   onExportCurrentHtml: () => void;
   onExportWebZip: () => void;
@@ -19,6 +21,7 @@ export function Masthead({
   rubrics,
   zipBusy = false,
   uploadedPhotoCount = 0,
+  isLiveReadOnly = false,
   onPrintPdf,
   onExportCurrentHtml,
   onExportWebZip,
@@ -56,26 +59,30 @@ export function Masthead({
 
         {/* Editorial Utility Actions: Print PDF & Standalone HTML Downloads */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onExportCurrentHtml}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            {ui.exportHtmlButton}
-          </button>
-          <button
-            type="button"
-            onClick={onExportWebZip}
-            disabled={zipBusy}
-            title="Alle 7 HTML-Seiten + shared-media.js + /img-Ordner mit allen eingefügten Fotos als ZIP herunterladen"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold text-[#161412] border border-[#161412] bg-[#EFECE3] hover:bg-white disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
-          >
-            <FolderArchive className="w-3.5 h-3.5 text-[#8B1E24]" aria-hidden="true" />
-            {zipBusy
-              ? 'ZIP wird erstellt…'
-              : `Web-Paket + /img (ZIP${uploadedPhotoCount > 0 ? ` · ${uploadedPhotoCount}` : ''})`}
-          </button>
+          {!isLiveReadOnly && (
+            <>
+              <button
+                type="button"
+                onClick={onExportCurrentHtml}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                {ui.exportHtmlButton}
+              </button>
+              <button
+                type="button"
+                onClick={onExportWebZip}
+                disabled={zipBusy}
+                title="Alle 7 HTML-Seiten + shared-media.js + /img-Ordner mit allen eingefügten Fotos als ZIP herunterladen"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold text-[#161412] border border-[#161412] bg-[#EFECE3] hover:bg-white disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+              >
+                <FolderArchive className="w-3.5 h-3.5 text-[#8B1E24]" aria-hidden="true" />
+                {zipBusy
+                  ? 'ZIP wird erstellt…'
+                  : `Web-Paket + /img (ZIP${uploadedPhotoCount > 0 ? ` · ${uploadedPhotoCount}` : ''})`}
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={onPrintPdf}
@@ -125,6 +132,17 @@ export function Masthead({
               </a>
             </li>
           ))}
+          <li className="inline-flex items-center gap-4">
+            <span aria-hidden="true" className="text-[#ADA596] font-normal">
+              ·
+            </span>
+            <a
+              href="#archiv"
+              className="text-[#524B42] hover:text-[#8B1E24] hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+            >
+              {ARCHIVE_LABELS[activeLang].navLabel}
+            </a>
+          </li>
           <li className="inline-flex items-center gap-4">
             <span aria-hidden="true" className="text-[#ADA596] font-normal">
               ·

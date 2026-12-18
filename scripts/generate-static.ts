@@ -16,7 +16,7 @@ function main() {
   const cartoonTarget = path.join(imgDir, 'cartoon.jpg');
   const cartoonSource = path.join(
     ROOT_DIR,
-    'src/assets/images/thai_spicy_streetfood_cartoon_1797436380211.jpg'
+    'src/assets/images/bangkok_winter_cartoon_1797495772191.jpg'
   );
   if (!fs.existsSync(cartoonTarget) && fs.existsSync(cartoonSource)) {
     fs.copyFileSync(cartoonSource, cartoonTarget);
@@ -33,7 +33,14 @@ function main() {
     'utf8'
   );
 
-  // Write all 7 standalone static HTML editions in project root
+  // Write self-contained current issue archive subfolder (e.g. ausgaben/ausgabe-6/) & update ausgaben/index.html
+  const archive = syncCurrentIssueArchive(
+    ROOT_DIR,
+    existingMedia.staticImages,
+    existingMedia.videoUrl
+  );
+
+  // Write all 7 standalone static HTML editions in project root with full archive list before Impressum
   const generated: string[] = ['shared-media.js'];
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
@@ -41,18 +48,15 @@ function main() {
     const html = buildStandaloneEditionHtml(
       edition,
       existingMedia.staticImages,
-      existingMedia.videoUrl
+      existingMedia.videoUrl,
+      {
+        archivedIssues: archive.archivedIssues,
+        linkContext: 'root-static',
+      }
     );
     fs.writeFileSync(path.join(ROOT_DIR, filename), html, 'utf8');
     generated.push(filename);
   }
-
-  // Write self-contained current issue archive subfolder (e.g. ausgaben/ausgabe-5/) & update ausgaben/index.html
-  const archive = syncCurrentIssueArchive(
-    ROOT_DIR,
-    existingMedia.staticImages,
-    existingMedia.videoUrl
-  );
 
   console.log(
     `Generated ${generated.length} static files (preserved ${Object.keys(existingMedia.staticImages).length} /img photos) + archive ausgaben/${archive.issueSlug}/ (${archive.archivedIssues.length} archived issue(s))`

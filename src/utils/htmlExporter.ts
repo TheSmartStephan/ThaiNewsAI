@@ -1,9 +1,22 @@
+import {
+  ARCHIVE_LABELS,
+  PUBLISHED_ISSUES_FALLBACK,
+  getLocalizedIssueSummary,
+  isCurrentPublishedIssue,
+  resolveArchiveOverviewHref,
+  resolveIssueHref,
+  type ArchiveLinkContext,
+  type PublishedIssueEntry,
+} from '../data/archiveCatalog';
 import { getLocalizedMarketLabel, THAI_MARKET_DATA, type MarketRow } from '../data/marketWeather';
 import {
+  CURRENT_ISSUE_NUMBER,
+  CURRENT_ISSUE_SLUG,
   NANO_BANANA_PROMPTS,
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
   STATIC_CARTOON_IMAGE_PATH,
+  normalizeEmbedVideoUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type NewspaperEdition } from '../data/types';
 
@@ -66,13 +79,39 @@ ${imageEntries}
  *   propagates across all 7 standalone HTML pages and automatically hides the Nano Banana 3 prompt
  * - Print-optimized CSS (`@media print`) for crisp PDF export
  */
+export interface StandaloneHtmlOptions {
+  archivedIssues?: PublishedIssueEntry[];
+  linkContext?: ArchiveLinkContext;
+  currentIssueSlug?: string;
+  currentIssueNumber?: number;
+  /**
+   * When true (default for live static pages), omits any unfilled photo/video placeholders
+   * and all Nano Banana 3 prompts from the exported HTML.
+   * Inserted photo/video slots ALWAYS omit their placeholders and prompts regardless of this flag.
+   */
+  stripUnfilledPlaceholders?: boolean;
+}
+
 export function buildStandaloneEditionHtml(
   edition: NewspaperEdition,
   sharedImages: Partial<Record<MediaSlotId, string>>,
-  sharedVideoUrl: string
+  sharedVideoUrl: string,
+  options: StandaloneHtmlOptions = {}
 ): string {
   const langMeta = LANGUAGES.find((l) => l.code === edition.lang) || LANGUAGES[0];
   const { ui } = edition;
+  const archiveLabels = ARCHIVE_LABELS[edition.lang];
+  const archiveLinkContext: ArchiveLinkContext = options.linkContext ?? 'root-static';
+  const currentIssueSlug = options.currentIssueSlug ?? CURRENT_ISSUE_SLUG;
+  const currentIssueNumber = options.currentIssueNumber ?? CURRENT_ISSUE_NUMBER;
+  const stripUnfilledPlaceholders = options.stripUnfilledPlaceholders ?? true;
+  const archivedIssues =
+    options.archivedIssues && options.archivedIssues.length > 0
+      ? options.archivedIssues
+      : PUBLISHED_ISSUES_FALLBACK;
+  const normalizedVideo = sharedVideoUrl ? normalizeEmbedVideoUrl(sharedVideoUrl) : null;
+  let hasDraftPhotoPlaceholder = false;
+  let hasDraftVideoPlaceholder = false;
 
   const flagLinksHtml = LANGUAGES.map((l) => {
     const active = l.code === edition.lang;
@@ -178,16 +217,28 @@ export function buildStandaloneEditionHtml(
 
       const renderArticleHtml = (art: NewspaperEdition['rubrics'][number]['articles'][number]) => {
         const slotId = art.photoSlotId;
-        const insertedUrl = slotId ? sharedImages[slotId] : undefined;
+        const insertedUrl = slotId ? sharedImages[slotId]?.trim() : undefined;
         const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
 
-        const photoHtml = slotId
-          ? `
+        let photoHtml = '';
+        if (slotId && insertedUrl) {
+          photoHtml = `
             <figure class="photo-slot" data-slot-id="${slotId}">
-              <div class="photo-live"${insertedUrl ? '' : ' style="display:none"'}>
-                <img src="${escapeHtml(insertedUrl || '')}" alt="${escapeHtml(art.photoCaption || art.headline)}" />
+              <div class="photo-live">
+                <img src="${escapeHtml(insertedUrl)}" alt="${escapeHtml(art.photoCaption || art.headline)}" />
               </div>
-              <div class="photo-placeholder"${insertedUrl ? ' style="display:none"' : ''}>
+              <figcaption><em>${escapeHtml(art.photoCaption || art.headline)}</em> · <span class="ai-tag">${escapeHtml(
+            ui.aiGeneratedCredit
+          )}</span></figcaption>
+            </figure>`;
+        } else if (slotId && !stripUnfilledPlaceholders) {
+          hasDraftPhotoPlaceholder = true;
+          photoHtml = `
+            <figure class="photo-slot" data-slot-id="${slotId}">
+              <div class="photo-live" style="display:none">
+                <img src="" alt="${escapeHtml(art.photoCaption || art.headline)}" />
+              </div>
+              <div class="photo-placeholder">
                 <div class="ph-frame">
                   <strong>${escapeHtml(ui.photoPlaceholderBadge)}</strong>
                   <p>${escapeHtml(art.photoCaption || art.headline)}</p>
@@ -199,10 +250,10 @@ export function buildStandaloneEditionHtml(
                 </div>
               </div>
               <figcaption><em>${escapeHtml(art.photoCaption || art.headline)}</em> · <span class="ai-tag">${escapeHtml(
-              ui.aiGeneratedCredit
-            )}</span></figcaption>
-            </figure>`
-          : '';
+            ui.aiGeneratedCredit
+          )}</span></figcaption>
+            </figure>`;
+        }
 
         const parasHtml = art.paragraphs
           .map(
@@ -227,8 +278,28 @@ export function buildStandaloneEditionHtml(
       const topArticlesHtml = rubric.articles.slice(0, 2).map(renderArticleHtml).join('\n');
       const bottomArticlesHtml = rubric.articles.slice(2).map(renderArticleHtml).join('\n');
 
-      const videoHtml = rubric.includeVideoPlaceholder
-        ? `
+      let videoHtml = '';
+      if (rubric.includeVideoPlaceholder && normalizedVideo) {
+        const mediaEmbedHtml =
+          normalizedVideo.kind === 'video'
+            ? `<video src="${escapeHtml(normalizedVideo.src)}" controls></video>`
+            : `<iframe src="${escapeHtml(normalizedVideo.src)}" title="${escapeHtml(
+                ui.videoHeading
+              )}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+
+        videoHtml = `
+          <section class="video-slot" data-video-slot="true">
+            <div class="video-head">
+              <div class="box-kicker">${escapeHtml(ui.videoHeading)}</div>
+            </div>
+            <div class="video-live">${mediaEmbedHtml}</div>
+            <div class="video-meta">
+              <p>${escapeHtml(ui.videoCaption)}</p>
+            </div>
+          </section>`;
+      } else if (rubric.includeVideoPlaceholder && !stripUnfilledPlaceholders) {
+        hasDraftVideoPlaceholder = true;
+        videoHtml = `
           <section class="video-slot" data-video-slot="true">
             <div class="video-head">
               <div class="box-kicker">${escapeHtml(ui.videoHeading)}</div>
@@ -237,18 +308,17 @@ export function buildStandaloneEditionHtml(
             <div class="video-placeholder">
               <strong>${escapeHtml(ui.videoPlaceholderTitle)}</strong>
               <p>${escapeHtml(ui.videoPlaceholderDesc)}</p>
-              ${sharedVideoUrl ? `<p class="meta-mono">Video-URL: ${escapeHtml(sharedVideoUrl)}</p>` : ''}
             </div>
             <div class="video-meta">
               <p>${escapeHtml(ui.videoCaption)}</p>
             </div>
-          </section>`
-        : '';
+          </section>`;
+      }
 
       const mediaSatireRowHtml =
         rIdx === 0
           ? `
-          <div class="media-satire-row">
+          <div class="media-satire-row${videoHtml ? '' : ' is-cartoon-only'}">
             ${videoHtml}
             ${cartoonHtml}
           </div>`
@@ -280,6 +350,66 @@ export function buildStandaloneEditionHtml(
         </section>`;
     })
     .join('\n');
+
+  const archiveRowsHtml = archivedIssues
+    .map((issue) => {
+      const summary = getLocalizedIssueSummary(issue, edition.lang);
+      const isCurrent = isCurrentPublishedIssue(issue, currentIssueNumber);
+      const availableLangs = LANGUAGES.filter((l) => issue.languages.includes(l.code));
+      const primaryLang: LangCode = issue.languages.includes(edition.lang)
+        ? edition.lang
+        : (availableLangs[0]?.code ?? 'de');
+      const primaryHref = resolveIssueHref(issue.slug, primaryLang, archiveLinkContext, currentIssueSlug);
+
+      const langChipsHtml = availableLangs
+        .map((l) => {
+          const isActiveLang = l.code === edition.lang;
+          const href = resolveIssueHref(issue.slug, l.code, archiveLinkContext, currentIssueSlug);
+          return `<a href="${href}" hreflang="${l.htmlLang}" class="archive-lang-link${
+            isActiveLang ? ' is-active' : ''
+          }"${isCurrent && isActiveLang ? ' aria-current="page"' : ''}><img src="${getFlagImagePath(
+            l.code
+          )}" alt="" class="archive-flag-img" width="16" height="11" /><span>${escapeHtml(l.nativeLabel)}</span></a>`;
+        })
+        .join('\n              ');
+
+      return `
+        <article class="archive-item">
+          <div class="archive-item-meta">
+            <div class="archive-item-meta-left">
+              <span class="archive-issue-num">${escapeHtml(summary.issueLabel)}</span>
+              <span class="nav-sep" aria-hidden="true">·</span>
+              <span class="meta-mono">${escapeHtml(summary.dateLine)}</span>
+            </div>
+            ${isCurrent ? `<span class="archive-current-tag">${escapeHtml(archiveLabels.currentBadge)}</span>` : ''}
+          </div>
+          <h3 class="archive-item-title"><a href="${primaryHref}">${escapeHtml(summary.leadHeadline)}</a></h3>
+          <div class="archive-lang-row no-print">
+            <span class="archive-lang-label">${escapeHtml(archiveLabels.languagesLabel)}:</span>
+            ${langChipsHtml}
+          </div>
+        </article>`;
+    })
+    .join('\n');
+
+  const archiveSectionHtml = `
+    <section id="archiv" class="archive-section" aria-labelledby="archiv-heading">
+      <div class="archive-head">
+        <div>
+          <h2 id="archiv-heading">${escapeHtml(archiveLabels.heading)}</h2>
+          <p class="archive-sub">${escapeHtml(archiveLabels.subheading)}</p>
+        </div>
+        <div class="archive-head-right">
+          <span class="meta-mono">${escapeHtml(archiveLabels.issueCountLabel(archivedIssues.length))}</span>
+          <a href="${resolveArchiveOverviewHref(archiveLinkContext)}" class="archive-all-link no-print">${escapeHtml(
+    archiveLabels.allArchiveLink
+  )} →</a>
+        </div>
+      </div>
+      <div class="archive-list">
+        ${archiveRowsHtml}
+      </div>
+    </section>`;
 
   const serializedImages = JSON.stringify(sharedImages).replace(/</g, '\\u003c');
   const serializedVideo = JSON.stringify(sharedVideoUrl || '').replace(/</g, '\\u003c');
@@ -343,10 +473,14 @@ export function buildStandaloneEditionHtml(
     .pullquote { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:10px 14px; margin:14px 0; font-family:'Playfair Display',serif; font-style:italic; font-size:18px; text-align:center; }
     .photo-slot { margin:12px 0; }
     .photo-slot img { width:100%; display:block; border:1px solid var(--ink); }
-    .ph-frame { border:1px dashed #8A8275; background:#F4F1E9; padding:22px; text-align:center; }
+    ${
+      hasDraftPhotoPlaceholder
+        ? `.ph-frame { border:1px dashed #8A8275; background:#F4F1E9; padding:22px; text-align:center; }
     .ph-path { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin:6px 0 0; }
     .prompt-box { background:#E9E4D8; border:1px solid var(--rule); border-top:0; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:11px; }
-    .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }
+    .prompt-label { font-family:system-ui,sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; margin-bottom:4px; color:var(--muted); }`
+        : ''
+    }
     figcaption { font-size:12px; color:var(--muted); margin-top:6px; }
     .ai-tag { font-family:system-ui,sans-serif; font-size:10px; }
     .markets-banner { width:100%; margin:24px 0; padding:18px 20px; background:var(--tint); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); }
@@ -366,6 +500,8 @@ export function buildStandaloneEditionHtml(
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
     .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
     .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
+    .media-satire-row.is-cartoon-only { display:flex; justify-content:center; }
+    .media-satire-row.is-cartoon-only .cartoon-box { max-width:560px; width:100%; }
     .video-slot, .cartoon-box { margin:0; height:100%; display:flex; flex-direction:column; padding:16px 18px; border:1px solid var(--ink); background:var(--tint); }
     .video-head, .cartoon-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
     .video-head .box-kicker, .cartoon-head .box-kicker { margin:0; }
@@ -374,11 +510,39 @@ export function buildStandaloneEditionHtml(
     .cartoon-frame img { width:100%; height:auto; display:block; }
     .cartoon-box figcaption { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; font-size:12px; color:#3A352E; line-height:1.5; }
     .video-live iframe, .video-live video { width:100%; aspect-ratio:16/9; border:1px solid var(--ink); display:block; }
-    .video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    ${
+      hasDraftVideoPlaceholder
+        ? `.video-placeholder { border:1px dashed #8A8275; background:var(--paper); padding:28px; text-align:center; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:center; align-items:center; }`
+        : ''
+    }
     .video-meta { margin-top:12px; padding-top:10px; border-top:1px solid #D6D0C4; }
     .video-meta strong { display:block; font-family:'Playfair Display',serif; font-size:17px; line-height:1.25; color:var(--ink); }
     .video-meta p { margin:4px 0 0; font-style:italic; font-size:12px; color:var(--muted); }
     .box-kicker { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin-bottom:6px; }
+    .archive-section { margin-top:44px; padding-top:24px; border-top:3px solid var(--ink); break-inside:avoid; }
+    .archive-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:12px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
+    .archive-head h2 { font-family:'Playfair Display',serif; font-size:26px; margin:0; line-height:1.15; }
+    .archive-sub { font-style:italic; font-size:13px; color:var(--muted); margin:4px 0 0; }
+    .archive-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+    .archive-all-link { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); text-underline-offset:4px; }
+    .archive-all-link:hover { color:var(--ink); }
+    .archive-list { border:1px solid var(--rule); background:#F3EFE6; }
+    .archive-item { padding:16px 20px; border-bottom:1px solid var(--rule); }
+    .archive-item:last-child { border-bottom:0; }
+    .archive-item-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .archive-item-meta-left { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .archive-issue-num { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+    .archive-current-tag { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; background:var(--accent); color:var(--paper); padding:2px 8px; }
+    .archive-item-title { font-family:'Playfair Display',serif; font-size:20px; line-height:1.28; margin:0 0 12px; }
+    .archive-item-title a { color:var(--ink); text-decoration:none; }
+    .archive-item-title a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+    .archive-lang-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
+    .archive-lang-label { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:#6E665B; margin-right:4px; }
+    .archive-lang-link { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:1px solid var(--rule); background:var(--paper); color:#3A352E; text-decoration:none; font-family:system-ui,sans-serif; font-size:12px; transition:background .15s,border-color .15s,color .15s; }
+    .archive-lang-link:hover { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .archive-lang-link.is-active { border-color:var(--accent); color:var(--ink); font-weight:700; box-shadow:inset 0 -2px 0 var(--accent); }
+    .archive-lang-link.is-active:hover { background:var(--accent); color:var(--paper); }
+    .archive-flag-img { width:16px; height:11px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); flex-shrink:0; }
     footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
     .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
     .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
@@ -443,12 +607,16 @@ export function buildStandaloneEditionHtml(
     <nav class="rubric-nav" aria-label="Rubriken">
       ${rubricNavHtml}
       <span class="nav-sep" aria-hidden="true">·</span>
+      <a href="#archiv">${escapeHtml(archiveLabels.navLabel)}</a>
+      <span class="nav-sep" aria-hidden="true">·</span>
       <a href="#impressum">${escapeHtml(ui.impressumHeading)}</a>
     </nav>
 
     <section class="front-weather">${frontWeatherHtml}</section>
 
     <main>${rubricsHtml}</main>
+
+    ${archiveSectionHtml}
 
     <footer id="impressum">
       <div class="impressum-head">
@@ -516,15 +684,22 @@ export function buildStandaloneEditionHtml(
           var rawUrl = merged[id];
           var url = isSafeImg(rawUrl) ? rawUrl.trim() : '';
           var live = fig.querySelector('.photo-live');
-          var ph = fig.querySelector('.photo-placeholder');
           var img = live && live.querySelector('img');
+          ${
+            hasDraftPhotoPlaceholder
+              ? `var ph = fig.querySelector('.photo-placeholder');
           if (url) {
-            if (img) img.src = url;
+            if (img && img.getAttribute('src') !== url) img.src = url;
             if (live) live.style.display = 'block';
-            if (ph) ph.style.display = 'none';
-          } else {
+            if (ph && ph.parentNode) ph.parentNode.removeChild(ph);
+          } else if (ph) {
             if (live) live.style.display = 'none';
-            if (ph) ph.style.display = 'block';
+            ph.style.display = 'block';
+          }`
+              : `if (url) {
+            if (img && img.getAttribute('src') !== url) img.src = url;
+            if (live) live.style.display = 'block';
+          }`
           }
         });
       }
@@ -536,26 +711,39 @@ export function buildStandaloneEditionHtml(
         var section = document.querySelector('[data-video-slot]');
         if (!section || !raw || !/^https?:\\/\\//i.test(raw)) return;
         var live = section.querySelector('.video-live');
-        var ph = section.querySelector('.video-placeholder');
-        if (!live || !ph) return;
-        var yt = raw.match(/(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/)([a-zA-Z0-9_-]+)/);
-        live.textContent = '';
+        if (!live) return;
+        ${hasDraftVideoPlaceholder ? `var ph = section.querySelector('.video-placeholder');` : ''}
+        var yt = raw.match(/(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/shorts\\/)([a-zA-Z0-9_-]+)/);
+        var vimeo = raw.match(/vimeo\\.com\\/(?:video\\/)?(\\d+)/);
+        var targetSrc = '';
+        var isDirectVideo = /\\.(mp4|webm|ogg)(\\?.*)?$/i.test(raw);
         if (yt) {
-          var iframe = document.createElement('iframe');
-          iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt[1]);
-          iframe.allowFullscreen = true;
-          iframe.title = 'Thailand Aktuell Video';
-          live.appendChild(iframe);
-        } else if (/\\.(mp4|webm|ogg)(\\?.*)?$/i.test(raw)) {
-          var vid = document.createElement('video');
-          vid.src = raw;
-          vid.controls = true;
-          live.appendChild(vid);
+          targetSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt[1]);
+        } else if (vimeo) {
+          targetSrc = 'https://player.vimeo.com/video/' + encodeURIComponent(vimeo[1]);
+        } else if (isDirectVideo) {
+          targetSrc = raw;
         } else {
           return;
         }
+        var existingMedia = live.querySelector('iframe, video');
+        if (!existingMedia || existingMedia.getAttribute('src') !== targetSrc) {
+          live.textContent = '';
+          if (isDirectVideo) {
+            var vid = document.createElement('video');
+            vid.src = targetSrc;
+            vid.controls = true;
+            live.appendChild(vid);
+          } else {
+            var iframe = document.createElement('iframe');
+            iframe.src = targetSrc;
+            iframe.allowFullscreen = true;
+            iframe.title = 'Thailand Aktuell Video';
+            live.appendChild(iframe);
+          }
+        }
         live.style.display = 'block';
-        ph.style.display = 'none';
+        ${hasDraftVideoPlaceholder ? `if (ph && ph.parentNode) ph.parentNode.removeChild(ph);` : ''}
       }
 
       window.addEventListener('storage', function (e) {

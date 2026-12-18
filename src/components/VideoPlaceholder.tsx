@@ -6,15 +6,25 @@ import type { EditionUI } from '../data/types';
 interface VideoPlaceholderProps {
   ui: EditionUI;
   videoUrl: string;
+  isLiveReadOnly?: boolean;
   onSaveVideo: (url: string | null) => void;
 }
 
-export function VideoPlaceholder({ ui, videoUrl, onSaveVideo }: VideoPlaceholderProps) {
+export function VideoPlaceholder({
+  ui,
+  videoUrl,
+  isLiveReadOnly = false,
+  onSaveVideo,
+}: VideoPlaceholderProps) {
   const [draftUrl, setDraftUrl] = useState(videoUrl);
   const [errorMsg, setErrorMsg] = useState('');
   const [showEditor, setShowEditor] = useState(false);
 
   const normalized = videoUrl ? normalizeEmbedVideoUrl(videoUrl) : null;
+
+  if (isLiveReadOnly && !normalized) {
+    return null;
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,42 +56,44 @@ export function VideoPlaceholder({ ui, videoUrl, onSaveVideo }: VideoPlaceholder
             {ui.videoHeading}
           </h3>
         </div>
-        <div className="flex items-center gap-2 no-print">
-          {normalized ? (
-            <>
+        {!isLiveReadOnly && (
+          <div className="flex items-center gap-2 no-print">
+            {normalized ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftUrl(videoUrl);
+                    setShowEditor((v) => !v);
+                  }}
+                  className="px-2.5 py-1 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
+                >
+                  {ui.videoInsertButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSaveVideo(null);
+                    setDraftUrl('');
+                    setShowEditor(false);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-sans font-medium text-[#8B1E24] border border-[#C8A4A6] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {ui.videoRemoveButton}
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setDraftUrl(videoUrl);
-                  setShowEditor((v) => !v);
-                }}
-                className="px-2.5 py-1 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
+                onClick={() => setShowEditor((v) => !v)}
+                className="px-3 py-1 text-xs font-sans font-medium text-[#F8F5EE] bg-[#161412] hover:bg-[#332E29] transition-colors whitespace-nowrap"
               >
                 {ui.videoInsertButton}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onSaveVideo(null);
-                  setDraftUrl('');
-                  setShowEditor(false);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-sans font-medium text-[#8B1E24] border border-[#C8A4A6] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
-              >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                {ui.videoRemoveButton}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowEditor((v) => !v)}
-              className="px-3 py-1 text-xs font-sans font-medium text-[#F8F5EE] bg-[#161412] hover:bg-[#332E29] transition-colors whitespace-nowrap"
-            >
-              {ui.videoInsertButton}
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="w-full">

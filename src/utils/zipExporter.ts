@@ -1,5 +1,7 @@
 import JSZip from 'jszip';
+import type { PublishedIssueEntry } from '../data/archiveCatalog';
 import { EDITIONS } from '../data/editions/index';
+import { CURRENT_ISSUE_SLUG } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
 
@@ -89,7 +91,8 @@ export function prepareZipMediaMapping(
 export function buildWebPackageZip(
   sharedImages: Partial<Record<MediaSlotId, string>>,
   sharedVideoUrl: string,
-  staticAssets: StaticZipAssets
+  staticAssets: StaticZipAssets,
+  archivedIssues?: PublishedIssueEntry[]
 ): { zip: JSZip; extractedPhotoCount: number } {
   const zip = new JSZip();
   const imgFolder = zip.folder('img');
@@ -127,7 +130,10 @@ export function buildWebPackageZip(
 
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
-    const html = buildStandaloneEditionHtml(edition, htmlPaths, sharedVideoUrl);
+    const html = buildStandaloneEditionHtml(edition, htmlPaths, sharedVideoUrl, {
+      archivedIssues,
+      linkContext: 'archive-issue',
+    });
     zip.file(`thailand-aktuell-${lang.code}.html`, html);
   }
 
@@ -191,12 +197,18 @@ async function fetchStaticAssetsFromOrigin(
 
 export async function downloadWebPackageZip(
   sharedImages: Partial<Record<MediaSlotId, string>>,
-  sharedVideoUrl: string
+  sharedVideoUrl: string,
+  archivedIssues?: PublishedIssueEntry[]
 ): Promise<{ extractedPhotoCount: number; filename: string }> {
   const staticAssets = await fetchStaticAssetsFromOrigin(sharedImages);
-  const { zip, extractedPhotoCount } = buildWebPackageZip(sharedImages, sharedVideoUrl, staticAssets);
+  const { zip, extractedPhotoCount } = buildWebPackageZip(
+    sharedImages,
+    sharedVideoUrl,
+    staticAssets,
+    archivedIssues
+  );
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-  const filename = 'thailand-aktuell-ausgabe-5.zip';
+  const filename = `thailand-aktuell-${CURRENT_ISSUE_SLUG}.zip`;
 
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

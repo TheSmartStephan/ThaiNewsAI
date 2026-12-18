@@ -1,5 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  formatLocalizedIssueNumber,
+  type LocalizedIssueSummary,
+  type PublishedIssueEntry,
+} from '../data/archiveCatalog';
 import { EDITIONS } from '../data/editions/index';
 import {
   CURRENT_ISSUE_DATE_LABEL,
@@ -7,18 +12,10 @@ import {
   CURRENT_ISSUE_SLUG,
   ISSUES_ARCHIVE_DIR,
 } from '../data/sharedMedia';
-import { LANGUAGES, type MediaSlotId } from '../data/types';
+import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
 
-export interface ArchivedIssueMeta {
-  issueNumber: number;
-  slug: string;
-  dateLine: string;
-  title: string;
-  leadHeadline: string;
-  photoCount: number;
-  languages: string[];
-}
+export type ArchivedIssueMeta = PublishedIssueEntry;
 
 export interface ArchiveSyncOptions {
   issueNumber?: number;
@@ -40,6 +37,73 @@ function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function decodeHtmlEntities(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function extractLocalizedSummariesFromIssueDir(
+  issueDir: string,
+  issueNumber: number,
+  availableLangs: LangCode[]
+): Partial<Record<LangCode, LocalizedIssueSummary>> {
+  const localized: Partial<Record<LangCode, LocalizedIssueSummary>> = {};
+
+  for (const lang of availableLangs) {
+    const htmlPath = path.join(issueDir, `thailand-aktuell-${lang}.html`);
+    if (!fs.existsSync(htmlPath)) continue;
+    try {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      const metaMatch = html.match(
+        /<div class="masthead-meta">\s*<span>([^<]+)<\/span>\s*<span>([^<]+)<\/span>\s*<span>([^<]+)<\/span>/
+      );
+      const h3Match = html.match(/<article[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/);
+      const rawIssueLine = metaMatch ? decodeHtmlEntities(metaMatch[1]).trim() : '';
+      const rawDateLine = metaMatch ? decodeHtmlEntities(metaMatch[3]).trim() : '';
+      const leadHeadline = h3Match ? decodeHtmlEntities(h3Match[1]).trim() : '';
+
+      const issueLabel = rawIssueLine
+        ? rawIssueLine.split('·')[0].trim()
+        : formatLocalizedIssueNumber(issueNumber, lang);
+      const dateLine = rawDateLine ? rawDateLine.split('·')[0].trim() : '';
+
+      if (leadHeadline || dateLine) {
+        localized[lang] = {
+          issueLabel,
+          dateLine: dateLine || `Ausgabe Nr. ${issueNumber}`,
+          leadHeadline: leadHeadline || `THAILAND AKTUELL — ${issueLabel}`,
+        };
+      }
+    } catch {
+      // Ignore individual unreadable file
+    }
+  }
+
+  return localized;
+}
+
+function buildLocalizedSummariesFromCurrentEditions(
+  issueNumber: number
+): Partial<Record<LangCode, LocalizedIssueSummary>> {
+  const localized: Partial<Record<LangCode, LocalizedIssueSummary>> = {};
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const issueLabel = edition.ui.issueLine.split('·')[0].trim() || formatLocalizedIssueNumber(issueNumber, lang.code);
+    const dateLine = edition.ui.dateLine.split('·')[0].trim();
+    const leadHeadline = edition.rubrics[0]?.articles[0]?.headline ?? edition.metaTitle;
+    localized[lang.code] = {
+      issueLabel,
+      dateLine,
+      leadHeadline,
+    };
+  }
+  return localized;
 }
 
 function assertSafeSlug(slug: string): string {
@@ -232,11 +296,31 @@ export function listArchivedIssues(rootDir: string): ArchivedIssueMeta[] {
     const issueDir = path.join(archiveRoot, slug);
     const metaPath = path.join(issueDir, 'issue-meta.json');
 
+    const availableLangs = LANGUAGES.filter((l) =>
+      fs.existsSync(path.join(issueDir, `thailand-aktuell-${l.code}.html`))
+    ).map((l) => l.code);
+
     if (fs.existsSync(metaPath)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as ArchivedIssueMeta;
         if (parsed && typeof parsed.issueNumber === 'number' && typeof parsed.slug === 'string') {
-          results.push(parsed);
+          const langs = (
+            Array.isArray(parsed.languages) && parsed.languages.length > 0
+              ? parsed.languages.filter((c): c is LangCode => LANGUAGES.some((l) => l.code === c))
+              : availableLangs
+          ) as LangCode[];
+          const localized =
+            parsed.localized && Object.keys(parsed.localized).length >= langs.length
+              ? parsed.localized
+              : {
+                  ...extractLocalizedSummariesFromIssueDir(issueDir, parsed.issueNumber, langs),
+                  ...(parsed.localized ?? {}),
+                };
+          results.push({
+            ...parsed,
+            languages: langs,
+            localized,
+          });
           continue;
         }
       } catch {
@@ -246,19 +330,18 @@ export function listArchivedIssues(rootDir: string): ArchivedIssueMeta[] {
 
     const numMatch = slug.match(/ausgabe-(\d+)/i);
     const issueNumber = numMatch ? Number(numMatch[1]) : 0;
-    const availableLangs = LANGUAGES.filter((l) =>
-      fs.existsSync(path.join(issueDir, `thailand-aktuell-${l.code}.html`))
-    ).map((l) => l.code);
 
     if (availableLangs.length > 0) {
+      const localized = extractLocalizedSummariesFromIssueDir(issueDir, issueNumber, availableLangs);
       results.push({
         issueNumber,
         slug,
-        dateLine: `Ausgabe Nr. ${issueNumber || slug}`,
+        dateLine: localized.de?.dateLine ?? `Ausgabe Nr. ${issueNumber || slug}`,
         title: `THAILAND AKTUELL — Ausgabe Nr. ${issueNumber || slug}`,
-        leadHeadline: `THAILAND AKTUELL — Ausgabe Nr. ${issueNumber || slug}`,
+        leadHeadline: localized.de?.leadHeadline ?? `THAILAND AKTUELL — Ausgabe Nr. ${issueNumber || slug}`,
         photoCount: 0,
         languages: availableLangs,
+        localized,
       });
     }
   }
@@ -315,13 +398,6 @@ export function syncCurrentIssueArchive(
     'utf8'
   );
 
-  // Write all 7 standalone HTML editions inside ausgaben/ausgabe-N/
-  for (const lang of LANGUAGES) {
-    const edition = EDITIONS[lang.code];
-    const html = buildStandaloneEditionHtml(edition, staticImages, videoUrl);
-    fs.writeFileSync(path.join(issueDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
-  }
-
   const deLead = EDITIONS.de.rubrics[0]?.articles[0]?.headline ?? EDITIONS.de.metaTitle;
   const meta: ArchivedIssueMeta = {
     issueNumber,
@@ -331,13 +407,29 @@ export function syncCurrentIssueArchive(
     leadHeadline: deLead,
     photoCount: Object.values(staticImages).filter(Boolean).length,
     languages: LANGUAGES.map((l) => l.code),
+    localized: buildLocalizedSummariesFromCurrentEditions(issueNumber),
   };
 
+  // Persist current issue-meta.json first so listArchivedIssues includes this issue + all previous ones
   fs.writeFileSync(path.join(issueDir, 'issue-meta.json'), `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   fs.writeFileSync(path.join(issueDir, 'index.html'), buildIssueRedirectHtml(meta), 'utf8');
 
-  // Rebuild ausgaben/index.html (direct redirect to newest German edition) and ausgaben/archiv.html (full archive)
+  // Collect all archived issues (newest first) without modifying any older issue directories
   const archivedIssues = listArchivedIssues(rootDir);
+
+  // Write all 7 standalone HTML editions inside ausgaben/ausgabe-N/ with archive list before Impressum
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const html = buildStandaloneEditionHtml(edition, staticImages, videoUrl, {
+      archivedIssues,
+      linkContext: 'archive-issue',
+      currentIssueSlug: slug,
+      currentIssueNumber: issueNumber,
+    });
+    fs.writeFileSync(path.join(issueDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
+  }
+
+  // Rebuild ausgaben/index.html (direct redirect to newest German edition) and ausgaben/archiv.html (full archive)
   const archiveIndexPath = path.join(archiveRoot, 'index.html');
   const archiveListPath = path.join(archiveRoot, 'archiv.html');
   fs.writeFileSync(archiveIndexPath, buildLatestIssueRedirectHtml(archivedIssues), 'utf8');

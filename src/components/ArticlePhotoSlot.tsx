@@ -9,6 +9,8 @@ interface ArticlePhotoSlotProps {
   imageUrl?: string;
   activeLang: LangCode;
   ui: EditionUI;
+  isLiveReadOnly?: boolean;
+  mediaHydrated?: boolean;
   onOpenInsert: (slotId: MediaSlotId, caption: string) => void;
   onRemoveImage: (slotId: MediaSlotId) => void;
 }
@@ -19,6 +21,8 @@ export function ArticlePhotoSlot({
   imageUrl,
   activeLang,
   ui,
+  isLiveReadOnly = false,
+  mediaHydrated = true,
   onOpenInsert,
   onRemoveImage,
 }: ArticlePhotoSlotProps) {
@@ -27,6 +31,10 @@ export function ArticlePhotoSlot({
 
   const hasValidImage = Boolean(imageUrl && !imgFailed);
   const promptText = NANO_BANANA_PROMPTS[slotId];
+
+  if (!hasValidImage && (isLiveReadOnly || !mediaHydrated)) {
+    return null;
+  }
 
   async function handleCopyPrompt() {
     try {
@@ -49,29 +57,31 @@ export function ArticlePhotoSlot({
             onError={() => setImgFailed(true)}
             className="w-full aspect-[16/10] object-cover block"
           />
-          <div className="no-print absolute top-2 right-2 flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-            <button
-              type="button"
-              onClick={() => onOpenInsert(slotId, caption)}
-              aria-label={`${ui.replacePhotoLabel}: ${slotId}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans font-semibold bg-[#161412]/90 text-[#F8F5EE] hover:bg-[#161412] transition-colors"
-            >
-              <ImagePlus className="w-3 h-3" aria-hidden="true" />
-              {ui.replacePhotoLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setImgFailed(false);
-                onRemoveImage(slotId);
-              }}
-              aria-label={`${ui.removePhotoLabel}: ${slotId}`}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans font-semibold bg-[#8B1E24]/95 text-[#F8F5EE] hover:bg-[#8B1E24] transition-colors"
-            >
-              <Trash2 className="w-3 h-3" aria-hidden="true" />
-              {ui.removePhotoLabel}
-            </button>
-          </div>
+          {!isLiveReadOnly && (
+            <div className="no-print absolute top-2 right-2 flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+              <button
+                type="button"
+                onClick={() => onOpenInsert(slotId, caption)}
+                aria-label={`${ui.replacePhotoLabel}: ${slotId}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans font-semibold bg-[#161412]/90 text-[#F8F5EE] hover:bg-[#161412] transition-colors"
+              >
+                <ImagePlus className="w-3 h-3" aria-hidden="true" />
+                {ui.replacePhotoLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setImgFailed(false);
+                  onRemoveImage(slotId);
+                }}
+                aria-label={`${ui.removePhotoLabel}: ${slotId}`}
+                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans font-semibold bg-[#8B1E24]/95 text-[#F8F5EE] hover:bg-[#8B1E24] transition-colors"
+              >
+                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                {ui.removePhotoLabel}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="border border-[#9A9184] bg-[#EFECE3]">

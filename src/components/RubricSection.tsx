@@ -9,6 +9,8 @@ interface RubricSectionProps {
   ui: EditionUI;
   sharedImages: Partial<Record<MediaSlotId, string>>;
   sharedVideoUrl: string;
+  isLiveReadOnly?: boolean;
+  mediaHydrated?: boolean;
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
   onSaveVideo: (url: string | null) => void;
@@ -23,6 +25,8 @@ function ArticleCard({
   activeLang,
   ui,
   sharedImages,
+  isLiveReadOnly,
+  mediaHydrated,
   onOpenInsertPhoto,
   onRemovePhoto,
 }: {
@@ -30,6 +34,8 @@ function ArticleCard({
   activeLang: LangCode;
   ui: EditionUI;
   sharedImages: Partial<Record<MediaSlotId, string>>;
+  isLiveReadOnly: boolean;
+  mediaHydrated: boolean;
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
 }) {
@@ -70,6 +76,8 @@ function ArticleCard({
           imageUrl={sharedImages[article.photoSlotId]}
           activeLang={activeLang}
           ui={ui}
+          isLiveReadOnly={isLiveReadOnly}
+          mediaHydrated={mediaHydrated}
           onOpenInsert={onOpenInsertPhoto}
           onRemoveImage={onRemovePhoto}
         />
@@ -116,6 +124,8 @@ export function RubricSection({
   ui,
   sharedImages,
   sharedVideoUrl,
+  isLiveReadOnly = false,
+  mediaHydrated = true,
   onOpenInsertPhoto,
   onRemovePhoto,
   onSaveVideo,
@@ -123,6 +133,9 @@ export function RubricSection({
   cartoonFeature,
 }: RubricSectionProps) {
   const [leadArticle, secondArticle, ...bottomArticles] = rubric.articles;
+  const showVideoBlock = Boolean(
+    rubric.includeVideoPlaceholder && (!isLiveReadOnly || Boolean(sharedVideoUrl.trim()))
+  );
 
   return (
     <section
@@ -158,6 +171,8 @@ export function RubricSection({
               activeLang={activeLang}
               ui={ui}
               sharedImages={sharedImages}
+              isLiveReadOnly={isLiveReadOnly}
+              mediaHydrated={mediaHydrated}
               onOpenInsertPhoto={onOpenInsertPhoto}
               onRemovePhoto={onRemovePhoto}
             />
@@ -171,6 +186,8 @@ export function RubricSection({
               activeLang={activeLang}
               ui={ui}
               sharedImages={sharedImages}
+              isLiveReadOnly={isLiveReadOnly}
+              mediaHydrated={mediaHydrated}
               onOpenInsertPhoto={onOpenInsertPhoto}
               onRemovePhoto={onRemovePhoto}
             />
@@ -197,6 +214,8 @@ export function RubricSection({
                 activeLang={activeLang}
                 ui={ui}
                 sharedImages={sharedImages}
+                isLiveReadOnly={isLiveReadOnly}
+                mediaHydrated={mediaHydrated}
                 onOpenInsertPhoto={onOpenInsertPhoto}
                 onRemovePhoto={onRemovePhoto}
               />
@@ -206,15 +225,26 @@ export function RubricSection({
       </div>
 
       {/* Balanced 3-Column Media & Satire Row: Video (2 cols) + Editorial Cartoon (1 col) */}
-      {(rubric.includeVideoPlaceholder || cartoonFeature) && (
-        <div className="mt-7 pt-7 border-t border-[#CBC4B6] grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {rubric.includeVideoPlaceholder && (
+      {(showVideoBlock || cartoonFeature) && (
+        <div
+          className={`mt-7 pt-7 border-t border-[#CBC4B6] ${
+            showVideoBlock
+              ? 'grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch'
+              : 'flex justify-center'
+          }`}
+        >
+          {showVideoBlock && (
             <div className={cartoonFeature ? 'lg:col-span-2' : 'lg:col-span-3'}>
-              <VideoPlaceholder ui={ui} videoUrl={sharedVideoUrl} onSaveVideo={onSaveVideo} />
+              <VideoPlaceholder
+                ui={ui}
+                videoUrl={sharedVideoUrl}
+                isLiveReadOnly={isLiveReadOnly}
+                onSaveVideo={onSaveVideo}
+              />
             </div>
           )}
           {cartoonFeature && (
-            <div className={rubric.includeVideoPlaceholder ? 'lg:col-span-1' : 'lg:col-span-3'}>
+            <div className={showVideoBlock ? 'lg:col-span-1' : 'max-w-[560px] w-full'}>
               {cartoonFeature}
             </div>
           )}

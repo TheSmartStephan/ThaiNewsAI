@@ -18,39 +18,39 @@ export const DEFAULT_SHARED_VIDEO_URL = '';
 export const CARTOON_IMAGE_PATH = '/img/cartoon.jpg';
 export const STATIC_CARTOON_IMAGE_PATH = 'img/cartoon.jpg';
 
-export const CURRENT_ISSUE_NUMBER = 5;
+export const CURRENT_ISSUE_NUMBER = 6;
 export const CURRENT_ISSUE_SLUG = `ausgabe-${CURRENT_ISSUE_NUMBER}`;
-export const CURRENT_ISSUE_DATE_LABEL = 'Mittwoch, 16. Dezember 2026';
+export const CURRENT_ISSUE_DATE_LABEL = 'Donnerstag, 17. Dezember 2026';
 export const ISSUES_ARCHIVE_DIR = 'ausgaben';
 
-export const SHARED_MEDIA_STORAGE_KEY = 'thailand_aktuell_issue5_media_v1';
-export const SHARED_VIDEO_STORAGE_KEY = 'thailand_aktuell_issue5_video_v1';
+export const SHARED_MEDIA_STORAGE_KEY = 'thailand_aktuell_issue6_media_v1';
+export const SHARED_VIDEO_STORAGE_KEY = 'thailand_aktuell_issue6_video_v1';
 
 /**
- * Exakte englische Bild-Prompts für Nano Banana 3 (Ausgabe Nr. 5 · 16. Dezember 2026).
+ * Exakte englische Bild-Prompts für Nano Banana 3 (Ausgabe Nr. 6 · 17. Dezember 2026).
  * Werden automatisch ausgeblendet, sobald ein Foto in den jeweiligen Slot eingefügt wurde.
  */
 export const NANO_BANANA_PROMPTS: Record<MediaSlotId, string> = {
   photo_nat_cremation:
-    'Editorial photojournalism wide shot of a solemn Thai royal ceremonial procession advancing toward an ornate golden royal crematorium pavilion at Sanam Luang in Bangkok on a bright December morning, respectful crowds in black mourning attire lining Ratchadamnoen Avenue, gleaming golden spires against a soft sky, 35mm documentary lens, natural film grain, realistic newspaper photography.',
+    'Editorial photojournalism wide shot of a solemn Thai royal procession moving from the golden crematorium at Sanam Luang toward the gleaming white walls and spires of the Grand Palace in Bangkok on a bright December morning, royal guards in crisp ceremonial dress escorting gilded royal reliquary palanquins while respectful mourners in black bow along Ratchadamnoen Avenue, 35mm documentary lens, natural daylight, authentic broadsheet photography.',
   photo_nat_tourism_fee:
-    'Documentary editorial photograph inside Suvarnabhumi International Airport arrivals concourse in Bangkok, international travelers rolling suitcases past modern glass-and-steel architecture and glowing Thai immigration and welcome signage, natural daylight streaming through skylights, candid journalistic perspective, 50mm lens, authentic travel reportage.',
+    'Documentary editorial photograph of a bustling Thai small-business e-commerce packing studio in Bangkok, young Thai shop owners boxing parcels and checking online marketplace fee dashboards on a laptop surrounded by neatly stacked shipping cartons, warm natural window light, candid 50mm photojournalism, realistic editorial colors.',
   photo_bkk_rattanakosin:
-    'Wide-angle photojournalism view of Rattanakosin Island and the white walls of the Grand Palace in Bangkok on a solemn national holiday morning, neat ceremonial flower pavilions with citizens in black holding white sandalwood flowers, uniformed Thai traffic officers guiding calm pedestrian crowds, warm tropical morning light, crisp editorial color grading.',
+    'Wide-angle photojournalism view of Bangkok historic Rattanakosin district and Democracy Monument on a clear Thursday morning as ordinary commuter buses, tuk-tuks, and office workers return to streets lined with solemn black-and-white mourning ribbons after a national holiday, soft golden morning sunlight, crisp 35mm documentary style.',
   photo_bkk_ferry:
-    'Editorial documentary photograph of Bangkok skyline along Phahon Yothin Road and elevated transit tracks in Bang Khen district under a pale December winter haze, emergency barriers near an urban construction site with calm traffic moving past, authentic photojournalism, 35mm lens, realistic daylight tones.',
+    'Editorial documentary photograph of Bangkok skyline and elevated BTS Skytrain viaduct seen across the Chao Phraya River under a thick pale orange-gray December PM2.5 winter smog haze, commuters wearing face masks walking along an urban skywalk in the foreground, authentic 50mm photojournalism, muted natural daylight tones.',
   photo_pty_tomorrowland:
-    'Dramatic evening photojournalism shot of a sudden heavy December rainstorm in Pattaya, Thailand, glistening flooded street reflecting neon shop signs and flashing amber lights of municipal rescue pickup trucks warning motorists, pedestrians holding umbrellas along elevated sidewalks, realistic documentary night photography.',
+    'Documentary editorial photograph of Pattaya Beach Road and the glowing entrance of Walking Street at dusk in Thailand, uniformed Thai Tourist Police officers patrolling calmly beside palm trees while holidaymakers stroll along the lively coastal promenade under warm twilight skies, crisp 35mm newspaper photography.',
   photo_samui_pier:
-    'Editorial travel photograph of Nathon Pier on Koh Samui at bright tropical morning, a sleek white high-speed passenger catamaran docking beside turquoise Gulf of Thailand waters loaded with festive pre-Christmas travelers heading toward Koh Phangan, lush coconut-palm hills rising under scattered monsoon clouds, crisp documentary lighting.',
+    'Editorial travel photojournalism wide shot of Mu Ko Ang Thong National Marine Park near Koh Samui, emerald limestone karst islands rising dramatically out of turquoise Gulf of Thailand waters with a sleek white tour speedboat arriving on reopening day under crisp December sunshine and scattered tropical clouds, natural documentary colors.',
   photo_chang_bay:
-    'Wide scenic photojournalism shot of a classic white-and-blue Thai roll-on car ferry crossing calm emerald waters toward the steep jungle-covered mountains of Koh Chang in Trat province, holidaymakers and vehicles lining the deck under bright mid-December sunshine, natural editorial colors.',
+    'Wide scenic photojournalism shot of Laem Ngop pier and emerald coastal waters in Trat province looking toward the lush rainforest peaks of Koh Chang, European winter holidaymakers with backpacks and luggage boarding a gleaming white passenger ferry under bright blue December skies, 35mm editorial travel reportage.',
   photo_phuket_traffic:
-    'Editorial photojournalism wide shot of Wat Chalong temple courtyard in Phuket on a solemn December day, respectful local residents in black attire queuing peacefully with white sandalwood flowers beneath gleaming red-and-gold Thai temple roofs, bright Andaman sunlight, authentic documentary reportage.',
+    'Editorial documentary street photograph of a busy tropical hillside road in Kata, Phuket, lined with palm trees, roadside restaurants, and colorful tour vans navigating steep coastal curves under bright Andaman sunlight, Thai traffic cones and municipal safety signage visible along the curb, authentic 35mm photojournalism.',
   photo_cm_doitung:
-    'Moving documentary editorial photograph in Chiang Mai, Northern Thailand, showing elders and community members from Akha, Karen, Lahu, and Lisu highland ethnic groups dressed in richly embroidered traditional tribal attire holding white sandalwood tribute flowers with serene dignity, crisp cool morning light, 50mm photojournalism.',
+    'Documentary photojournalism shot in San Kamphaeng district, Chiang Mai, showing traditional northern Thai Lanna teak-wood village houses framed by morning winter mist and lush tropical gardens, a local Thai fire-rescue pickup parked quietly along a narrow lane in crisp cool December morning light, 50mm realistic editorial reportage.',
   photo_isaan_expo:
-    'Editorial photojournalism photograph of Thai archaeologists from the Fine Arts Department carefully excavating an ancient weathered 11th-century Khmer sandstone sculpture and stone pedestal at a rural heritage excavation trench in Nakhon Ratchasima (Korat), Northeast Thailand, shaded canopy overhead, clear December sunlight, authentic archaeological reportage.',
+    'Atmospheric editorial photojournalism wide shot of an early-morning winter mist drifting across golden rice stubbles and village roads in Northeast Thailand (Isaan) as local residents wearing light knit sweaters and scarves sip hot coffee at a roadside wooden stall under a crisp pale December sunrise, 35mm documentary lens, natural warm tones.',
 };
 
 export interface SharedMediaState {

@@ -244,15 +244,18 @@ export function syncMediaToDisk(rootDir: string, patch: MediaSyncPatch): MediaSy
   const sharedMediaPath = path.resolve(rootDir, 'shared-media.js');
   fs.writeFileSync(sharedMediaPath, buildSharedMediaScript(nextStaticImages, nextVideoUrl), 'utf8');
 
-  // Regenerate all 7 static HTML editions so /img paths & hidden prompts are immediately up to date
+  // Mirror current issue into its dedicated archive subfolder (ausgaben/ausgabe-N/) without touching older issues
+  const archive = syncCurrentIssueArchive(rootDir, nextStaticImages, nextVideoUrl);
+
+  // Regenerate all 7 static HTML editions so /img paths, hidden prompts & archive list are immediately up to date
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
-    const html = buildStandaloneEditionHtml(edition, nextStaticImages, nextVideoUrl);
+    const html = buildStandaloneEditionHtml(edition, nextStaticImages, nextVideoUrl, {
+      archivedIssues: archive.archivedIssues,
+      linkContext: 'root-static',
+    });
     fs.writeFileSync(path.resolve(rootDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
   }
-
-  // Mirror current issue into its dedicated archive subfolder (ausgaben/ausgabe-N/) without touching older issues
-  syncCurrentIssueArchive(rootDir, nextStaticImages, nextVideoUrl);
 
   const clientImages: Partial<Record<MediaSlotId, string>> = {};
   for (const [k, v] of Object.entries(nextStaticImages)) {
