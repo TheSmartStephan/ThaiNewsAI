@@ -11,6 +11,9 @@ interface RubricSectionProps {
   sharedVideoUrl: string;
   isLiveReadOnly?: boolean;
   mediaHydrated?: boolean;
+  allowExternalMedia?: boolean;
+  onAllowExternalMedia?: () => void;
+  onOpenCookieSettings?: () => void;
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
   onSaveVideo: (url: string | null) => void;
@@ -126,6 +129,9 @@ export function RubricSection({
   sharedVideoUrl,
   isLiveReadOnly = false,
   mediaHydrated = true,
+  allowExternalMedia = false,
+  onAllowExternalMedia,
+  onOpenCookieSettings,
   onOpenInsertPhoto,
   onRemovePhoto,
   onSaveVideo,
@@ -236,9 +242,13 @@ export function RubricSection({
           {showVideoBlock && (
             <div className={cartoonFeature ? 'lg:col-span-2' : 'lg:col-span-3'}>
               <VideoPlaceholder
+                activeLang={activeLang}
                 ui={ui}
                 videoUrl={sharedVideoUrl}
                 isLiveReadOnly={isLiveReadOnly}
+                allowExternalMedia={allowExternalMedia}
+                onAllowExternalMedia={onAllowExternalMedia}
+                onOpenCookieSettings={onOpenCookieSettings}
                 onSaveVideo={onSaveVideo}
               />
             </div>

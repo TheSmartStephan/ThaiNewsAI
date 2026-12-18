@@ -10,6 +10,11 @@ import {
 } from '../data/archiveCatalog';
 import { getLocalizedMarketLabel, THAI_MARKET_DATA, type MarketRow } from '../data/marketWeather';
 import {
+  CONSENT_SCHEMA_VERSION,
+  CONSENT_STORAGE_KEY,
+  PRIVACY_COPY,
+} from '../data/privacyConsent';
+import {
   CURRENT_ISSUE_NUMBER,
   CURRENT_ISSUE_SLUG,
   NANO_BANANA_PROMPTS,
@@ -101,6 +106,7 @@ export function buildStandaloneEditionHtml(
   const langMeta = LANGUAGES.find((l) => l.code === edition.lang) || LANGUAGES[0];
   const { ui } = edition;
   const archiveLabels = ARCHIVE_LABELS[edition.lang];
+  const privacyCopy = PRIVACY_COPY[edition.lang];
   const archiveLinkContext: ArchiveLinkContext = options.linkContext ?? 'root-static';
   const currentIssueSlug = options.currentIssueSlug ?? CURRENT_ISSUE_SLUG;
   const currentIssueNumber = options.currentIssueNumber ?? CURRENT_ISSUE_NUMBER;
@@ -283,9 +289,20 @@ export function buildStandaloneEditionHtml(
         const mediaEmbedHtml =
           normalizedVideo.kind === 'video'
             ? `<video src="${escapeHtml(normalizedVideo.src)}" controls></video>`
-            : `<iframe src="${escapeHtml(normalizedVideo.src)}" title="${escapeHtml(
-                ui.videoHeading
-              )}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            : `<div class="video-consent-gate" data-video-embed-src="${escapeHtml(
+                normalizedVideo.src
+              )}" data-video-title="${escapeHtml(ui.videoHeading)}">
+                <strong>${escapeHtml(privacyCopy.videoGateTitle)}</strong>
+                <p>${escapeHtml(privacyCopy.videoGateBody)}</p>
+                <div class="video-consent-actions no-print">
+                  <button type="button" class="consent-btn consent-btn-dark" data-allow-external-media="true">${escapeHtml(
+                    privacyCopy.videoGateAllowButton
+                  )}</button>
+                  <button type="button" class="consent-btn consent-btn-light" data-open-consent="true">${escapeHtml(
+                    privacyCopy.cookieSettingsButton
+                  )}</button>
+                </div>
+              </div>`;
 
         videoHtml = `
           <section class="video-slot" data-video-slot="true">
@@ -411,8 +428,139 @@ export function buildStandaloneEditionHtml(
       </div>
     </section>`;
 
+  const privacyClausesHtml = privacyCopy.clauses
+    .map(
+      (clause) => `
+        <div class="privacy-col">
+          <h3>${escapeHtml(clause.title)}</h3>
+          <p>${escapeHtml(clause.body)}</p>
+        </div>`
+    )
+    .join('\n');
+
+  const privacySectionHtml = `
+    <section id="datenschutz" class="privacy-section" aria-labelledby="datenschutz-heading">
+      <div class="privacy-head">
+        <div>
+          <h2 id="datenschutz-heading">${escapeHtml(privacyCopy.sectionHeading)}</h2>
+          <p class="privacy-sub">${escapeHtml(privacyCopy.sectionSubtitle)}</p>
+        </div>
+        <button type="button" class="cookie-settings-btn no-print" data-open-consent="true">${escapeHtml(
+          privacyCopy.cookieSettingsButton
+        )}</button>
+      </div>
+      <div class="consent-status-bar no-print">
+        <div>
+          <span class="consent-status-label">${escapeHtml(privacyCopy.statusLabel)}:</span>
+          <strong data-consent-status="true">${escapeHtml(privacyCopy.statusNotSet)}</strong>
+        </div>
+        <button type="button" class="cookie-link-btn" data-open-consent="true">${escapeHtml(
+          privacyCopy.cookieSettingsButton
+        )}</button>
+      </div>
+      <div class="privacy-grid">
+        ${privacyClausesHtml}
+      </div>
+    </section>`;
+
+  const consentBannerAndModalHtml = `
+  <aside class="consent-banner no-print" data-consent-banner="true" role="region" aria-label="${escapeHtml(
+    privacyCopy.bannerKicker
+  )}" style="display:none">
+    <div class="consent-banner-inner">
+      <div class="consent-banner-copy">
+        <div class="consent-kicker">
+          <span>${escapeHtml(privacyCopy.bannerKicker)}</span>
+          <span aria-hidden="true">·</span>
+          <a href="#datenschutz">${escapeHtml(privacyCopy.privacyLinkLabel)}</a>
+          <span aria-hidden="true">·</span>
+          <a href="#impressum">${escapeHtml(privacyCopy.impressumLinkLabel)}</a>
+        </div>
+        <div class="consent-title">${escapeHtml(privacyCopy.bannerTitle)}</div>
+        <p class="consent-desc">${escapeHtml(privacyCopy.bannerBody)}</p>
+      </div>
+      <div class="consent-actions">
+        <button type="button" class="consent-btn consent-btn-light" data-consent-action="necessary">${escapeHtml(
+          privacyCopy.necessaryOnlyButton
+        )}</button>
+        <button type="button" class="consent-btn consent-btn-outline" data-open-consent="true">${escapeHtml(
+          privacyCopy.settingsButton
+        )}</button>
+        <button type="button" class="consent-btn consent-btn-dark" data-consent-action="all">${escapeHtml(
+          privacyCopy.acceptAllButton
+        )}</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="consent-modal-backdrop no-print" data-consent-modal="true" style="display:none">
+    <div class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="static-consent-modal-title">
+      <div class="consent-modal-head">
+        <div>
+          <div class="consent-kicker">${escapeHtml(privacyCopy.bannerKicker)}</div>
+          <h2 id="static-consent-modal-title">${escapeHtml(privacyCopy.modalTitle)}</h2>
+        </div>
+        <button type="button" class="consent-close-btn" data-close-consent="true" aria-label="${escapeHtml(
+          privacyCopy.closeButton
+        )}">×</button>
+      </div>
+      <div class="consent-modal-body">
+        <p class="consent-desc">${escapeHtml(privacyCopy.modalIntro)}</p>
+        <div class="consent-cat is-locked">
+          <div class="consent-cat-row">
+            <strong>${escapeHtml(privacyCopy.catNecessaryTitle)}</strong>
+            <span class="meta-mono">${escapeHtml(privacyCopy.alwaysActiveLabel)}</span>
+          </div>
+          <p>${escapeHtml(privacyCopy.catNecessaryDesc)}</p>
+        </div>
+        <label class="consent-cat" for="static-consent-external-media">
+          <div class="consent-cat-row">
+            <strong>${escapeHtml(privacyCopy.catExternalMediaTitle)}</strong>
+            <input id="static-consent-external-media" type="checkbox" />
+          </div>
+          <p>${escapeHtml(privacyCopy.catExternalMediaDesc)}</p>
+        </label>
+        <label class="consent-cat" for="static-consent-analytics-ads">
+          <div class="consent-cat-row">
+            <strong>${escapeHtml(privacyCopy.catAnalyticsAdsTitle)}</strong>
+            <input id="static-consent-analytics-ads" type="checkbox" />
+          </div>
+          <p>${escapeHtml(privacyCopy.catAnalyticsAdsDesc)}</p>
+        </label>
+        <div class="consent-modal-foot">
+          <div class="consent-modal-links">
+            <a href="#datenschutz" data-close-consent="true">${escapeHtml(privacyCopy.privacyLinkLabel)}</a>
+            <a href="#impressum" data-close-consent="true">${escapeHtml(privacyCopy.impressumLinkLabel)}</a>
+          </div>
+          <div class="consent-actions">
+            <button type="button" class="consent-btn consent-btn-light" data-consent-action="necessary">${escapeHtml(
+              privacyCopy.necessaryOnlyButton
+            )}</button>
+            <button type="button" class="consent-btn consent-btn-accent" data-consent-action="save">${escapeHtml(
+              privacyCopy.saveSelectionButton
+            )}</button>
+            <button type="button" class="consent-btn consent-btn-dark" data-consent-action="all">${escapeHtml(
+              privacyCopy.acceptAllButton
+            )}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
   const serializedImages = JSON.stringify(sharedImages).replace(/</g, '\\u003c');
   const serializedVideo = JSON.stringify(sharedVideoUrl || '').replace(/</g, '\\u003c');
+  const serializedConsentText = JSON.stringify({
+    notSet: privacyCopy.statusNotSet,
+    necessaryOnly: privacyCopy.statusNecessaryOnly,
+    allAccepted: privacyCopy.statusAllAccepted,
+    custom: privacyCopy.statusCustom,
+    videoGateTitle: privacyCopy.videoGateTitle,
+    videoGateBody: privacyCopy.videoGateBody,
+    videoGateAllowButton: privacyCopy.videoGateAllowButton,
+    cookieSettingsButton: privacyCopy.cookieSettingsButton,
+    videoHeading: ui.videoHeading,
+  }).replace(/</g, '\\u003c');
 
   return `<!doctype html>
 <html lang="${langMeta.htmlLang}" data-edition-lang="${edition.lang}">
@@ -543,9 +691,62 @@ export function buildStandaloneEditionHtml(
     .archive-lang-link.is-active { border-color:var(--accent); color:var(--ink); font-weight:700; box-shadow:inset 0 -2px 0 var(--accent); }
     .archive-lang-link.is-active:hover { background:var(--accent); color:var(--paper); }
     .archive-flag-img { width:16px; height:11px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); flex-shrink:0; }
-    footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
+    .privacy-section { margin-top:44px; padding:26px 32px 30px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:#F3EFE6; break-inside:avoid; }
+    .privacy-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:16px; border-bottom:1px solid var(--ink); }
+    .privacy-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .privacy-sub { font-style:italic; font-size:13px; color:var(--muted); margin:4px 0 0; }
+    .cookie-settings-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); padding:7px 14px; cursor:pointer; white-space:nowrap; }
+    .cookie-settings-btn:hover { background:var(--ink); color:var(--paper); }
+    .consent-status-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:20px; background:var(--paper); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:12px; }
+    .consent-status-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-right:6px; }
+    .cookie-link-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--accent); background:transparent; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+    .cookie-link-btn:hover { color:var(--ink); }
+    .privacy-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; font-size:12.5px; color:#3A352E; line-height:1.6; }
+    .privacy-col h3 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); margin:0 0 6px; }
+    .privacy-col p { margin:0; }
+    .video-consent-gate { aspect-ratio:16/9; border:1px solid var(--ink); background:var(--paper); padding:22px; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; }
+    .video-consent-gate strong { font-family:'Playfair Display',serif; font-size:18px; color:var(--ink); }
+    .video-consent-gate p { margin:0; max-width:440px; font-size:13px; color:var(--muted); line-height:1.5; }
+    .video-consent-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+    .consent-banner { position:fixed; left:0; right:0; bottom:0; z-index:900; background:var(--paper); border-top:2px solid var(--ink); box-shadow:0 -8px 24px rgba(22,20,18,.15); }
+    .consent-banner-inner { max-width:1360px; margin:0 auto; padding:16px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+    .consent-banner-copy { flex:1 1 520px; }
+    .consent-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); margin-bottom:4px; }
+    .consent-kicker a { color:var(--muted); text-underline-offset:2px; }
+    .consent-kicker a:hover { color:var(--ink); }
+    .consent-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+    .consent-desc { margin:0; font-size:12.5px; color:#3A352E; line-height:1.55; }
+    .consent-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .consent-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; padding:9px 15px; cursor:pointer; white-space:nowrap; transition:background .15s,color .15s; }
+    .consent-btn-dark { background:var(--ink); color:var(--paper); border:1px solid var(--ink); }
+    .consent-btn-dark:hover { background:#332E29; }
+    .consent-btn-light { background:var(--tint); color:var(--ink); border:1px solid var(--ink); }
+    .consent-btn-light:hover { background:#fff; }
+    .consent-btn-outline { background:var(--paper); color:var(--ink); border:1px solid #9A9184; }
+    .consent-btn-outline:hover { border-color:var(--ink); background:#fff; }
+    .consent-btn-accent { background:var(--accent); color:var(--paper); border:1px solid var(--accent); }
+    .consent-btn-accent:hover { background:#6E161B; }
+    .consent-modal-backdrop { position:fixed; inset:0; z-index:950; background:rgba(22,20,18,.62); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .consent-modal { width:100%; max-width:580px; max-height:90vh; overflow-y:auto; background:var(--paper); border:2px solid var(--ink); box-shadow:0 20px 50px rgba(0,0,0,.35); }
+    .consent-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 20px; background:var(--tint); border-bottom:1px solid var(--ink); }
+    .consent-modal-head h2 { font-family:'Playfair Display',serif; font-size:21px; margin:2px 0 0; }
+    .consent-close-btn { font-family:system-ui,sans-serif; font-size:20px; line-height:1; background:transparent; border:1px solid transparent; color:var(--muted); padding:4px 8px; cursor:pointer; }
+    .consent-close-btn:hover { color:var(--ink); border-color:#9A9184; }
+    .consent-modal-body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:12px; }
+    .consent-cat { display:block; padding:12px 14px; border:1px solid var(--rule); background:var(--paper); cursor:pointer; }
+    .consent-cat.is-locked { background:rgba(239,236,227,.65); cursor:default; }
+    .consent-cat:not(.is-locked):hover { border-color:var(--ink); }
+    .consent-cat-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); }
+    .consent-cat input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+    .consent-cat p { margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.5; }
+    .consent-modal-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid var(--rule); }
+    .consent-modal-links { display:flex; gap:12px; font-family:system-ui,sans-serif; font-size:12px; }
+    .consent-modal-links a { color:var(--muted); text-underline-offset:2px; }
+    .consent-modal-links a:hover { color:var(--accent); }
+    footer { margin-top:28px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
     .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
     .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .impressum-head-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .back-to-top { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; }
     .back-to-top:hover { color:var(--accent); }
     .ai-notice { padding:14px 16px; background:var(--paper); border:1px solid var(--ink); font-size:14px; font-weight:600; line-height:1.55; margin-bottom:22px; }
@@ -565,17 +766,18 @@ export function buildStandaloneEditionHtml(
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
       .article-body.two-col-text { columns:1; }
-      footer { padding:22px 18px; }
+      .privacy-section, footer { padding:22px 18px; }
+      .consent-banner-inner { padding:14px 16px; }
     }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
-      .flag-bar, .rubric-nav, .no-print { display:none !important; }
+      .flag-bar, .rubric-nav, .no-print, .consent-banner, .consent-modal-backdrop { display:none !important; }
       .rubric { page-break-before:auto; }
       article, figure, aside { break-inside:avoid; }
     }
@@ -609,7 +811,9 @@ export function buildStandaloneEditionHtml(
       <span class="nav-sep" aria-hidden="true">·</span>
       <a href="#archiv">${escapeHtml(archiveLabels.navLabel)}</a>
       <span class="nav-sep" aria-hidden="true">·</span>
-      <a href="#impressum">${escapeHtml(ui.impressumHeading)}</a>
+      <a href="#datenschutz">${escapeHtml(privacyCopy.navLabel)}</a>
+      <span class="nav-sep" aria-hidden="true">·</span>
+      <a href="#impressum">${escapeHtml(privacyCopy.impressumLinkLabel)}</a>
     </nav>
 
     <section class="front-weather">${frontWeatherHtml}</section>
@@ -618,10 +822,18 @@ export function buildStandaloneEditionHtml(
 
     ${archiveSectionHtml}
 
+    ${privacySectionHtml}
+
     <footer id="impressum">
       <div class="impressum-head">
         <h2>${escapeHtml(ui.impressumHeading)}</h2>
-        <a href="#top" class="back-to-top no-print">↑ ${escapeHtml(ui.backToTopLabel)}</a>
+        <div class="impressum-head-actions no-print">
+          <a href="#datenschutz" class="back-to-top">${escapeHtml(privacyCopy.privacyLinkLabel)}</a>
+          <button type="button" class="cookie-link-btn" data-open-consent="true">${escapeHtml(
+            privacyCopy.cookieSettingsButton
+          )}</button>
+          <a href="#top" class="back-to-top">↑ ${escapeHtml(ui.backToTopLabel)}</a>
+        </div>
       </div>
       <div class="ai-notice">${escapeHtml(ui.impressumAiNotice)}</div>
       <div class="impressum-grid">
@@ -654,6 +866,7 @@ export function buildStandaloneEditionHtml(
       </div>
     </footer>
   </div>
+${consentBannerAndModalHtml}
 
   <!-- ZENTRALE MEDIEN-DATEI (einmal in shared-media.js oder in der deutschen Ausgabe gepflegt -> gilt für alle 7 HTML-Dateien) -->
   <script src="shared-media.js"></script>
@@ -661,8 +874,11 @@ export function buildStandaloneEditionHtml(
     (function () {
       var EMBEDDED_MEDIA = ${serializedImages};
       var EMBEDDED_VIDEO = ${serializedVideo};
+      var CONSENT_TEXT = ${serializedConsentText};
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
       var VIDEO_KEY = '${SHARED_VIDEO_STORAGE_KEY}';
+      var CONSENT_KEY = '${CONSENT_STORAGE_KEY}';
+      var CONSENT_VER = ${CONSENT_SCHEMA_VERSION};
       var fileConfig = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.images) || {};
       var fileVideo = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.videoUrl) || '';
 
@@ -675,6 +891,73 @@ export function buildStandaloneEditionHtml(
 
       function readSaved() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function readConsent() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+          if (!parsed || parsed.version !== CONSENT_VER) return null;
+          if (typeof parsed.externalMedia !== 'boolean' || typeof parsed.analyticsAds !== 'boolean') return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveConsent(extMedia, analyticsAds) {
+        var next = {
+          version: CONSENT_VER,
+          necessary: true,
+          externalMedia: Boolean(extMedia),
+          analyticsAds: Boolean(analyticsAds),
+          updatedAt: new Date().toISOString()
+        };
+        try { localStorage.setItem(CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
+        window.THAILAND_AKTUELL_CONSENT = next;
+        try {
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:consent', { detail: next }));
+        } catch (e) {}
+        applyConsentUi(next);
+        renderVideo();
+      }
+
+      function applyConsentUi(current) {
+        window.THAILAND_AKTUELL_CONSENT = current;
+        var banner = document.querySelector('[data-consent-banner]');
+        var modal = document.querySelector('[data-consent-modal]');
+        var statusEl = document.querySelector('[data-consent-status]');
+        var extBox = document.getElementById('static-consent-external-media');
+        var adsBox = document.getElementById('static-consent-analytics-ads');
+        if (extBox) extBox.checked = Boolean(current && current.externalMedia);
+        if (adsBox) adsBox.checked = Boolean(current && current.analyticsAds);
+        if (statusEl) {
+          if (!current) statusEl.textContent = CONSENT_TEXT.notSet;
+          else if (current.externalMedia && current.analyticsAds) statusEl.textContent = CONSENT_TEXT.allAccepted;
+          else if (!current.externalMedia && !current.analyticsAds) statusEl.textContent = CONSENT_TEXT.necessaryOnly;
+          else statusEl.textContent = CONSENT_TEXT.custom;
+        }
+        var modalOpen = modal && modal.style.display === 'flex';
+        if (banner) {
+          banner.style.display = (!current && !modalOpen) ? 'block' : 'none';
+        }
+      }
+
+      function openConsentModal() {
+        var current = readConsent();
+        var modal = document.querySelector('[data-consent-modal]');
+        var banner = document.querySelector('[data-consent-banner]');
+        var extBox = document.getElementById('static-consent-external-media');
+        var adsBox = document.getElementById('static-consent-analytics-ads');
+        if (extBox) extBox.checked = Boolean(current && current.externalMedia);
+        if (adsBox) adsBox.checked = Boolean(current && current.analyticsAds);
+        if (banner) banner.style.display = 'none';
+        if (modal) modal.style.display = 'flex';
+      }
+
+      function closeConsentModal() {
+        var modal = document.querySelector('[data-consent-modal]');
+        if (modal) modal.style.display = 'none';
+        applyConsentUi(readConsent());
       }
 
       function renderSlots() {
@@ -704,6 +987,34 @@ export function buildStandaloneEditionHtml(
         });
       }
 
+      function buildVideoGateNode(targetSrc) {
+        var gate = document.createElement('div');
+        gate.className = 'video-consent-gate';
+        gate.setAttribute('data-video-embed-src', targetSrc);
+        var strong = document.createElement('strong');
+        strong.textContent = CONSENT_TEXT.videoGateTitle;
+        var p = document.createElement('p');
+        p.textContent = CONSENT_TEXT.videoGateBody;
+        var actions = document.createElement('div');
+        actions.className = 'video-consent-actions no-print';
+        var allowBtn = document.createElement('button');
+        allowBtn.type = 'button';
+        allowBtn.className = 'consent-btn consent-btn-dark';
+        allowBtn.setAttribute('data-allow-external-media', 'true');
+        allowBtn.textContent = CONSENT_TEXT.videoGateAllowButton;
+        var cfgBtn = document.createElement('button');
+        cfgBtn.type = 'button';
+        cfgBtn.className = 'consent-btn consent-btn-light';
+        cfgBtn.setAttribute('data-open-consent', 'true');
+        cfgBtn.textContent = CONSENT_TEXT.cookieSettingsButton;
+        actions.appendChild(allowBtn);
+        actions.appendChild(cfgBtn);
+        gate.appendChild(strong);
+        gate.appendChild(p);
+        gate.appendChild(actions);
+        return gate;
+      }
+
       function renderVideo() {
         var savedVideo = '';
         try { savedVideo = localStorage.getItem(VIDEO_KEY) || ''; } catch (e) {}
@@ -726,33 +1037,99 @@ export function buildStandaloneEditionHtml(
         } else {
           return;
         }
-        var existingMedia = live.querySelector('iframe, video');
-        if (!existingMedia || existingMedia.getAttribute('src') !== targetSrc) {
-          live.textContent = '';
-          if (isDirectVideo) {
-            var vid = document.createElement('video');
-            vid.src = targetSrc;
-            vid.controls = true;
-            live.appendChild(vid);
-          } else {
-            var iframe = document.createElement('iframe');
-            iframe.src = targetSrc;
-            iframe.allowFullscreen = true;
-            iframe.title = 'Thailand Aktuell Video';
-            live.appendChild(iframe);
+        var consent = readConsent();
+        var allowExternal = Boolean(consent && consent.externalMedia);
+        if (!isDirectVideo && !allowExternal) {
+          var existingGate = live.querySelector('.video-consent-gate');
+          if (!existingGate || existingGate.getAttribute('data-video-embed-src') !== targetSrc) {
+            live.textContent = '';
+            live.appendChild(buildVideoGateNode(targetSrc));
+          }
+        } else {
+          var existingMedia = live.querySelector('iframe, video');
+          if (!existingMedia || existingMedia.getAttribute('src') !== targetSrc) {
+            live.textContent = '';
+            if (isDirectVideo) {
+              var vid = document.createElement('video');
+              vid.src = targetSrc;
+              vid.controls = true;
+              live.appendChild(vid);
+            } else {
+              var iframe = document.createElement('iframe');
+              iframe.src = targetSrc;
+              iframe.allowFullscreen = true;
+              iframe.title = CONSENT_TEXT.videoHeading || 'Thailand Aktuell Video';
+              live.appendChild(iframe);
+            }
           }
         }
         live.style.display = 'block';
         ${hasDraftVideoPlaceholder ? `if (ph && ph.parentNode) ph.parentNode.removeChild(ph);` : ''}
       }
 
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+        var openBtn = target.closest('[data-open-consent]');
+        if (openBtn) {
+          e.preventDefault();
+          openConsentModal();
+          return;
+        }
+        var closeBtn = target.closest('[data-close-consent]');
+        if (closeBtn) {
+          closeConsentModal();
+          return;
+        }
+        var allowExtBtn = target.closest('[data-allow-external-media]');
+        if (allowExtBtn) {
+          var existing = readConsent();
+          saveConsent(true, Boolean(existing && existing.analyticsAds));
+          return;
+        }
+        var actionBtn = target.closest('[data-consent-action]');
+        if (actionBtn) {
+          var action = actionBtn.getAttribute('data-consent-action');
+          if (action === 'all') {
+            saveConsent(true, true);
+            closeConsentModal();
+          } else if (action === 'necessary') {
+            saveConsent(false, false);
+            closeConsentModal();
+          } else if (action === 'save') {
+            var extBox = document.getElementById('static-consent-external-media');
+            var adsBox = document.getElementById('static-consent-analytics-ads');
+            saveConsent(Boolean(extBox && extBox.checked), Boolean(adsBox && adsBox.checked));
+            closeConsentModal();
+          }
+          return;
+        }
+        if (target.hasAttribute && target.hasAttribute('data-consent-modal')) {
+          closeConsentModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var modal = document.querySelector('[data-consent-modal]');
+          if (modal && modal.style.display === 'flex') {
+            closeConsentModal();
+          }
+        }
+      });
+
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {
           renderSlots();
           renderVideo();
         }
+        if (e.key === CONSENT_KEY || e.key === null) {
+          applyConsentUi(readConsent());
+          renderVideo();
+        }
       });
 
+      applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
     })();

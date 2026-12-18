@@ -1,27 +1,50 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, SlidersHorizontal } from 'lucide-react';
+import { PRIVACY_COPY } from '../data/privacyConsent';
 import { LANGUAGES, type EditionUI, type LangCode } from '../data/types';
 import { FlagIcon } from './FlagIcon';
 
 interface ImpressumFooterProps {
   activeLang: LangCode;
   ui: EditionUI;
+  onOpenCookieSettings?: () => void;
 }
 
-export function ImpressumFooter({ activeLang, ui }: ImpressumFooterProps) {
+export function ImpressumFooter({ activeLang, ui, onOpenCookieSettings }: ImpressumFooterProps) {
+  const privacyCopy = PRIVACY_COPY[activeLang];
+
   return (
     <footer
       id="impressum"
-      className="mt-12 pt-8 pb-10 border-t-[3px] border-[#161412] bg-[#EFECE3] px-5 sm:px-8 border-x border-b border-[#CBC4B6] break-inside-avoid"
+      className="mt-8 pt-8 pb-10 border-t-[3px] border-[#161412] bg-[#EFECE3] px-5 sm:px-8 border-x border-b border-[#CBC4B6] break-inside-avoid"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-4 pb-4 mb-5 border-b border-[#161412]">
         <h2 className="font-display text-2xl font-bold text-[#161412]">{ui.impressumHeading}</h2>
-        <a
-          href="#top"
-          className="no-print inline-flex items-center gap-1 text-xs font-sans font-semibold text-[#524B42] hover:text-[#8B1E24] transition-colors"
-        >
-          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-          {ui.backToTopLabel}
-        </a>
+        <div className="no-print flex flex-wrap items-center gap-4">
+          <a
+            href="#datenschutz"
+            className="text-xs font-sans font-semibold text-[#524B42] hover:text-[#8B1E24] underline underline-offset-4 transition-colors"
+          >
+            {privacyCopy.privacyLinkLabel}
+          </a>
+          {onOpenCookieSettings && (
+            <button
+              type="button"
+              onClick={onOpenCookieSettings}
+              data-testid="footer-cookie-settings-btn"
+              className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#161412] hover:text-[#8B1E24] underline underline-offset-4 transition-colors"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              {privacyCopy.cookieSettingsButton}
+            </button>
+          )}
+          <a
+            href="#top"
+            className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-[#524B42] hover:text-[#8B1E24] transition-colors"
+          >
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            {ui.backToTopLabel}
+          </a>
+        </div>
       </div>
 
       {/* Mandatory AI Disclosure */}

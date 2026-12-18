@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from './data/archiveCatalog';
 import { EDITIONS, resolveActiveLang } from './data/editions';
 import {
+  CONSENT_STORAGE_KEY,
+  createConsentChoice,
+  hasExternalMediaConsent,
+  loadConsent,
+  saveConsent,
+  type ConsentPreferences,
+} from './data/privacyConsent';
+import {
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
   loadSharedMedia,
@@ -15,7 +23,9 @@ import { MarketsWidget } from './components/MarketsWidget';
 import { EditorialCartoon } from './components/EditorialCartoon';
 import { RubricSection } from './components/RubricSection';
 import { PublishedIssuesArchive } from './components/PublishedIssuesArchive';
+import { PrivacySection } from './components/PrivacySection';
 import { ImpressumFooter } from './components/ImpressumFooter';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
 import { downloadWebPackageZip } from './utils/zipExporter';
@@ -36,6 +46,8 @@ export default function App() {
   const [archivedIssues, setArchivedIssues] = useState<PublishedIssueEntry[]>(PUBLISHED_ISSUES_FALLBACK);
   const [isLiveReadOnly, setIsLiveReadOnly] = useState<boolean>(false);
   const [mediaHydrated, setMediaHydrated] = useState<boolean>(false);
+  const [consent, setConsent] = useState<ConsentPreferences | null>(() => loadConsent());
+  const [consentModalOpen, setConsentModalOpen] = useState<boolean>(false);
 
   // Keep <title> and <html lang> synced with active language edition
   useEffect(() => {
@@ -189,7 +201,7 @@ export default function App() {
     };
   }, []);
 
-  // Live sync across tabs/editions whenever images or video are updated in the German master edition
+  // Live sync across tabs/editions whenever images, video, or cookie consent are updated
   useEffect(() => {
     function handleStorage(e: StorageEvent) {
       if (e.key === SHARED_MEDIA_STORAGE_KEY || e.key === SHARED_VIDEO_STORAGE_KEY || e.key === null) {
@@ -197,10 +209,31 @@ export default function App() {
         setSharedImages(latest.images);
         setSharedVideoUrl(latest.videoUrl);
       }
+      if (e.key === CONSENT_STORAGE_KEY || e.key === null) {
+        setConsent(loadConsent());
+      }
     }
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
+
+  function handleSaveConsent(next: ConsentPreferences) {
+    const saved = saveConsent(next);
+    setConsent(saved);
+    if (typeof window !== 'undefined') {
+      (window as unknown as { THAILAND_AKTUELL_CONSENT?: ConsentPreferences }).THAILAND_AKTUELL_CONSENT = saved;
+      window.dispatchEvent(new CustomEvent('thailand-aktuell:consent', { detail: saved }));
+    }
+  }
+
+  function handleAllowExternalMedia() {
+    handleSaveConsent(
+      createConsentChoice('custom', {
+        externalMedia: true,
+        analyticsAds: Boolean(consent?.analyticsAds),
+      })
+    );
+  }
 
   function flashStatus(msg: string) {
     setStatusMessage(msg);
@@ -325,6 +358,9 @@ export default function App() {
               sharedVideoUrl={sharedVideoUrl}
               isLiveReadOnly={isLiveReadOnly}
               mediaHydrated={mediaHydrated}
+              allowExternalMedia={hasExternalMediaConsent(consent)}
+              onAllowExternalMedia={handleAllowExternalMedia}
+              onOpenCookieSettings={() => setConsentModalOpen(true)}
               onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
               onRemovePhoto={handleRemovePhoto}
               onSaveVideo={handleSaveVideo}
@@ -337,9 +373,30 @@ export default function App() {
         {/* Published Issues Archive across all 7 language editions */}
         <PublishedIssuesArchive activeLang={activeLang} issues={archivedIssues} />
 
+        {/* GDPR / TDDDG Mandatory Privacy & Cookie Disclosures */}
+        <PrivacySection
+          activeLang={activeLang}
+          consent={consent}
+          onOpenCookieSettings={() => setConsentModalOpen(true)}
+        />
+
         {/* Legally Required Impressum & Linked Editions Footer */}
-        <ImpressumFooter activeLang={activeLang} ui={ui} />
+        <ImpressumFooter
+          activeLang={activeLang}
+          ui={ui}
+          onOpenCookieSettings={() => setConsentModalOpen(true)}
+        />
       </div>
+
+      {/* GDPR / TDDDG Cookie Consent Banner & Preferences Modal */}
+      <CookieConsentBanner
+        activeLang={activeLang}
+        consent={consent}
+        modalOpen={consentModalOpen}
+        onOpenModal={() => setConsentModalOpen(true)}
+        onCloseModal={() => setConsentModalOpen(false)}
+        onSaveConsent={handleSaveConsent}
+      />
 
       {/* Shared Photo Upload / URL Modal */}
       <PhotoInsertModal

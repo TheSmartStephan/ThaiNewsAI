@@ -1,5 +1,6 @@
 import { Download, FolderArchive, Printer } from 'lucide-react';
 import { ARCHIVE_LABELS } from '../data/archiveCatalog';
+import { PRIVACY_COPY } from '../data/privacyConsent';
 import { LANGUAGES, type EditionUI, type LangCode, type RubricSectionData } from '../data/types';
 import { FlagIcon } from './FlagIcon';
 
@@ -148,10 +149,21 @@ export function Masthead({
               ·
             </span>
             <a
+              href="#datenschutz"
+              className="text-[#524B42] hover:text-[#8B1E24] hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+            >
+              {PRIVACY_COPY[activeLang].navLabel}
+            </a>
+          </li>
+          <li className="inline-flex items-center gap-4">
+            <span aria-hidden="true" className="text-[#ADA596] font-normal">
+              ·
+            </span>
+            <a
               href="#impressum"
               className="text-[#524B42] hover:text-[#8B1E24] hover:underline underline-offset-4 transition-colors whitespace-nowrap"
             >
-              Impressum
+              {PRIVACY_COPY[activeLang].impressumLinkLabel}
             </a>
           </li>
         </ul>

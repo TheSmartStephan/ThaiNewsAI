@@ -1,19 +1,28 @@
 import { useState } from 'react';
-import { Film, Play, Trash2 } from 'lucide-react';
+import { Film, Play, ShieldCheck, Trash2 } from 'lucide-react';
+import { PRIVACY_COPY } from '../data/privacyConsent';
 import { normalizeEmbedVideoUrl } from '../data/sharedMedia';
-import type { EditionUI } from '../data/types';
+import type { EditionUI, LangCode } from '../data/types';
 
 interface VideoPlaceholderProps {
+  activeLang: LangCode;
   ui: EditionUI;
   videoUrl: string;
   isLiveReadOnly?: boolean;
+  allowExternalMedia?: boolean;
+  onAllowExternalMedia?: () => void;
+  onOpenCookieSettings?: () => void;
   onSaveVideo: (url: string | null) => void;
 }
 
 export function VideoPlaceholder({
+  activeLang,
   ui,
   videoUrl,
   isLiveReadOnly = false,
+  allowExternalMedia = false,
+  onAllowExternalMedia,
+  onOpenCookieSettings,
   onSaveVideo,
 }: VideoPlaceholderProps) {
   const [draftUrl, setDraftUrl] = useState(videoUrl);
@@ -21,6 +30,7 @@ export function VideoPlaceholder({
   const [showEditor, setShowEditor] = useState(false);
 
   const normalized = videoUrl ? normalizeEmbedVideoUrl(videoUrl) : null;
+  const privacyCopy = PRIVACY_COPY[activeLang];
 
   if (isLiveReadOnly && !normalized) {
     return null;
@@ -98,19 +108,54 @@ export function VideoPlaceholder({
 
       <div className="w-full">
         {normalized ? (
-          <div className="aspect-video w-full bg-[#161412] border border-[#161412] overflow-hidden">
-            {normalized.kind === 'video' ? (
-              <video src={normalized.src} controls className="w-full h-full object-contain" />
-            ) : (
-              <iframe
-                src={normalized.src}
-                title={ui.videoHeading}
-                className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            )}
-          </div>
+          normalized.kind === 'iframe' && !allowExternalMedia ? (
+            <div
+              data-testid="video-consent-gate"
+              className="aspect-video w-full border border-[#161412] bg-[#F8F5EE] flex flex-col items-center justify-center p-6 text-center"
+            >
+              <ShieldCheck className="w-7 h-7 text-[#8B1E24] mb-2" aria-hidden="true" />
+              <p className="font-display text-base sm:text-lg font-bold text-[#161412]">
+                {privacyCopy.videoGateTitle}
+              </p>
+              <p className="font-serif text-xs sm:text-sm text-[#524B42] max-w-md mt-1.5 leading-relaxed">
+                {privacyCopy.videoGateBody}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                {onAllowExternalMedia && (
+                  <button
+                    type="button"
+                    onClick={onAllowExternalMedia}
+                    className="px-4 py-2 text-xs font-sans font-semibold text-[#F8F5EE] bg-[#161412] hover:bg-[#332E29] transition-colors"
+                  >
+                    {privacyCopy.videoGateAllowButton}
+                  </button>
+                )}
+                {onOpenCookieSettings && (
+                  <button
+                    type="button"
+                    onClick={onOpenCookieSettings}
+                    className="px-3.5 py-2 text-xs font-sans font-semibold text-[#161412] border border-[#161412] bg-[#EFECE3] hover:bg-white transition-colors"
+                  >
+                    {privacyCopy.cookieSettingsButton}
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="aspect-video w-full bg-[#161412] border border-[#161412] overflow-hidden">
+              {normalized.kind === 'video' ? (
+                <video src={normalized.src} controls className="w-full h-full object-contain" />
+              ) : (
+                <iframe
+                  src={normalized.src}
+                  title={ui.videoHeading}
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </div>
+          )
         ) : (
           <div className="aspect-video w-full border border-dashed border-[#8A8275] bg-[#F8F5EE] flex flex-col items-center justify-center p-5 text-center">
             <div className="w-11 h-11 border border-[#161412] flex items-center justify-center mb-2.5 bg-[#EFECE3]">

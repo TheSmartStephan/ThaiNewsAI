@@ -12,6 +12,15 @@ import {
 } from '../data/archiveCatalog';
 import { EDITIONS, resolveActiveLang } from '../data/editions/index';
 import {
+  PRIVACY_COPY,
+  createConsentChoice,
+  hasAnalyticsAdsConsent,
+  hasExternalMediaConsent,
+  loadConsent,
+  parseConsentPreferences,
+  saveConsent,
+} from '../data/privacyConsent';
+import {
   NANO_BANANA_PROMPTS,
   isSafeImageSource,
   loadSharedMedia,
@@ -479,5 +488,54 @@ test('multilingual published issues archive links work across SPA, root static, 
       10,
       `Live archived Issue 6 (${lang.code}) should embed all 10 live photos`
     );
+    const privacyIdx = html.indexOf('<section id="datenschutz"');
+    assert.ok(
+      privacyIdx > archivIdx && impressumIdx > privacyIdx,
+      `${lang.code}: Privacy section (#datenschutz) must appear between Archive and Impressum`
+    );
+    assert.match(html, /data-consent-banner="true"/);
+    assert.match(html, /data-consent-modal="true"/);
+    assert.match(html, /data-open-consent="true"/);
   }
+});
+
+test('GDPR/TDDDG consent logic persists choices, rejects malformed entries, and gates external videos before consent', () => {
+  const storage = createMemoryStorage();
+  assert.equal(loadConsent(storage), null);
+  assert.equal(hasExternalMediaConsent(null), false);
+  assert.equal(hasAnalyticsAdsConsent(null), false);
+
+  const necessaryOnly = saveConsent(createConsentChoice('necessary'), storage);
+  assert.equal(necessaryOnly.necessary, true);
+  assert.equal(necessaryOnly.externalMedia, false);
+  assert.equal(necessaryOnly.analyticsAds, false);
+  assert.deepEqual(loadConsent(storage), necessaryOnly);
+
+  const custom = saveConsent(createConsentChoice('custom', { externalMedia: true, analyticsAds: false }), storage);
+  assert.equal(hasExternalMediaConsent(custom), true);
+  assert.equal(hasAnalyticsAdsConsent(custom), false);
+
+  const all = saveConsent(createConsentChoice('all'), storage);
+  assert.equal(hasExternalMediaConsent(all), true);
+  assert.equal(hasAnalyticsAdsConsent(all), true);
+
+  assert.equal(parseConsentPreferences('not-json'), null);
+  assert.equal(parseConsentPreferences(JSON.stringify({ version: 99, externalMedia: true, analyticsAds: true })), null);
+
+  for (const lang of LANGUAGES) {
+    const copy = PRIVACY_COPY[lang.code];
+    assert.equal(copy.clauses.length, 6, `${lang.code}: Expected 6 GDPR/TDDDG privacy clauses`);
+    assert.match(copy.clauses[0].body, /Stephan Schmidt/);
+    assert.match(copy.clauses[0].body, /stephan@trindo\.de/);
+  }
+
+  // External YouTube iframe must be gated behind .video-consent-gate prior to consent
+  const htmlWithVideo = buildStandaloneEditionHtml(
+    EDITIONS.de,
+    {},
+    'https://www.youtube.com/watch?v=consentTest99'
+  );
+  assert.match(htmlWithVideo, /class="video-consent-gate"/);
+  assert.match(htmlWithVideo, /data-video-embed-src="https:\/\/www\.youtube-nocookie\.com\/embed\/consentTest99"/);
+  assert.doesNotMatch(htmlWithVideo, /<iframe\s+src="https:\/\/www\.youtube-nocookie\.com/);
 });

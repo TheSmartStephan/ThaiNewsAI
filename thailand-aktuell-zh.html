@@ -116,9 +116,62 @@
     .archive-lang-link.is-active { border-color:var(--accent); color:var(--ink); font-weight:700; box-shadow:inset 0 -2px 0 var(--accent); }
     .archive-lang-link.is-active:hover { background:var(--accent); color:var(--paper); }
     .archive-flag-img { width:16px; height:11px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); flex-shrink:0; }
-    footer { margin-top:44px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
+    .privacy-section { margin-top:44px; padding:26px 32px 30px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:#F3EFE6; break-inside:avoid; }
+    .privacy-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:16px; border-bottom:1px solid var(--ink); }
+    .privacy-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .privacy-sub { font-style:italic; font-size:13px; color:var(--muted); margin:4px 0 0; }
+    .cookie-settings-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); padding:7px 14px; cursor:pointer; white-space:nowrap; }
+    .cookie-settings-btn:hover { background:var(--ink); color:var(--paper); }
+    .consent-status-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:20px; background:var(--paper); border:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:12px; }
+    .consent-status-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-right:6px; }
+    .cookie-link-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--accent); background:transparent; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+    .cookie-link-btn:hover { color:var(--ink); }
+    .privacy-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; font-size:12.5px; color:#3A352E; line-height:1.6; }
+    .privacy-col h3 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); margin:0 0 6px; }
+    .privacy-col p { margin:0; }
+    .video-consent-gate { aspect-ratio:16/9; border:1px solid var(--ink); background:var(--paper); padding:22px; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; }
+    .video-consent-gate strong { font-family:'Playfair Display',serif; font-size:18px; color:var(--ink); }
+    .video-consent-gate p { margin:0; max-width:440px; font-size:13px; color:var(--muted); line-height:1.5; }
+    .video-consent-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+    .consent-banner { position:fixed; left:0; right:0; bottom:0; z-index:900; background:var(--paper); border-top:2px solid var(--ink); box-shadow:0 -8px 24px rgba(22,20,18,.15); }
+    .consent-banner-inner { max-width:1360px; margin:0 auto; padding:16px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+    .consent-banner-copy { flex:1 1 520px; }
+    .consent-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); margin-bottom:4px; }
+    .consent-kicker a { color:var(--muted); text-underline-offset:2px; }
+    .consent-kicker a:hover { color:var(--ink); }
+    .consent-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+    .consent-desc { margin:0; font-size:12.5px; color:#3A352E; line-height:1.55; }
+    .consent-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .consent-btn { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; padding:9px 15px; cursor:pointer; white-space:nowrap; transition:background .15s,color .15s; }
+    .consent-btn-dark { background:var(--ink); color:var(--paper); border:1px solid var(--ink); }
+    .consent-btn-dark:hover { background:#332E29; }
+    .consent-btn-light { background:var(--tint); color:var(--ink); border:1px solid var(--ink); }
+    .consent-btn-light:hover { background:#fff; }
+    .consent-btn-outline { background:var(--paper); color:var(--ink); border:1px solid #9A9184; }
+    .consent-btn-outline:hover { border-color:var(--ink); background:#fff; }
+    .consent-btn-accent { background:var(--accent); color:var(--paper); border:1px solid var(--accent); }
+    .consent-btn-accent:hover { background:#6E161B; }
+    .consent-modal-backdrop { position:fixed; inset:0; z-index:950; background:rgba(22,20,18,.62); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .consent-modal { width:100%; max-width:580px; max-height:90vh; overflow-y:auto; background:var(--paper); border:2px solid var(--ink); box-shadow:0 20px 50px rgba(0,0,0,.35); }
+    .consent-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 20px; background:var(--tint); border-bottom:1px solid var(--ink); }
+    .consent-modal-head h2 { font-family:'Playfair Display',serif; font-size:21px; margin:2px 0 0; }
+    .consent-close-btn { font-family:system-ui,sans-serif; font-size:20px; line-height:1; background:transparent; border:1px solid transparent; color:var(--muted); padding:4px 8px; cursor:pointer; }
+    .consent-close-btn:hover { color:var(--ink); border-color:#9A9184; }
+    .consent-modal-body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:12px; }
+    .consent-cat { display:block; padding:12px 14px; border:1px solid var(--rule); background:var(--paper); cursor:pointer; }
+    .consent-cat.is-locked { background:rgba(239,236,227,.65); cursor:default; }
+    .consent-cat:not(.is-locked):hover { border-color:var(--ink); }
+    .consent-cat-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); }
+    .consent-cat input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+    .consent-cat p { margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.5; }
+    .consent-modal-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid var(--rule); }
+    .consent-modal-links { display:flex; gap:12px; font-family:system-ui,sans-serif; font-size:12px; }
+    .consent-modal-links a { color:var(--muted); text-underline-offset:2px; }
+    .consent-modal-links a:hover { color:var(--accent); }
+    footer { margin-top:28px; padding:28px 32px 34px; border-top:3px solid var(--ink); border-left:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); background:var(--tint); font-size:13px; break-inside:avoid; }
     .impressum-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--ink); }
     .impressum-head h2 { font-family:'Playfair Display',serif; font-size:24px; margin:0; line-height:1.15; }
+    .impressum-head-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .back-to-top { font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; }
     .back-to-top:hover { color:var(--accent); }
     .ai-notice { padding:14px 16px; background:var(--paper); border:1px solid var(--ink); font-size:14px; font-weight:600; line-height:1.55; margin-bottom:22px; }
@@ -138,17 +191,18 @@
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
       .article-body.two-col-text { columns:1; }
-      footer { padding:22px 18px; }
+      .privacy-section, footer { padding:22px 18px; }
+      .consent-banner-inner { padding:14px 16px; }
     }
     @media print {
       body { background:#fff; }
       .page { max-width:none; padding:0; }
-      .flag-bar, .rubric-nav, .no-print { display:none !important; }
+      .flag-bar, .rubric-nav, .no-print, .consent-banner, .consent-modal-backdrop { display:none !important; }
       .rubric { page-break-before:auto; }
       article, figure, aside { break-inside:avoid; }
     }
@@ -188,7 +242,9 @@
       <span class="nav-sep" aria-hidden="true">·</span>
       <a href="#archiv">往期存档</a>
       <span class="nav-sep" aria-hidden="true">·</span>
-      <a href="#impressum">法律声明与版权信息 (Impressum)</a>
+      <a href="#datenschutz">隐私政策</a>
+      <span class="nav-sep" aria-hidden="true">·</span>
+      <a href="#impressum">法律声明</a>
     </nav>
 
     <section class="front-weather">
@@ -1169,10 +1225,64 @@
       </div>
     </section>
 
+    
+    <section id="datenschutz" class="privacy-section" aria-labelledby="datenschutz-heading">
+      <div class="privacy-head">
+        <div>
+          <h2 id="datenschutz-heading">隐私声明、Cookie 与广告说明</h2>
+          <p class="privacy-sub">依据欧盟 GDPR 第 13 条及德国 TDDDG 第 25 条之法定告知</p>
+        </div>
+        <button type="button" class="cookie-settings-btn no-print" data-open-consent="true">Cookie 设置</button>
+      </div>
+      <div class="consent-status-bar no-print">
+        <div>
+          <span class="consent-status-label">当前同意状态:</span>
+          <strong data-consent-status="true">尚未选择（仅启用必要功能）</strong>
+        </div>
+        <button type="button" class="cookie-link-btn" data-open-consent="true">Cookie 设置</button>
+      </div>
+      <div class="privacy-grid">
+        
+        <div class="privacy-col">
+          <h3>1. 数据控制者</h3>
+          <p>依据 GDPR，本网站数据处理负责人为 Stephan Schmidt，地址：Liebigstraße 29, 30163 Hannover, Germany，电子邮箱：stephan@trindo.de。如有隐私问题或行使权利，可随时发邮件联系。</p>
+        </div>
+
+        <div class="privacy-col">
+          <h3>2. 托管与服务器日志</h3>
+          <p>访问本报各期内容时，托管服务商会自动处理必要的技术访问信息（如 IP 地址、访问时间、请求路径与浏览器类型），法律依据为 GDPR 第 6 条第 1 款 f 项，仅用于保障网站安全稳定运行，不与其他数据合并。</p>
+        </div>
+
+        <div class="privacy-col">
+          <h3>3. Cookie 与本地存储（TDDDG § 25）</h3>
+          <p>浏览器本地存储（localStorage）仅保存您的同意选择与基本显示设置。任何非必要 Cookie 或第三方脚本均须在您明确点击同意后方可启用。</p>
+        </div>
+
+        <div class="privacy-col">
+          <h3>4. 广告与统计分析说明</h3>
+          <p>本数字日报默认不加载任何第三方广告追踪器或统计 Cookie。若未来接入广告合作伙伴或访问统计服务，也仅在您于 Cookie 设置中主动开启“统计与广告”类别后才会加载。</p>
+        </div>
+
+        <div class="privacy-col">
+          <h3>5. 外部媒体、视频与字体</h3>
+          <p>第三方嵌入视频（如 YouTube 或 Vimeo）在您同意“外部媒体与视频”前均处于拦截状态；同意后才会向对应平台传输您的 IP 地址。外部链接内容由对应网站自行负责。</p>
+        </div>
+
+        <div class="privacy-col">
+          <h3>6. 您的权利与撤回同意</h3>
+          <p>依据 GDPR，您依法享有知情权、更正权、删除权、限制处理权、数据可携权、反对权及向监管机构申诉权。您可随时通过页脚“Cookie 设置”修改或撤回已作出的同意。</p>
+        </div>
+      </div>
+    </section>
+
     <footer id="impressum">
       <div class="impressum-head">
         <h2>法律声明与版权信息 (Impressum)</h2>
-        <a href="#top" class="back-to-top no-print">↑ 返回顶部</a>
+        <div class="impressum-head-actions no-print">
+          <a href="#datenschutz" class="back-to-top">隐私政策</a>
+          <button type="button" class="cookie-link-btn" data-open-consent="true">Cookie 设置</button>
+          <a href="#top" class="back-to-top">↑ 返回顶部</a>
+        </div>
       </div>
       <div class="ai-notice">Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft.（本网站报道由人工智能辅助撰写，并在发布前经过编辑审校。）</div>
       <div class="impressum-grid">
@@ -1212,14 +1322,85 @@
     </footer>
   </div>
 
+  <aside class="consent-banner no-print" data-consent-banner="true" role="region" aria-label="隐私与 Cookie 提示" style="display:none">
+    <div class="consent-banner-inner">
+      <div class="consent-banner-copy">
+        <div class="consent-kicker">
+          <span>隐私与 Cookie 提示</span>
+          <span aria-hidden="true">·</span>
+          <a href="#datenschutz">隐私政策</a>
+          <span aria-hidden="true">·</span>
+          <a href="#impressum">法律声明</a>
+        </div>
+        <div class="consent-title">您在 THAILAND AKTUELL 的隐私保护</div>
+        <p class="consent-desc">我们使用技术必需的存储功能保障页面运行。外部视频（如 YouTube/Vimeo）以及未来可能接入的统计或广告服务仅在获得您的明确同意后才会加载。您可随时通过“Cookie 设置”更改或撤回。</p>
+      </div>
+      <div class="consent-actions">
+        <button type="button" class="consent-btn consent-btn-light" data-consent-action="necessary">仅必要项</button>
+        <button type="button" class="consent-btn consent-btn-outline" data-open-consent="true">设置</button>
+        <button type="button" class="consent-btn consent-btn-dark" data-consent-action="all">全部接受</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="consent-modal-backdrop no-print" data-consent-modal="true" style="display:none">
+    <div class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="static-consent-modal-title">
+      <div class="consent-modal-head">
+        <div>
+          <div class="consent-kicker">隐私与 Cookie 提示</div>
+          <h2 id="static-consent-modal-title">Cookie 与隐私设置</h2>
+        </div>
+        <button type="button" class="consent-close-btn" data-close-consent="true" aria-label="关闭">×</button>
+      </div>
+      <div class="consent-modal-body">
+        <p class="consent-desc">您可自主选择允许加载的可选服务。未经同意，外部视频嵌入、统计分析与广告 Cookie 将保持完全关闭。</p>
+        <div class="consent-cat is-locked">
+          <div class="consent-cat-row">
+            <strong>技术必要项</strong>
+            <span class="meta-mono">始终启用</span>
+          </div>
+          <p>用于保存您的同意状态及本报基本页面功能。</p>
+        </div>
+        <label class="consent-cat" for="static-consent-external-media">
+          <div class="consent-cat-row">
+            <strong>外部媒体与视频</strong>
+            <input id="static-consent-external-media" type="checkbox" />
+          </div>
+          <p>允许加载 YouTube、Vimeo 等第三方嵌入视频（加载时会向该平台传输您的 IP 地址）。</p>
+        </label>
+        <label class="consent-cat" for="static-consent-analytics-ads">
+          <div class="consent-cat-row">
+            <strong>统计与广告</strong>
+            <input id="static-consent-analytics-ads" type="checkbox" />
+          </div>
+          <p>允许可选的访问统计及未来可能展示的广告合作伙伴 Cookie。默认关闭。</p>
+        </label>
+        <div class="consent-modal-foot">
+          <div class="consent-modal-links">
+            <a href="#datenschutz" data-close-consent="true">隐私政策</a>
+            <a href="#impressum" data-close-consent="true">法律声明</a>
+          </div>
+          <div class="consent-actions">
+            <button type="button" class="consent-btn consent-btn-light" data-consent-action="necessary">仅必要项</button>
+            <button type="button" class="consent-btn consent-btn-accent" data-consent-action="save">保存选择</button>
+            <button type="button" class="consent-btn consent-btn-dark" data-consent-action="all">全部接受</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ZENTRALE MEDIEN-DATEI (einmal in shared-media.js oder in der deutschen Ausgabe gepflegt -> gilt für alle 7 HTML-Dateien) -->
   <script src="shared-media.js"></script>
   <script>
     (function () {
       var EMBEDDED_MEDIA = {"photo_nat_cremation":"img/photo_nat_cremation.jpg","photo_nat_tourism_fee":"img/photo_nat_tourism_fee.jpg","photo_bkk_rattanakosin":"img/photo_bkk_rattanakosin.jpg","photo_bkk_ferry":"img/photo_bkk_ferry.jpg","photo_pty_tomorrowland":"img/photo_pty_tomorrowland.jpg","photo_samui_pier":"img/photo_samui_pier.jpg","photo_chang_bay":"img/photo_chang_bay.jpg","photo_phuket_traffic":"img/photo_phuket_traffic.jpg","photo_cm_doitung":"img/photo_cm_doitung.jpg","photo_isaan_expo":"img/photo_isaan_expo.jpg"};
       var EMBEDDED_VIDEO = "";
+      var CONSENT_TEXT = {"notSet":"尚未选择（仅启用必要功能）","necessaryOnly":"仅技术必要功能","allAccepted":"已接受全部类别","custom":"已保存自定义选择","videoGateTitle":"出于隐私保护已拦截外部视频","videoGateBody":"加载该视频将连接至外部平台（YouTube/Vimeo）并传输您的 IP 地址。","videoGateAllowButton":"允许外部媒体并加载视频","cookieSettingsButton":"Cookie 设置","videoHeading":"编辑部视频报道"};
       var STORAGE_KEY = 'thailand_aktuell_issue6_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue6_video_v1';
+      var CONSENT_KEY = 'thailand_aktuell_consent_v1';
+      var CONSENT_VER = 1;
       var fileConfig = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.images) || {};
       var fileVideo = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.videoUrl) || '';
 
@@ -1232,6 +1413,73 @@
 
       function readSaved() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function readConsent() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+          if (!parsed || parsed.version !== CONSENT_VER) return null;
+          if (typeof parsed.externalMedia !== 'boolean' || typeof parsed.analyticsAds !== 'boolean') return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveConsent(extMedia, analyticsAds) {
+        var next = {
+          version: CONSENT_VER,
+          necessary: true,
+          externalMedia: Boolean(extMedia),
+          analyticsAds: Boolean(analyticsAds),
+          updatedAt: new Date().toISOString()
+        };
+        try { localStorage.setItem(CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
+        window.THAILAND_AKTUELL_CONSENT = next;
+        try {
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:consent', { detail: next }));
+        } catch (e) {}
+        applyConsentUi(next);
+        renderVideo();
+      }
+
+      function applyConsentUi(current) {
+        window.THAILAND_AKTUELL_CONSENT = current;
+        var banner = document.querySelector('[data-consent-banner]');
+        var modal = document.querySelector('[data-consent-modal]');
+        var statusEl = document.querySelector('[data-consent-status]');
+        var extBox = document.getElementById('static-consent-external-media');
+        var adsBox = document.getElementById('static-consent-analytics-ads');
+        if (extBox) extBox.checked = Boolean(current && current.externalMedia);
+        if (adsBox) adsBox.checked = Boolean(current && current.analyticsAds);
+        if (statusEl) {
+          if (!current) statusEl.textContent = CONSENT_TEXT.notSet;
+          else if (current.externalMedia && current.analyticsAds) statusEl.textContent = CONSENT_TEXT.allAccepted;
+          else if (!current.externalMedia && !current.analyticsAds) statusEl.textContent = CONSENT_TEXT.necessaryOnly;
+          else statusEl.textContent = CONSENT_TEXT.custom;
+        }
+        var modalOpen = modal && modal.style.display === 'flex';
+        if (banner) {
+          banner.style.display = (!current && !modalOpen) ? 'block' : 'none';
+        }
+      }
+
+      function openConsentModal() {
+        var current = readConsent();
+        var modal = document.querySelector('[data-consent-modal]');
+        var banner = document.querySelector('[data-consent-banner]');
+        var extBox = document.getElementById('static-consent-external-media');
+        var adsBox = document.getElementById('static-consent-analytics-ads');
+        if (extBox) extBox.checked = Boolean(current && current.externalMedia);
+        if (adsBox) adsBox.checked = Boolean(current && current.analyticsAds);
+        if (banner) banner.style.display = 'none';
+        if (modal) modal.style.display = 'flex';
+      }
+
+      function closeConsentModal() {
+        var modal = document.querySelector('[data-consent-modal]');
+        if (modal) modal.style.display = 'none';
+        applyConsentUi(readConsent());
       }
 
       function renderSlots() {
@@ -1247,6 +1495,34 @@
             if (live) live.style.display = 'block';
           }
         });
+      }
+
+      function buildVideoGateNode(targetSrc) {
+        var gate = document.createElement('div');
+        gate.className = 'video-consent-gate';
+        gate.setAttribute('data-video-embed-src', targetSrc);
+        var strong = document.createElement('strong');
+        strong.textContent = CONSENT_TEXT.videoGateTitle;
+        var p = document.createElement('p');
+        p.textContent = CONSENT_TEXT.videoGateBody;
+        var actions = document.createElement('div');
+        actions.className = 'video-consent-actions no-print';
+        var allowBtn = document.createElement('button');
+        allowBtn.type = 'button';
+        allowBtn.className = 'consent-btn consent-btn-dark';
+        allowBtn.setAttribute('data-allow-external-media', 'true');
+        allowBtn.textContent = CONSENT_TEXT.videoGateAllowButton;
+        var cfgBtn = document.createElement('button');
+        cfgBtn.type = 'button';
+        cfgBtn.className = 'consent-btn consent-btn-light';
+        cfgBtn.setAttribute('data-open-consent', 'true');
+        cfgBtn.textContent = CONSENT_TEXT.cookieSettingsButton;
+        actions.appendChild(allowBtn);
+        actions.appendChild(cfgBtn);
+        gate.appendChild(strong);
+        gate.appendChild(p);
+        gate.appendChild(actions);
+        return gate;
       }
 
       function renderVideo() {
@@ -1271,33 +1547,99 @@
         } else {
           return;
         }
-        var existingMedia = live.querySelector('iframe, video');
-        if (!existingMedia || existingMedia.getAttribute('src') !== targetSrc) {
-          live.textContent = '';
-          if (isDirectVideo) {
-            var vid = document.createElement('video');
-            vid.src = targetSrc;
-            vid.controls = true;
-            live.appendChild(vid);
-          } else {
-            var iframe = document.createElement('iframe');
-            iframe.src = targetSrc;
-            iframe.allowFullscreen = true;
-            iframe.title = 'Thailand Aktuell Video';
-            live.appendChild(iframe);
+        var consent = readConsent();
+        var allowExternal = Boolean(consent && consent.externalMedia);
+        if (!isDirectVideo && !allowExternal) {
+          var existingGate = live.querySelector('.video-consent-gate');
+          if (!existingGate || existingGate.getAttribute('data-video-embed-src') !== targetSrc) {
+            live.textContent = '';
+            live.appendChild(buildVideoGateNode(targetSrc));
+          }
+        } else {
+          var existingMedia = live.querySelector('iframe, video');
+          if (!existingMedia || existingMedia.getAttribute('src') !== targetSrc) {
+            live.textContent = '';
+            if (isDirectVideo) {
+              var vid = document.createElement('video');
+              vid.src = targetSrc;
+              vid.controls = true;
+              live.appendChild(vid);
+            } else {
+              var iframe = document.createElement('iframe');
+              iframe.src = targetSrc;
+              iframe.allowFullscreen = true;
+              iframe.title = CONSENT_TEXT.videoHeading || 'Thailand Aktuell Video';
+              live.appendChild(iframe);
+            }
           }
         }
         live.style.display = 'block';
         
       }
 
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+        var openBtn = target.closest('[data-open-consent]');
+        if (openBtn) {
+          e.preventDefault();
+          openConsentModal();
+          return;
+        }
+        var closeBtn = target.closest('[data-close-consent]');
+        if (closeBtn) {
+          closeConsentModal();
+          return;
+        }
+        var allowExtBtn = target.closest('[data-allow-external-media]');
+        if (allowExtBtn) {
+          var existing = readConsent();
+          saveConsent(true, Boolean(existing && existing.analyticsAds));
+          return;
+        }
+        var actionBtn = target.closest('[data-consent-action]');
+        if (actionBtn) {
+          var action = actionBtn.getAttribute('data-consent-action');
+          if (action === 'all') {
+            saveConsent(true, true);
+            closeConsentModal();
+          } else if (action === 'necessary') {
+            saveConsent(false, false);
+            closeConsentModal();
+          } else if (action === 'save') {
+            var extBox = document.getElementById('static-consent-external-media');
+            var adsBox = document.getElementById('static-consent-analytics-ads');
+            saveConsent(Boolean(extBox && extBox.checked), Boolean(adsBox && adsBox.checked));
+            closeConsentModal();
+          }
+          return;
+        }
+        if (target.hasAttribute && target.hasAttribute('data-consent-modal')) {
+          closeConsentModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var modal = document.querySelector('[data-consent-modal]');
+          if (modal && modal.style.display === 'flex') {
+            closeConsentModal();
+          }
+        }
+      });
+
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === VIDEO_KEY || e.key === null) {
           renderSlots();
           renderVideo();
         }
+        if (e.key === CONSENT_KEY || e.key === null) {
+          applyConsentUi(readConsent());
+          renderVideo();
+        }
       });
 
+      applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
     })();
