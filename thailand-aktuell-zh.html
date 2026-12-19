@@ -122,6 +122,23 @@
     .archive-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .archive-all-link { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); text-underline-offset:4px; }
     .archive-all-link:hover { color:var(--ink); }
+    .archive-filter-bar { display:grid; grid-template-columns:1.5fr 1fr 1fr auto; gap:10px; align-items:end; padding:14px 16px; margin-bottom:16px; background:var(--tint); border:1px solid var(--rule); border-top:2px solid var(--ink); font-family:system-ui,sans-serif; }
+    .archive-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .archive-filter-field label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); }
+    .archive-filter-field input, .archive-filter-field select { width:100%; padding:8px 10px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); background:var(--paper); border:1px solid #9A9184; }
+    .archive-filter-field input:focus, .archive-filter-field select:focus { outline:none; border-color:var(--accent); }
+    .archive-filter-reset { padding:8px 12px; font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); cursor:pointer; white-space:nowrap; }
+    .archive-filter-reset:hover { background:var(--ink); color:var(--paper); }
+    .archive-matches { margin:0 0 14px; padding:10px 14px; background:var(--paper); border-left:3px solid var(--accent); }
+    .archive-matches-title { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin:0 0 6px; }
+    .archive-matches ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+    .archive-matches li { font-size:13px; line-height:1.4; }
+    .archive-matches a { color:var(--ink); text-decoration:none; }
+    .archive-matches a:hover { color:var(--accent); text-decoration:underline; }
+    .archive-match-rubric { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:6px; }
+    .archive-empty { padding:26px 20px; text-align:center; }
+    .archive-empty h3 { font-family:'Playfair Display',serif; font-size:18px; margin:0 0 6px; }
+    .archive-empty p { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
     .archive-list { border:1px solid var(--rule); background:#F3EFE6; }
     .archive-item { padding:16px 20px; border-bottom:1px solid var(--rule); }
     .archive-item:last-child { border-bottom:0; }
@@ -214,7 +231,7 @@
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid, .archive-filter-bar { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
@@ -1445,13 +1462,43 @@
           <p class="archive-sub">浏览《THAILAND AKTUELL》历期存档 — 直达全部七种语言版本</p>
         </div>
         <div class="archive-head-right">
-          <span class="meta-mono">共 3 期</span>
+          <span class="meta-mono" data-archive-count="true">共 3 期</span>
           <a href="ausgaben/archiv.html" class="archive-all-link no-print">查看完整存档 →</a>
         </div>
       </div>
+      <div class="archive-filter-bar no-print" role="search" aria-label="搜索">
+        <div class="archive-filter-field">
+          <label for="static-archive-search">搜索</label>
+          <input id="static-archive-search" type="search" data-archive-search="true" placeholder="搜索标题、关键词或日期…" />
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-date">日期</label>
+          <select id="static-archive-date" data-archive-date-filter="true">
+            <option value="">全部日期</option>
+            <option value="2026-12-19">2026年12月19日</option>
+            <option value="2026-12-17">2026年12月17日</option>
+            <option value="2026-12-16">2026年12月16日</option>
+          </select>
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-rubric">版块</label>
+          <select id="static-archive-rubric" data-archive-rubric-filter="true">
+            <option value="">全部版块</option>
+            <option value="ueberregional">泰国全国要闻</option>
+            <option value="bangkok">曼谷</option>
+            <option value="pattaya">芭堤雅</option>
+            <option value="koh-samui">苏梅岛</option>
+            <option value="koh-chang">象岛</option>
+            <option value="phuket">普吉岛</option>
+            <option value="chiang-mai">清迈</option>
+            <option value="isaan">伊桑东北</option>
+          </select>
+        </div>
+        <button type="button" class="archive-filter-reset" data-archive-reset="true" style="display:none">重置筛选</button>
+      </div>
       <div class="archive-list">
         
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-7" data-archive-date="2026-12-19">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">第 7 期</span>
@@ -1460,20 +1507,21 @@
             </div>
             <span class="archive-current-tag">当前期</span>
           </div>
-          <h3 class="archive-item-title"><a href="thailand-aktuell-zh.html">王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="thailand-aktuell-zh.html" href="thailand-aktuell-zh.html">王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">各语言版本:</span>
-            <a href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-6" data-archive-date="2026-12-17">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">第 6 期</span>
@@ -1482,20 +1530,21 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="ausgaben/ausgabe-6/thailand-aktuell-zh.html">王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" href="ausgaben/ausgabe-6/thailand-aktuell-zh.html">王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">各语言版本:</span>
-            <a href="ausgaben/ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="ausgaben/ausgabe-6/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-5" data-archive-date="2026-12-16">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">第 5 期</span>
@@ -1504,18 +1553,24 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="ausgaben/ausgabe-5/thailand-aktuell-zh.html">皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" href="ausgaben/ausgabe-5/thailand-aktuell-zh.html">皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">各语言版本:</span>
-            <a href="ausgaben/ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="ausgaben/ausgabe-5/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link is-active"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
+        <div class="archive-empty" data-archive-empty="true" style="display:none">
+          <h3>未找到匹配的期号</h3>
+          <p>存档中没有符合当前搜索词、日期和版块条件的报纸。</p>
+          <button type="button" class="archive-filter-reset" data-archive-reset="true">重置筛选</button>
+        </div>
       </div>
     </section>
 
@@ -1691,6 +1746,10 @@
       var EMBEDDED_MEDIA = {"photo_nat_cremation":"img/photo_nat_cremation.jpg","photo_nat_tourism_fee":"img/photo_nat_tourism_fee.jpg","photo_bkk_rattanakosin":"img/photo_bkk_rattanakosin.jpg","photo_bkk_ferry":"img/photo_bkk_ferry.jpg","photo_pty_tomorrowland":"img/photo_pty_tomorrowland.jpg","photo_samui_pier":"img/photo_samui_pier.jpg","photo_chang_bay":"img/photo_chang_bay.jpg","photo_phuket_traffic":"img/photo_phuket_traffic.jpg","photo_cm_doitung":"img/photo_cm_doitung.jpg","photo_isaan_expo":"img/photo_isaan_expo.jpg"};
       var EMBEDDED_VIDEO = "img/video_ueberregional.mp4";
       var CONSENT_TEXT = {"notSet":"尚未选择（仅启用必要功能）","necessaryOnly":"仅技术必要功能","allAccepted":"已接受全部类别","custom":"已保存自定义选择","videoGateTitle":"出于隐私保护已拦截外部视频","videoGateBody":"加载该视频将连接至外部平台（YouTube/Vimeo）并传输您的 IP 地址。","videoGateAllowButton":"允许外部媒体并加载视频","cookieSettingsButton":"Cookie 设置","videoHeading":"编辑部视频专题"};
+      var ARCHIVE_ISSUES = [{"slug":"ausgabe-7","issueNumber":7,"issueLabel":"第 7 期","dateLine":"2026年12月19日 星期六","isoDate":"2026-12-19","displayDate":"2026年12月19日","leadHeadline":"王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度","hrefBase":"thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度","证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境","尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑","欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算","泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地"],"bangkok":["BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机","湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘","大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙","邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母","王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日"],"pattaya":["送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰","不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉","直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序","突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管","为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统"],"koh-samui":["苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕","泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪","数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡","航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮","汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027"],"koh-chang":["象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？","总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议","泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进","DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准","周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰"],"phuket":["捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网","预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务","旺季登革热预警：疾控厅通报普吉感染率位居全泰之首","迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁","拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁"],"chiang-mai":["免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队","花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季","郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理","清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络","因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度"],"isaan":["强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度","25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业","红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客","呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图","廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首"]}},{"slug":"ausgabe-6","issueNumber":6,"issueLabel":"第 6 期","dateLine":"2026年12月17日 星期四","isoDate":"2026-12-17","displayDate":"2026年12月17日","leadHeadline":"王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观","hrefBase":"ausgaben/ausgabe-6/thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观","泰国拟要求电商平台涨佣须提前180天通知——思蕊梵公主公开卸载ChatGPT引发热议","面对“K型”复苏格局，泰国央行按兵不动将基准利率维持在1.00%","清莱府普岗检查站重拳出击：截获210万粒冰毒药丸并抓获36岁宋卡籍司机","12月18日至20日拉响PM2.5污染警报，随后强冷空气南下将令依善骤降4至6度"],"bangkok":["拉达那哥欣老城静默38分钟后有序恢复日常，市政建议20日乘地铁游船参观火化亭","清晨拉响橙色预警：曼谷PM2.5均值攀升至42.4微克/立方米","节后返工早高峰事故频发：邦纳达叻路、帕塔纳干与7号高速多点拥堵","阔别22年重返曼谷：泰国承包商协会主办第48届IFAWPCA大会聚焦绿色建造","从王家田孔剧与大皮影到圣诞迎新冲刺：曼谷迎接中欧双线年终客流高峰"],"pattaya":["俄罗斯网红主播芭堤雅泳池别墅直播砸瓶惹众怒：素万那普附近落网并遭拉黑驱逐","春武里移民警突查翁阿玛特海滨豪宅公寓：抓获两名涉逾期非法入境中国籍男子","百余家商户齐聚柴蒙坤皇家寺庙义赠餐食，芭堤雅凝聚暖心公益力量","芭堤雅旅游警察热心护送迷路美国游客平安返回酒店，海滨步道加密巡逻","旺季酒店全面爆满之际，步行街夜间分贝之争再成芭堤雅焦点"],"koh-samui":["45天季风休渔养护圆满结束，安通国家海洋公园42座奇岛正式重新开园","交通部敲定泰国湾海运升级蓝图：那通第三码头2027年1月动工，121.7亿泰铢邮轮港提速","Lomprayah公司调整曼谷值机与发车枢纽至品考区，前往苏梅帕岸涛岛旅客需留意","素叻他尼府在苏梅、帕岸与涛岛全面加码清查逾期滞留、非法务工及“人头公司”","泰国湾季风渐歇迎晴日，TAT推出“珍宝三岛”康养与美食高端旅游战略"],"koh-chang":["欧洲避寒客撑起达叻群岛七至八成客流，象岛酒店入住率强势突破90%","客流爆棚催生运力加码：四大船企增派大船与加班次驰援廉敖及廉索码头","静谧“低碳之岛”麦岛需求猛增三倍，携手阁骨岛引爆慢生活海岛风潮","翡翠海面风平浪静能见度绝佳：12月20日起风前迎来浮潜黄金窗口","450泰铢外籍游客入境费分两步落地：航空先行且国内跨岛渡轮完全豁免"],"phuket":["卡塔山路惊魂夜：混凝土搅拌车刹车失灵连撞花坛与面包车致9人受伤","卡伦海滩令人痛心一幕：325公斤成年雌性儒艮误入渔网溺亡","迎接EDC Thailand 2026电音狂欢，呈塔莱12月18日至20日实施单行与禁停管控","普吉各寺庄严献花追思后迎来32度艳阳圣诞周，安达曼海风平浪静","全国1.5万亿泰铢旅游热潮托底，普吉岛高端酒店与别墅租赁市场稳健走强"],"chiang-mai":["山甘烹黎明前柚木民宅突发大火：消防员冲入浓烟救出卧床75岁外籍老人及其泰籍妻子","清迈墨西哥餐厅监控视频惹公愤：外籍食客因账单争执竟辱骂推搡店员","泰北多河流域持续监测砷含量：6处河段读数偏高，但39座水厂自来水与农产品均确认安全","清迈25县齐心手制逾110万朵檀香花，七大山地民族650名代表盛装追思","魅力清迈花卉节璀璨延续至1月3日，清道暗夜星空与16度清凉晨风醉游人"],"isaan":["依善率先迎战冬日冷锋：气象厅预警12月20日起骤降4至6度，山区低至13度","首届东盟U19女子五人制足球锦标赛在呵叻打响：泰国队4比1大胜印尼","打破关店传言！呵叻地标商场The Mall Korat正式确认2027年1月后照常运营","孔敬首办“依善牛车商队节”重现百年古风，联动丝绸节共绘东北文化盛景","乌隆他尼2026国际园艺博览会成运营范本，呵叻借镜筹备未来大型国际展会"]}},{"slug":"ausgabe-5","issueNumber":5,"issueLabel":"第 5 期","dateLine":"2026年12月16日 星期三","isoDate":"2026-12-16","displayDate":"2026年12月16日","leadHeadline":"皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下","hrefBase":"ausgaben/ausgabe-5/thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下","450泰铢的“天堂门票”尘埃落定：泰国内阁正式拍板外国游客入境费","智能手机“十一条军规”：泰国国防部收紧官兵社交媒体红线","国家反腐委动真格起诉“大笑话”：前副警察总长涉隐匿巨额资产遭调查","“快速通道”剑指3%经济增速——碧甲盛路清晨电动车惨剧夺三命"],"bangkok":["拉达那哥欣岛全面戒备：16条道路封闭，全城93座追思亭有序迎客","拍凤裕庭路惊险一幕：曼谷邦肯区工地吊车倾覆致三名女性受伤","曼谷高架高速惊现火龙：豪华超跑行驶中起火焚毁，两人受伤","湄南河畔再迎细颗粒物高峰：曼谷市府力推居家办公缓解通勤尾气","商场静谧、高速抬杆：曼谷以罕见从容度过特别星期三"],"pattaya":["晚餐时分突降瓢泼大雨：罕见十二月雷暴令芭堤雅多条街道成泽国","一路追截到芭堤雅三路：十余名泰籍摩的骑手围堵肇事逃逸外籍司机","豪揽50亿泰铢旅游红利：泰国旅局盛赞Tomorrowland首秀并官宣2027年档期","海滩路启动综合帮扶整顿——公休日M7高速公路全天免费畅行","海滩巨型圣诞熊吸睛——中天警署连破多起棘手刑案"],"koh-samui":["半月派对遇上圣诞抢票潮：泰国湾群岛渡轮与航班全面告急","吉隆坡发声：马来西亚总理对泰南度假岛安全动态表达关切","笃定热带高端市场：盛泰澜集团逆势加码苏梅岛酒店版图","纳通码头、邮轮母港与供水保障：苏梅岛面向未来的重大基建蓝图","紧盯“人头代持”公司：素叻他尼府在苏梅岛与帕岸岛收紧执法力度"],"koh-chang":["入住率突破九成：象岛、阁骨岛与玛岛冲刺史上最热圣诞档期","象岛跨海大桥之争：告别渡轮长龙与守护绿意净土之间的艰难权衡","官方再派定心丸：象岛与阁骨岛安宁祥和，旺季全面正常运转","椰影下的静谧尊严：白沙滩寺庙追思仪式与柔和宁静的夜晚","国家公园巡护加码：兰岛周边强化珊瑚保护与游船系泊新规"],"phuket":["查龙寺肃穆献花——普吉国际机场严阵以待迎接62.8万名假日旅客","租来摩托直冲芭东海浪：三名游客沙滩飙车视频引爆众怒与警方警告","涉案金额逾2亿泰铢：警方在邦涛海滩奢华酒店擒获十项通缉女商人","查龙警署司法聆讯、游艇身故定性与斯米兰群岛溺水惨剧","安达曼海投放数百座人工鱼礁——普吉深化与印尼多领域协作"],"chiang-mai":["七大山地民族650名代表齐聚清迈，深情送别“泰国国母”","跨境河流污染引忧：清迈议员提议动用澜湄专项基金建矿区污水处理厂","海雅区突击收网：清迈移民局端掉涉案300万泰铢外籍代持经营网","经清莱口岸接返：27名泰国公民自老挝境内的电诈窝点获救回国","清晨14度、茵他侬山雾霭缭绕：清迈街头正式开启毛衣秀场"],"isaan":["九百年高棉珍宝重见天日：考古学家在古石寺遗址发掘巴普昂时期砂岩雕像","2026国际园艺博览会加码投入：增设遮荫区、加密接驳车并严守AIPH国际标准","孔敬长途客车致命惨剧次日：友谊公路全面升级客运大巴刹车安检","冬风干爽伴随扬尘抬头：泰国卫生部向上依善发布PM2.5健康提醒","通西曼公园素雅追思亭——武里南跨国招工陷阱敲响血泪警钟"]}}];
+      var ARCHIVE_RUBRICS = {"ueberregional":"泰国全国要闻","bangkok":"曼谷","pattaya":"芭堤雅","koh-samui":"苏梅岛","koh-chang":"象岛","phuket":"普吉岛","chiang-mai":"清迈","isaan":"伊桑东北"};
+      var ARCHIVE_UI = {"totalLabel":"共 3 期","filteredSample":"显示 0 / 3 期","matchingArticlesHeading":"本期匹配报道","rubricPrefix":"__RUBRIC__ 版块报道"};
+      var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue7_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue7_video_v1';
       var CONSENT_KEY = 'thailand_aktuell_consent_v1';
@@ -1947,9 +2006,146 @@
         }
       });
 
+      function initArchiveFilter() {
+        var searchInput = document.querySelector('[data-archive-search]');
+        var dateSelect = document.querySelector('[data-archive-date-filter]');
+        var rubricSelect = document.querySelector('[data-archive-rubric-filter]');
+        var resetBtns = document.querySelectorAll('[data-archive-reset]');
+        var countEl = document.querySelector('[data-archive-count]');
+        var emptyEl = document.querySelector('[data-archive-empty]');
+        if (!searchInput && !dateSelect && !rubricSelect) return;
+
+        function applyArchiveFilter() {
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+          var selectedDate = dateSelect ? dateSelect.value : '';
+          var selectedRubric = rubricSelect ? rubricSelect.value : '';
+          var hasFilter = Boolean(tokens.length || selectedDate || selectedRubric);
+          var visibleCount = 0;
+
+          resetBtns.forEach(function (btn) {
+            if (btn.closest('.archive-filter-bar')) {
+              btn.style.display = hasFilter ? 'inline-block' : 'none';
+            }
+          });
+
+          ARCHIVE_ISSUES.forEach(function (issue) {
+            var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
+            if (!card) return;
+            var show = true;
+            var matched = [];
+            var rubricsMap = issue.rubricHeadlines || {};
+
+            if (selectedDate && issue.isoDate !== selectedDate) {
+              show = false;
+            }
+
+            if (show && selectedRubric) {
+              var rList = rubricsMap[selectedRubric] || [];
+              if (!tokens.length) {
+                rList.forEach(function (h) { matched.push({ rubricId: selectedRubric, headline: h }); });
+              } else {
+                var meta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, ARCHIVE_RUBRICS[selectedRubric] || ''].join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + meta;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: selectedRubric, headline: h });
+                  }
+                });
+                if (!matched.length) show = false;
+              }
+            } else if (show && tokens.length) {
+              var allText = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, issue.leadHeadline].join(' ').toLowerCase();
+              ARCHIVE_RUBRIC_IDS.forEach(function (rId) {
+                var rList = rubricsMap[rId] || [];
+                var rName = (ARCHIVE_RUBRICS[rId] || '').toLowerCase();
+                allText += ' ' + rName + ' ' + rList.join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + rName;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: rId, headline: h });
+                  }
+                });
+              });
+              if (!matched.length && !tokens.every(function (t) { return allText.indexOf(t) !== -1; })) {
+                show = false;
+              }
+            }
+
+            card.style.display = show ? '' : 'none';
+            var hash = selectedRubric ? '#' + selectedRubric : '';
+            var primaryLink = card.querySelector('[data-archive-primary-link]');
+            if (primaryLink) {
+              var base = primaryLink.getAttribute('data-base-href') || issue.hrefBase;
+              primaryLink.setAttribute('href', base + hash);
+            }
+            card.querySelectorAll('[data-archive-lang-link]').forEach(function (a) {
+              var base = a.getAttribute('data-base-href');
+              if (base) a.setAttribute('href', base + hash);
+            });
+
+            var box = card.querySelector('[data-archive-matches]');
+            if (box) {
+              box.textContent = '';
+              if (show && matched.length) {
+                var heading = document.createElement('div');
+                heading.className = 'archive-matches-title';
+                heading.textContent = selectedRubric
+                  ? ARCHIVE_UI.rubricPrefix.replace('__RUBRIC__', ARCHIVE_RUBRICS[selectedRubric] || selectedRubric)
+                  : ARCHIVE_UI.matchingArticlesHeading;
+                box.appendChild(heading);
+                var ul = document.createElement('ul');
+                matched.slice(0, 6).forEach(function (m) {
+                  var li = document.createElement('li');
+                  if (!selectedRubric) {
+                    var badge = document.createElement('span');
+                    badge.className = 'archive-match-rubric';
+                    badge.textContent = '[' + (ARCHIVE_RUBRICS[m.rubricId] || m.rubricId) + ']';
+                    li.appendChild(badge);
+                  }
+                  var a = document.createElement('a');
+                  a.href = issue.hrefBase + '#' + m.rubricId;
+                  a.textContent = m.headline;
+                  li.appendChild(a);
+                  ul.appendChild(li);
+                });
+                box.appendChild(ul);
+                box.style.display = 'block';
+              } else {
+                box.style.display = 'none';
+              }
+            }
+
+            if (show) visibleCount += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = visibleCount === ARCHIVE_ISSUES.length
+              ? ARCHIVE_UI.totalLabel
+              : ARCHIVE_UI.filteredSample.replace('0', String(visibleCount));
+          }
+          if (emptyEl) {
+            emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyArchiveFilter);
+        if (dateSelect) dateSelect.addEventListener('change', applyArchiveFilter);
+        if (rubricSelect) rubricSelect.addEventListener('change', applyArchiveFilter);
+        resetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (searchInput) searchInput.value = '';
+            if (dateSelect) dateSelect.value = '';
+            if (rubricSelect) rubricSelect.value = '';
+            applyArchiveFilter();
+          });
+        });
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
+      initArchiveFilter();
     })();
   </script>
 </body>

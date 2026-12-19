@@ -1,6 +1,10 @@
 import {
   ARCHIVE_LABELS,
+  ARCHIVE_RUBRIC_IDS,
+  ARCHIVE_RUBRIC_LABELS,
   PUBLISHED_ISSUES_FALLBACK,
+  formatIsoDateForDisplay,
+  getIssueIsoDate,
   getLocalizedIssueSummary,
   isCurrentPublishedIssue,
   resolveArchiveOverviewHref,
@@ -397,9 +401,47 @@ export function buildStandaloneEditionHtml(
     })
     .join('\n');
 
+  const rubricLabelsForLang = ARCHIVE_RUBRIC_LABELS[edition.lang];
+  const uniqueArchiveDates = Array.from(
+    new Set(archivedIssues.map((i) => getIssueIsoDate(i)).filter(Boolean))
+  ).sort((a, b) => b.localeCompare(a));
+
+  const archiveDateOptionsHtml = uniqueArchiveDates
+    .map(
+      (iso) =>
+        `<option value="${escapeHtml(iso)}">${escapeHtml(formatIsoDateForDisplay(iso, edition.lang))}</option>`
+    )
+    .join('\n            ');
+
+  const archiveRubricOptionsHtml = ARCHIVE_RUBRIC_IDS.map(
+    (rId) => `<option value="${rId}">${escapeHtml(rubricLabelsForLang[rId])}</option>`
+  ).join('\n            ');
+
+  const archiveClientIndex = archivedIssues.map((issue) => {
+    const summary = getLocalizedIssueSummary(issue, edition.lang);
+    const isoDate = getIssueIsoDate(issue);
+    const availableLangs = LANGUAGES.filter((l) => issue.languages.includes(l.code));
+    const primaryLang: LangCode = issue.languages.includes(edition.lang)
+      ? edition.lang
+      : (availableLangs[0]?.code ?? 'de');
+    const primaryHrefBase = resolveIssueHref(issue.slug, primaryLang, archiveLinkContext, currentIssueSlug);
+    return {
+      slug: issue.slug,
+      issueNumber: issue.issueNumber,
+      issueLabel: summary.issueLabel,
+      dateLine: summary.dateLine,
+      isoDate,
+      displayDate: formatIsoDateForDisplay(isoDate, edition.lang),
+      leadHeadline: summary.leadHeadline,
+      hrefBase: primaryHrefBase,
+      rubricHeadlines: summary.rubricHeadlines ?? {},
+    };
+  });
+
   const archiveRowsHtml = archivedIssues
     .map((issue) => {
       const summary = getLocalizedIssueSummary(issue, edition.lang);
+      const isoDate = getIssueIsoDate(issue);
       const isCurrent = isCurrentPublishedIssue(issue, currentIssueNumber);
       const availableLangs = LANGUAGES.filter((l) => issue.languages.includes(l.code));
       const primaryLang: LangCode = issue.languages.includes(edition.lang)
@@ -411,7 +453,7 @@ export function buildStandaloneEditionHtml(
         .map((l) => {
           const isActiveLang = l.code === edition.lang;
           const href = resolveIssueHref(issue.slug, l.code, archiveLinkContext, currentIssueSlug);
-          return `<a href="${href}" hreflang="${l.htmlLang}" class="archive-lang-link${
+          return `<a href="${href}" data-archive-lang-link="true" data-base-href="${href}" hreflang="${l.htmlLang}" class="archive-lang-link${
             isActiveLang ? ' is-active' : ''
           }"${isCurrent && isActiveLang ? ' aria-current="page"' : ''}><img src="${getFlagImagePath(
             l.code
@@ -420,7 +462,7 @@ export function buildStandaloneEditionHtml(
         .join('\n              ');
 
       return `
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="${escapeHtml(issue.slug)}" data-archive-date="${escapeHtml(isoDate)}">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">${escapeHtml(summary.issueLabel)}</span>
@@ -429,7 +471,8 @@ export function buildStandaloneEditionHtml(
             </div>
             ${isCurrent ? `<span class="archive-current-tag">${escapeHtml(archiveLabels.currentBadge)}</span>` : ''}
           </div>
-          <h3 class="archive-item-title"><a href="${primaryHref}">${escapeHtml(summary.leadHeadline)}</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="${primaryHref}" href="${primaryHref}">${escapeHtml(summary.leadHeadline)}</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">${escapeHtml(archiveLabels.languagesLabel)}:</span>
             ${langChipsHtml}
@@ -446,14 +489,40 @@ export function buildStandaloneEditionHtml(
           <p class="archive-sub">${escapeHtml(archiveLabels.subheading)}</p>
         </div>
         <div class="archive-head-right">
-          <span class="meta-mono">${escapeHtml(archiveLabels.issueCountLabel(archivedIssues.length))}</span>
+          <span class="meta-mono" data-archive-count="true">${escapeHtml(archiveLabels.issueCountLabel(archivedIssues.length))}</span>
           <a href="${resolveArchiveOverviewHref(archiveLinkContext)}" class="archive-all-link no-print">${escapeHtml(
     archiveLabels.allArchiveLink
   )} →</a>
         </div>
       </div>
+      <div class="archive-filter-bar no-print" role="search" aria-label="${escapeHtml(archiveLabels.searchLabel)}">
+        <div class="archive-filter-field">
+          <label for="static-archive-search">${escapeHtml(archiveLabels.searchLabel)}</label>
+          <input id="static-archive-search" type="search" data-archive-search="true" placeholder="${escapeHtml(archiveLabels.searchPlaceholder)}" />
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-date">${escapeHtml(archiveLabels.dateFilterLabel)}</label>
+          <select id="static-archive-date" data-archive-date-filter="true">
+            <option value="">${escapeHtml(archiveLabels.allDatesOption)}</option>
+            ${archiveDateOptionsHtml}
+          </select>
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-rubric">${escapeHtml(archiveLabels.rubricFilterLabel)}</label>
+          <select id="static-archive-rubric" data-archive-rubric-filter="true">
+            <option value="">${escapeHtml(archiveLabels.allRubricsOption)}</option>
+            ${archiveRubricOptionsHtml}
+          </select>
+        </div>
+        <button type="button" class="archive-filter-reset" data-archive-reset="true" style="display:none">${escapeHtml(archiveLabels.resetFiltersLabel)}</button>
+      </div>
       <div class="archive-list">
         ${archiveRowsHtml}
+        <div class="archive-empty" data-archive-empty="true" style="display:none">
+          <h3>${escapeHtml(archiveLabels.noResultsHeading)}</h3>
+          <p>${escapeHtml(archiveLabels.noResultsBody)}</p>
+          <button type="button" class="archive-filter-reset" data-archive-reset="true">${escapeHtml(archiveLabels.resetFiltersLabel)}</button>
+        </div>
       </div>
     </section>`;
 
@@ -589,6 +658,14 @@ export function buildStandaloneEditionHtml(
     videoGateAllowButton: privacyCopy.videoGateAllowButton,
     cookieSettingsButton: privacyCopy.cookieSettingsButton,
     videoHeading: ui.videoHeading,
+  }).replace(/</g, '\\u003c');
+  const serializedArchiveIndex = JSON.stringify(archiveClientIndex).replace(/</g, '\\u003c');
+  const serializedArchiveRubrics = JSON.stringify(rubricLabelsForLang).replace(/</g, '\\u003c');
+  const serializedArchiveUi = JSON.stringify({
+    totalLabel: archiveLabels.issueCountLabel(archivedIssues.length),
+    filteredSample: archiveLabels.filteredCountLabel(0, archivedIssues.length),
+    matchingArticlesHeading: archiveLabels.matchingArticlesHeading,
+    rubricPrefix: archiveLabels.rubricArticlesHeading('__RUBRIC__'),
   }).replace(/</g, '\\u003c');
 
   const canonicalPageUrl = resolvePublicHttpsUrl(
@@ -750,6 +827,23 @@ ${hreflangLinksHtml}
     .archive-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .archive-all-link { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); text-underline-offset:4px; }
     .archive-all-link:hover { color:var(--ink); }
+    .archive-filter-bar { display:grid; grid-template-columns:1.5fr 1fr 1fr auto; gap:10px; align-items:end; padding:14px 16px; margin-bottom:16px; background:var(--tint); border:1px solid var(--rule); border-top:2px solid var(--ink); font-family:system-ui,sans-serif; }
+    .archive-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .archive-filter-field label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); }
+    .archive-filter-field input, .archive-filter-field select { width:100%; padding:8px 10px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); background:var(--paper); border:1px solid #9A9184; }
+    .archive-filter-field input:focus, .archive-filter-field select:focus { outline:none; border-color:var(--accent); }
+    .archive-filter-reset { padding:8px 12px; font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); cursor:pointer; white-space:nowrap; }
+    .archive-filter-reset:hover { background:var(--ink); color:var(--paper); }
+    .archive-matches { margin:0 0 14px; padding:10px 14px; background:var(--paper); border-left:3px solid var(--accent); }
+    .archive-matches-title { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin:0 0 6px; }
+    .archive-matches ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+    .archive-matches li { font-size:13px; line-height:1.4; }
+    .archive-matches a { color:var(--ink); text-decoration:none; }
+    .archive-matches a:hover { color:var(--accent); text-decoration:underline; }
+    .archive-match-rubric { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:6px; }
+    .archive-empty { padding:26px 20px; text-align:center; }
+    .archive-empty h3 { font-family:'Playfair Display',serif; font-size:18px; margin:0 0 6px; }
+    .archive-empty p { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
     .archive-list { border:1px solid var(--rule); background:#F3EFE6; }
     .archive-item { padding:16px 20px; border-bottom:1px solid var(--rule); }
     .archive-item:last-child { border-bottom:0; }
@@ -842,7 +936,7 @@ ${hreflangLinksHtml}
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid, .archive-filter-bar { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
@@ -951,6 +1045,10 @@ ${consentBannerAndModalHtml}
       var EMBEDDED_MEDIA = ${serializedImages};
       var EMBEDDED_VIDEO = ${serializedVideo};
       var CONSENT_TEXT = ${serializedConsentText};
+      var ARCHIVE_ISSUES = ${serializedArchiveIndex};
+      var ARCHIVE_RUBRICS = ${serializedArchiveRubrics};
+      var ARCHIVE_UI = ${serializedArchiveUi};
+      var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
       var VIDEO_KEY = '${SHARED_VIDEO_STORAGE_KEY}';
       var CONSENT_KEY = '${CONSENT_STORAGE_KEY}';
@@ -1219,9 +1317,146 @@ ${consentBannerAndModalHtml}
         }
       });
 
+      function initArchiveFilter() {
+        var searchInput = document.querySelector('[data-archive-search]');
+        var dateSelect = document.querySelector('[data-archive-date-filter]');
+        var rubricSelect = document.querySelector('[data-archive-rubric-filter]');
+        var resetBtns = document.querySelectorAll('[data-archive-reset]');
+        var countEl = document.querySelector('[data-archive-count]');
+        var emptyEl = document.querySelector('[data-archive-empty]');
+        if (!searchInput && !dateSelect && !rubricSelect) return;
+
+        function applyArchiveFilter() {
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var tokens = q ? q.split(/\\s+/).filter(Boolean) : [];
+          var selectedDate = dateSelect ? dateSelect.value : '';
+          var selectedRubric = rubricSelect ? rubricSelect.value : '';
+          var hasFilter = Boolean(tokens.length || selectedDate || selectedRubric);
+          var visibleCount = 0;
+
+          resetBtns.forEach(function (btn) {
+            if (btn.closest('.archive-filter-bar')) {
+              btn.style.display = hasFilter ? 'inline-block' : 'none';
+            }
+          });
+
+          ARCHIVE_ISSUES.forEach(function (issue) {
+            var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
+            if (!card) return;
+            var show = true;
+            var matched = [];
+            var rubricsMap = issue.rubricHeadlines || {};
+
+            if (selectedDate && issue.isoDate !== selectedDate) {
+              show = false;
+            }
+
+            if (show && selectedRubric) {
+              var rList = rubricsMap[selectedRubric] || [];
+              if (!tokens.length) {
+                rList.forEach(function (h) { matched.push({ rubricId: selectedRubric, headline: h }); });
+              } else {
+                var meta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, ARCHIVE_RUBRICS[selectedRubric] || ''].join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + meta;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: selectedRubric, headline: h });
+                  }
+                });
+                if (!matched.length) show = false;
+              }
+            } else if (show && tokens.length) {
+              var allText = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, issue.leadHeadline].join(' ').toLowerCase();
+              ARCHIVE_RUBRIC_IDS.forEach(function (rId) {
+                var rList = rubricsMap[rId] || [];
+                var rName = (ARCHIVE_RUBRICS[rId] || '').toLowerCase();
+                allText += ' ' + rName + ' ' + rList.join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + rName;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: rId, headline: h });
+                  }
+                });
+              });
+              if (!matched.length && !tokens.every(function (t) { return allText.indexOf(t) !== -1; })) {
+                show = false;
+              }
+            }
+
+            card.style.display = show ? '' : 'none';
+            var hash = selectedRubric ? '#' + selectedRubric : '';
+            var primaryLink = card.querySelector('[data-archive-primary-link]');
+            if (primaryLink) {
+              var base = primaryLink.getAttribute('data-base-href') || issue.hrefBase;
+              primaryLink.setAttribute('href', base + hash);
+            }
+            card.querySelectorAll('[data-archive-lang-link]').forEach(function (a) {
+              var base = a.getAttribute('data-base-href');
+              if (base) a.setAttribute('href', base + hash);
+            });
+
+            var box = card.querySelector('[data-archive-matches]');
+            if (box) {
+              box.textContent = '';
+              if (show && matched.length) {
+                var heading = document.createElement('div');
+                heading.className = 'archive-matches-title';
+                heading.textContent = selectedRubric
+                  ? ARCHIVE_UI.rubricPrefix.replace('__RUBRIC__', ARCHIVE_RUBRICS[selectedRubric] || selectedRubric)
+                  : ARCHIVE_UI.matchingArticlesHeading;
+                box.appendChild(heading);
+                var ul = document.createElement('ul');
+                matched.slice(0, 6).forEach(function (m) {
+                  var li = document.createElement('li');
+                  if (!selectedRubric) {
+                    var badge = document.createElement('span');
+                    badge.className = 'archive-match-rubric';
+                    badge.textContent = '[' + (ARCHIVE_RUBRICS[m.rubricId] || m.rubricId) + ']';
+                    li.appendChild(badge);
+                  }
+                  var a = document.createElement('a');
+                  a.href = issue.hrefBase + '#' + m.rubricId;
+                  a.textContent = m.headline;
+                  li.appendChild(a);
+                  ul.appendChild(li);
+                });
+                box.appendChild(ul);
+                box.style.display = 'block';
+              } else {
+                box.style.display = 'none';
+              }
+            }
+
+            if (show) visibleCount += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = visibleCount === ARCHIVE_ISSUES.length
+              ? ARCHIVE_UI.totalLabel
+              : ARCHIVE_UI.filteredSample.replace('0', String(visibleCount));
+          }
+          if (emptyEl) {
+            emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyArchiveFilter);
+        if (dateSelect) dateSelect.addEventListener('change', applyArchiveFilter);
+        if (rubricSelect) rubricSelect.addEventListener('change', applyArchiveFilter);
+        resetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (searchInput) searchInput.value = '';
+            if (dateSelect) dateSelect.value = '';
+            if (rubricSelect) rubricSelect.value = '';
+            applyArchiveFilter();
+          });
+        });
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
+      initArchiveFilter();
     })();
   </script>
 </body>

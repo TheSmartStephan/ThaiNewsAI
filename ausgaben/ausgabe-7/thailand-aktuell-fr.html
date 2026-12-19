@@ -122,6 +122,23 @@
     .archive-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .archive-all-link { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); text-underline-offset:4px; }
     .archive-all-link:hover { color:var(--ink); }
+    .archive-filter-bar { display:grid; grid-template-columns:1.5fr 1fr 1fr auto; gap:10px; align-items:end; padding:14px 16px; margin-bottom:16px; background:var(--tint); border:1px solid var(--rule); border-top:2px solid var(--ink); font-family:system-ui,sans-serif; }
+    .archive-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .archive-filter-field label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); }
+    .archive-filter-field input, .archive-filter-field select { width:100%; padding:8px 10px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); background:var(--paper); border:1px solid #9A9184; }
+    .archive-filter-field input:focus, .archive-filter-field select:focus { outline:none; border-color:var(--accent); }
+    .archive-filter-reset { padding:8px 12px; font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); cursor:pointer; white-space:nowrap; }
+    .archive-filter-reset:hover { background:var(--ink); color:var(--paper); }
+    .archive-matches { margin:0 0 14px; padding:10px 14px; background:var(--paper); border-left:3px solid var(--accent); }
+    .archive-matches-title { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin:0 0 6px; }
+    .archive-matches ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+    .archive-matches li { font-size:13px; line-height:1.4; }
+    .archive-matches a { color:var(--ink); text-decoration:none; }
+    .archive-matches a:hover { color:var(--accent); text-decoration:underline; }
+    .archive-match-rubric { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:6px; }
+    .archive-empty { padding:26px 20px; text-align:center; }
+    .archive-empty h3 { font-family:'Playfair Display',serif; font-size:18px; margin:0 0 6px; }
+    .archive-empty p { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
     .archive-list { border:1px solid var(--rule); background:#F3EFE6; }
     .archive-item { padding:16px 20px; border-bottom:1px solid var(--rule); }
     .archive-item:last-child { border-bottom:0; }
@@ -214,7 +231,7 @@
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid, .archive-filter-bar { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
@@ -1445,13 +1462,43 @@
           <p class="archive-sub">Toutes les éditions archivées de THAILAND AKTUELL — liens directs vers les sept versions linguistiques</p>
         </div>
         <div class="archive-head-right">
-          <span class="meta-mono">3 éditions</span>
+          <span class="meta-mono" data-archive-count="true">3 éditions</span>
           <a href="../archiv.html" class="archive-all-link no-print">Ouvrir les archives complètes →</a>
         </div>
       </div>
+      <div class="archive-filter-bar no-print" role="search" aria-label="Recherche">
+        <div class="archive-filter-field">
+          <label for="static-archive-search">Recherche</label>
+          <input id="static-archive-search" type="search" data-archive-search="true" placeholder="Rechercher un titre, mot-clé ou une date…" />
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-date">Date</label>
+          <select id="static-archive-date" data-archive-date-filter="true">
+            <option value="">Toutes les dates</option>
+            <option value="2026-12-19">19.12.2026</option>
+            <option value="2026-12-17">17.12.2026</option>
+            <option value="2026-12-16">16.12.2026</option>
+          </select>
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-rubric">Rubrique</label>
+          <select id="static-archive-rubric" data-archive-rubric-filter="true">
+            <option value="">Toutes les rubriques</option>
+            <option value="ueberregional">THAÏLANDE NATIONALE</option>
+            <option value="bangkok">BANGKOK</option>
+            <option value="pattaya">PATTAYA</option>
+            <option value="koh-samui">KOH SAMUI</option>
+            <option value="koh-chang">KOH CHANG</option>
+            <option value="phuket">PHUKET</option>
+            <option value="chiang-mai">CHIANG MAI</option>
+            <option value="isaan">ISAAN</option>
+          </select>
+        </div>
+        <button type="button" class="archive-filter-reset" data-archive-reset="true" style="display:none">Réinitialiser</button>
+      </div>
       <div class="archive-list">
         
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-7" data-archive-date="2026-12-19">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">Édition n° 7</span>
@@ -1460,20 +1507,21 @@
             </div>
             <span class="archive-current-tag">Édition actuelle</span>
           </div>
-          <h3 class="archive-item-title"><a href="thailand-aktuell-fr.html">Le crématorium royal de Sanam Luang ouvre demain au public alors qu’un front froid annonce une chute de six degrés</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="thailand-aktuell-fr.html" href="thailand-aktuell-fr.html">Le crématorium royal de Sanam Luang ouvre demain au public alors qu’un front froid annonce une chute de six degrés</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">Versions linguistiques:</span>
-            <a href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-6" data-archive-date="2026-12-17">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">Édition n° 6</span>
@@ -1482,20 +1530,21 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="../ausgabe-6/thailand-aktuell-fr.html">Les Reliques Royales regagnent le Grand Palais — Le crématorium ouvrira au public le 20 décembre</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="../ausgabe-6/thailand-aktuell-fr.html" href="../ausgabe-6/thailand-aktuell-fr.html">Les Reliques Royales regagnent le Grand Palais — Le crématorium ouvrira au public le 20 décembre</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">Versions linguistiques:</span>
-            <a href="../ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="../ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="../ausgabe-6/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="../ausgabe-6/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="../ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-5" data-archive-date="2026-12-16">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">Édition n° 5</span>
@@ -1504,18 +1553,24 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="../ausgabe-5/thailand-aktuell-fr.html">Adieu historique à Sanam Luang : la Thaïlande accompagne la Reine Mère Sirikit vers son dernier repos</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="../ausgabe-5/thailand-aktuell-fr.html" href="../ausgabe-5/thailand-aktuell-fr.html">Adieu historique à Sanam Luang : la Thaïlande accompagne la Reine Mère Sirikit vers son dernier repos</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">Versions linguistiques:</span>
-            <a href="../ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="../ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="../ausgabe-5/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link is-active"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="../ausgabe-5/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="../ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
+        <div class="archive-empty" data-archive-empty="true" style="display:none">
+          <h3>Aucune édition correspondante</h3>
+          <p>Aucune édition archivée ne correspond à cette combinaison de recherche, date et rubrique.</p>
+          <button type="button" class="archive-filter-reset" data-archive-reset="true">Réinitialiser</button>
+        </div>
       </div>
     </section>
 
@@ -1691,6 +1746,10 @@
       var EMBEDDED_MEDIA = {"photo_nat_cremation":"img/photo_nat_cremation.jpg","photo_nat_tourism_fee":"img/photo_nat_tourism_fee.jpg","photo_bkk_rattanakosin":"img/photo_bkk_rattanakosin.jpg","photo_bkk_ferry":"img/photo_bkk_ferry.jpg","photo_pty_tomorrowland":"img/photo_pty_tomorrowland.jpg","photo_samui_pier":"img/photo_samui_pier.jpg","photo_chang_bay":"img/photo_chang_bay.jpg","photo_phuket_traffic":"img/photo_phuket_traffic.jpg","photo_cm_doitung":"img/photo_cm_doitung.jpg","photo_isaan_expo":"img/photo_isaan_expo.jpg"};
       var EMBEDDED_VIDEO = "img/video_ueberregional.mp4";
       var CONSENT_TEXT = {"notSet":"Non défini (fonctions essentielles uniquement)","necessaryOnly":"Fonctions strictement nécessaires uniquement","allAccepted":"Toutes les catégories acceptées","custom":"Sélection personnalisée enregistrée","videoGateTitle":"Vidéo externe bloquée pour protéger votre vie privée","videoGateBody":"Le chargement de cette vidéo établit une connexion avec YouTube/Vimeo et transmet votre adresse IP.","videoGateAllowButton":"Autoriser les médias externes et charger la vidéo","cookieSettingsButton":"Paramètres des cookies","videoHeading":"Reportage vidéo de la rédaction"};
+      var ARCHIVE_ISSUES = [{"slug":"ausgabe-7","issueNumber":7,"issueLabel":"Édition n° 7","dateLine":"Samedi 19 décembre 2026","isoDate":"2026-12-19","displayDate":"19.12.2026","leadHeadline":"Le crématorium royal de Sanam Luang ouvre demain au public alors qu’un front froid annonce une chute de six degrés","hrefBase":"thailand-aktuell-fr.html","rubricHeadlines":{"ueberregional":["Le crématorium royal de Sanam Luang ouvre demain au public alors qu’un front froid annonce une chute de six degrés","Le commissaire de la SEC Pachara alerte : les règles d’immigration freinent les techniciens de l’électronique","40 millions de bahts en suspens : la TAT clarifie le dernier versement pour Tomorrowland Thailand","L’euro à 36,52 bahts et le Brent au-dessus de 90 dollars : vacances et retraites européennes sous pression","Arsenic dans les sols du Nord : le ministère de l’Agriculture et la FAO lancent une dépollution pilote sur 30 parcelles"],"bangkok":["17 à 45 bahts sur le BTS et le MRT : l’expert Surachet redoute un engorgement dès le 4 janvier","Alerte aux particules fines sur le Chao Phraya : les taux de PM2.5 grimpent avant le vent du front froid","Extrait de cannabis sous papier chocolat : la police de Bangkok démantèle un réseau vers le Brésil","Sauvetage in extremis à Bang Khun Thian : un nouveau-né abandonné survit, sa mère retrouvée en deux heures et demie","Compte à rebours à Sanam Luang : navettes gratuites et tentes ombragées prêtes pour le 20 décembre"],"pattaya":["Après 150 000 fans de Tomorrowland : Pattaya affine son dispositif pour la ruée du Nouvel An","250 bahts pour moins de 300 mètres : une vidéo virale conduit un moto-taxi devant la police","Jet de bouteille en direct : l’immigration place un streamer russe sur liste noire en vue d’une expulsion","Inspections dans les cafés à thème et hôtels : bien-être animal et sécurité nocturne sous surveillance","Eau potable propre à Nong Prue : le Rotary Club Global Pattaya équipe les écoliers du quartier"],"koh-samui":["Coup de filet contre le travail illégal d’étrangers à Samui et Phangan : un « masseur tantrique » arrêté","Houle de deux à trois mètres dans le golfe : le TMD met en garde les ferries entre Samui, Phangan et Koh Tao","Terminal de croisière à plusieurs milliards : Samui cherche l’équilibre entre paquebots et récifs","Avions pleins et ferries chargés : Koh Samui aborde Noël sur une forte vague de réservations","Leçons de la sécheresse : les hôtels de Samui renforcent leurs réserves d’eau pour 2027"],"koh-chang":["Le pont vers Koh Chang de retour sur la table : accès rapide contre crainte d’engorgement insulaire","Le Premier ministre Anutin attendu à Trat : différend sur une digue cambodgienne près de la borne 73","26 000 kilomètres carrés dans le golfe : les discussions sur la mer et le gaz près de Koh Kood se poursuivent","Plan directeur DASTA pour l’archipel : embarcadères modernisés et tourisme doux pour Koh Chang","Vent d’est plus vif lundi : les ferries de Laem Ngop se préparent au rush des fêtes"],"phuket":["Ramasser ses mégots avant de partir : une hôtelière de Phuket recadre des touristes en vidéo virale","628 000 passagers attendus : l’aéroport de Phuket renforce sécurité et guichets pour les fêtes","Alerte dengue en haute saison : Phuket enregistre le taux d’infection le plus élevé du pays","Acanthasters venimeux au large de Mai Khao : des plongeurs nettoient les récifs avant Noël","Expansion du Muay-Thaï Rajadamnern et liens avec l’Indonésie : Phuket élargit ses horizons"],"chiang-mai":["Bus électriques gratuits contre le smog : Chiang Mai teste sa flotte « Smart Go Green Go » de plus de 34 véhicules","Festival des fleurs et nuit étoilée à Chiang Dao : l’hiver remplit les hôtels du Nord","Arsenic dans les rivières Kok et Sai : le ministre Yodchanan sollicite l’ambassadeur de Chine face aux mines du Myanmar","Hackathons citoyens pour un air pur : Chiang Mai assemble ses propres capteurs PM2.5 avant la saison des brûlis","Matinées glaciales sur le Doi Inthanon : le front froid abaisse les nuits à 14 degrés dès dimanche"],"isaan":["Le front froid frappe d’abord l’Isaan : chute de six degrés jusqu’à 13 °C attendue dès dimanche","Expo horticole d’Udon Thani à 2,5 milliards de bahts : la TAT stimule les autocars vers le Smart Farming","La Mer de Lotus Rouges en pleine floraison : Talay Bua Daeng attire la foule des lève-tôt","Korat observe attentivement Udon Thani : tirer les leçons de l’Expo horticole pour le rendez-vous de 2029","Dynamique ferroviaire et frontalière via Nong Khai : Udon Thani confirme son leadership touristique dans le haut Isaan"]}},{"slug":"ausgabe-6","issueNumber":6,"issueLabel":"Édition n° 6","dateLine":"Jeudi 17 décembre 2026","isoDate":"2026-12-17","displayDate":"17.12.2026","leadHeadline":"Les Reliques Royales regagnent le Grand Palais — Le crématorium ouvrira au public le 20 décembre","hrefBase":"../ausgabe-6/thailand-aktuell-fr.html","rubricHeadlines":{"ueberregional":["Les Reliques Royales regagnent le Grand Palais — Le crématorium ouvrira au public le 20 décembre","Bangkok envisage un préavis de 180 jours avant toute hausse des commissions sur les plateformes en ligne","La Banque de Thaïlande maintient son taux directeur à 1,00 % face à une croissance à deux vitesses","Coup de filet massif à Chiang Rai : 2,1 millions de pilules de méthamphétamine saisies au barrage de Pu Kaeng","Alerte PM2,5 du 18 au 20 décembre avant l’arrivée d’une vive poussée d’air froid sur le Royaume"],"bangkok":["Trente-huit minutes de silence à Rattanakosin avant le retour progressif à la vie quotidienne","Alerte orange dès l’aube : la moyenne des PM2,5 à Bangkok grimpe à 42,4 µg/m³","Rentrée sous haute tension sur les routes de Bangkok : série d’accrochages sur Bang Na-Trat et la Motorway 7","Après 22 ans d’attente, Bangkok accueille la 48e convention de l’IFAWPCA sous le signe du béton bas-carbone","Du théâtre masqué Khon de Sanam Luang aux illuminations de fin d’année : la capitale prépare le sprint de Noël"],"pattaya":["Fin de partie pour un streameur russe : arrêté près de Suvarnabhumi et inscrit sur liste noire après un dérapage à Pattaya","Descente de l’immigration dans une résidence de luxe de Wong Amat : deux suspects chinois interpellés","Grand élan de solidarité au temple royal Wat Chai Mongkhon : plus de cent commerces offrent des repas gratuits","Un touriste américain égaré ramené sain et sauf à son hôtel par la Police touristique de Pattaya","Bataille de décibels autour de Walking Street alors que les hôtels de Pattaya affichent quasi complet"],"koh-samui":["Feu vert dans le golfe : le parc marin national de Mu Ko Ang Thong rouvre officiellement ses 42 îles","Grand chantier maritime à Samui et Phangan : 3e embarcadère à Nathon dès janvier 2027 et terminal de croisière en vue","Lomprayah transfère son comptoir d’enregistrement et son pôle de bus de Bangkok vers Pinklao","Surat Thani durcit les inspections sur les dépassements de visa, le travail illégal et les prête-noms étrangers","Fin de mousson en vue et cap sur le bien-être : la TAT lance sa stratégie « Îles aux Trésors »"],"koh-chang":["Les vacanciers européens portent l’archipel de Trat au sommet : plus de 90 % de remplissage à Koh Chang","Affluence record aux embarcadères : les compagnies maritimes déploient des navires supplémentaires vers Koh Chang et Koh Kood","Trois fois plus de demandes pour Koh Mak : l’île bas-carbone séduit les voyageurs en quête de sérénité","Mer d’huile couleur émeraude et visibilité parfaite : conditions rêvées pour le snorkeling avant le vent du 20 décembre","Taxe d’entrée de 450 bahts pour les touristes étrangers : calendrier en deux temps et ferries intérieurs exemptés"],"phuket":["Frayeur sur Kata Road : une toupie à béton sans freins percute un bac en béton et un van, faisant neuf blessés","Vive émotion à Karon Beach : un dugong femelle de 325 kilos meurt piégé dans un filet de pêche","Cherng Talay passe en plan de circulation spécial du 18 au 20 décembre pour l’EDC Thailand 2026","Recueillement dans les temples de Phuket avant une semaine de Noël baignée par un soleil à 32 degrés","Les recettes touristiques nationales de 1 500 milliards de bahts dopent l’hôtellerie et la location à Phuket"],"chiang-mai":["Incendie avant l’aube à San Kamphaeng : les secouristes sauvent un retraité étranger alité et son épouse","Indignation à Chiang Mai après une vidéo montrant un client étranger bousculant le personnel d’un restaurant mexicain","Surveillance de l’arsenic dans les rivières du Nord : six points fluviaux élevés mais eau du robinet et récoltes confirmées sûres","Plus d’1,1 million de fleurs de bois de santal façonnées dans les 25 districts de Chiang Mai","Fleurs en majesté jusqu’au 3 janvier, nuits étoilées à Chiang Dao et fraîcheur matinale à 16 degrés"],"isaan":["L’Isaan en première ligne du coup de froid : le TMD annonce une chute de 4 à 6 degrés dès le 20 décembre","Futsal féminin U19 de l’ASEAN à Korat : la Thaïlande domine brillamment l’Indonésie 4 à 1","Fin des rumeurs à Nakhon Ratchasima : The Mall Korat confirme la poursuite normale de ses activités après janvier 2027","Première édition du festival « Nai Hoi Lueat Isan » à Khon Kaen : les caravanes de chars à bœufs à l’honneur","L’Exposition horticole internationale d’Udon Thani 2026 sert de laboratoire pour les futurs grands événements de Korat"]}},{"slug":"ausgabe-5","issueNumber":5,"issueLabel":"Édition n° 5","dateLine":"Mercredi 16 décembre 2026","isoDate":"2026-12-16","displayDate":"16.12.2026","leadHeadline":"Adieu historique à Sanam Luang : la Thaïlande accompagne la Reine Mère Sirikit vers son dernier repos","hrefBase":"../ausgabe-5/thailand-aktuell-fr.html","rubricHeadlines":{"ueberregional":["Adieu historique à Sanam Luang : la Thaïlande accompagne la Reine Mère Sirikit vers son dernier repos","450 bahts pour entrer au paradis : le Cabinet officialise enfin la taxe d’entrée touristique","Onze commandements pour le smartphone : le ministère de la Défense recadre les soldats sur les réseaux","La NACC passe à l’offensive contre « Big Joke » : poursuites pour dissimulation présumée de patrimoine","« Fast Pass » pour viser 3 % de croissance — et accident mortel de voiture électrique sur Phetkasem Road"],"bangkok":["Rattanakosin sous haute organisation : 16 artères bouclées et 93 pavillons floraux dans la capitale","Chute d’une grue sur Phahon Yothin Road : trois femmes blessées sur un chantier de Bang Khen","Frayeur en flammes sur l’Expressway : une supercar de luxe part en fumée, deux blessés","Pic de particules fines sur le Chao Phraya : la BMA maintient son appel au télétravail","Centres commerciaux feutrés, péages ouverts : Bangkok vit un mercredi hors du temps"],"pattaya":["Déluge à l’heure du dîner : un rare orage de décembre inonde une partie de Pattaya","Course-poursuite jusqu’à Third Road : dix motards encerclent un conducteur étranger après un accrochage","Cinq milliards de bahts pour la région : la TAT célèbre le succès de Tomorrowland et fixe les dates 2027","Action sociale sur Beach Road — et péage gratuit sur l’autoroute M7 pour le jour férié","Ours géants de Noël sur le sable — et enquêteurs très sollicités sur plusieurs affaires à Jomtien"],"koh-samui":["Fièvre Halfmoon et ruée de Noël : ferries et vols vers les îles du Golfe tournent à saturation","Échos de Kuala Lumpur : le Premier ministre malaisien évoque des inquiétudes sécuritaires sur les îles du Sud","Confiance sous les cocotiers : le groupe Centara étend son portefeuille hôtelier à Koh Samui","Jetée de Nathon, terminal de croisière et eau potable : les grands chantiers d’avenir de Samui","Sociétés prête-noms dans le viseur : Surat Thani serre la vis à Samui et Phangan"],"koh-chang":["Plus de 90 % de remplissage : Koh Chang, Koh Kood et Koh Mak filent vers un Noël record","Le projet de pont vers Koh Chang : entre lassitude des queues au ferry et crainte pour l’écrin vert","Feu vert total pour les vacanciers : Koh Chang et Koh Kood paisibles et en plein fonctionnement normal","Dignité silencieuse sous les palmiers : cérémonies dans les temples et soirées feutrées à White Sand Beach","Les gardes en patrouille : protection des coraux et règles strictes d’amarrage autour de Koh Rang"],"phuket":["Recueillement à Wat Chalong — tandis que l’aéroport de Phuket se prépare à accueillir 628 000 passagers","Scooters de location dans les vagues de Patong : la vidéo de trois touristes provoque un tollé","Escroquerie de 200 millions de bahts : une femme d’affaires recherchée arrêtée dans un hôtel de luxe à Cherng Talay","Enquête judiciaire à Chalong, conclusion sur le décès d’un yacht et noyade tragique aux îles Similan","Des centaines de récifs artificiels en mer d’Andaman — et coopération renforcée entre Phuket et l’Indonésie"],"chiang-mai":["650 représentants de sept peuples des montagnes rendent un dernier hommage à la « Mère du pays » à Chiang Mai","Rivières polluées venues du Myanmar : un député propose de financer des stations d’épuration via le fonds Mékong","Descente dans le quartier de Hai Ya : la police démantèle un réseau de prête-noms à trois millions de bahts","Rapatriement via Chiang Rai : 27 Thaïlandais libérés des centres d’arnaques en ligne au Laos","14 degrés au petit matin, brume sur le Doi Inthanon : Chiang Mai sort les pulls et bonnets"],"isaan":["Un trésor khmer vieux de 900 ans mis au jour : sculpture de style Baphuon exhumée à Ku Prasat Hin Sai","Horticultural Expo 2026 : budget renforcé pour l’ombre, les navettes et les standards AIPH","Après l’accident mortel de car à Khon Kaen : contrôles renforcés des freins sur Mittraphap Road","Brise sèche d’hiver, poussières en hausse : le ministère de la Santé alerte le haut Isaan sur les PM2.5","Pavillons de recueillement à Thung Si Mueang — et sévère alerte après un piège à l’emploi à Buriram"]}}];
+      var ARCHIVE_RUBRICS = {"ueberregional":"THAÏLANDE NATIONALE","bangkok":"BANGKOK","pattaya":"PATTAYA","koh-samui":"KOH SAMUI","koh-chang":"KOH CHANG","phuket":"PHUKET","chiang-mai":"CHIANG MAI","isaan":"ISAAN"};
+      var ARCHIVE_UI = {"totalLabel":"3 éditions","filteredSample":"0 sur 3 éditions","matchingArticlesHeading":"Articles correspondants dans cette édition","rubricPrefix":"Articles dans __RUBRIC__"};
+      var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue7_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue7_video_v1';
       var CONSENT_KEY = 'thailand_aktuell_consent_v1';
@@ -1947,9 +2006,146 @@
         }
       });
 
+      function initArchiveFilter() {
+        var searchInput = document.querySelector('[data-archive-search]');
+        var dateSelect = document.querySelector('[data-archive-date-filter]');
+        var rubricSelect = document.querySelector('[data-archive-rubric-filter]');
+        var resetBtns = document.querySelectorAll('[data-archive-reset]');
+        var countEl = document.querySelector('[data-archive-count]');
+        var emptyEl = document.querySelector('[data-archive-empty]');
+        if (!searchInput && !dateSelect && !rubricSelect) return;
+
+        function applyArchiveFilter() {
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+          var selectedDate = dateSelect ? dateSelect.value : '';
+          var selectedRubric = rubricSelect ? rubricSelect.value : '';
+          var hasFilter = Boolean(tokens.length || selectedDate || selectedRubric);
+          var visibleCount = 0;
+
+          resetBtns.forEach(function (btn) {
+            if (btn.closest('.archive-filter-bar')) {
+              btn.style.display = hasFilter ? 'inline-block' : 'none';
+            }
+          });
+
+          ARCHIVE_ISSUES.forEach(function (issue) {
+            var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
+            if (!card) return;
+            var show = true;
+            var matched = [];
+            var rubricsMap = issue.rubricHeadlines || {};
+
+            if (selectedDate && issue.isoDate !== selectedDate) {
+              show = false;
+            }
+
+            if (show && selectedRubric) {
+              var rList = rubricsMap[selectedRubric] || [];
+              if (!tokens.length) {
+                rList.forEach(function (h) { matched.push({ rubricId: selectedRubric, headline: h }); });
+              } else {
+                var meta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, ARCHIVE_RUBRICS[selectedRubric] || ''].join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + meta;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: selectedRubric, headline: h });
+                  }
+                });
+                if (!matched.length) show = false;
+              }
+            } else if (show && tokens.length) {
+              var allText = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, issue.leadHeadline].join(' ').toLowerCase();
+              ARCHIVE_RUBRIC_IDS.forEach(function (rId) {
+                var rList = rubricsMap[rId] || [];
+                var rName = (ARCHIVE_RUBRICS[rId] || '').toLowerCase();
+                allText += ' ' + rName + ' ' + rList.join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + rName;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: rId, headline: h });
+                  }
+                });
+              });
+              if (!matched.length && !tokens.every(function (t) { return allText.indexOf(t) !== -1; })) {
+                show = false;
+              }
+            }
+
+            card.style.display = show ? '' : 'none';
+            var hash = selectedRubric ? '#' + selectedRubric : '';
+            var primaryLink = card.querySelector('[data-archive-primary-link]');
+            if (primaryLink) {
+              var base = primaryLink.getAttribute('data-base-href') || issue.hrefBase;
+              primaryLink.setAttribute('href', base + hash);
+            }
+            card.querySelectorAll('[data-archive-lang-link]').forEach(function (a) {
+              var base = a.getAttribute('data-base-href');
+              if (base) a.setAttribute('href', base + hash);
+            });
+
+            var box = card.querySelector('[data-archive-matches]');
+            if (box) {
+              box.textContent = '';
+              if (show && matched.length) {
+                var heading = document.createElement('div');
+                heading.className = 'archive-matches-title';
+                heading.textContent = selectedRubric
+                  ? ARCHIVE_UI.rubricPrefix.replace('__RUBRIC__', ARCHIVE_RUBRICS[selectedRubric] || selectedRubric)
+                  : ARCHIVE_UI.matchingArticlesHeading;
+                box.appendChild(heading);
+                var ul = document.createElement('ul');
+                matched.slice(0, 6).forEach(function (m) {
+                  var li = document.createElement('li');
+                  if (!selectedRubric) {
+                    var badge = document.createElement('span');
+                    badge.className = 'archive-match-rubric';
+                    badge.textContent = '[' + (ARCHIVE_RUBRICS[m.rubricId] || m.rubricId) + ']';
+                    li.appendChild(badge);
+                  }
+                  var a = document.createElement('a');
+                  a.href = issue.hrefBase + '#' + m.rubricId;
+                  a.textContent = m.headline;
+                  li.appendChild(a);
+                  ul.appendChild(li);
+                });
+                box.appendChild(ul);
+                box.style.display = 'block';
+              } else {
+                box.style.display = 'none';
+              }
+            }
+
+            if (show) visibleCount += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = visibleCount === ARCHIVE_ISSUES.length
+              ? ARCHIVE_UI.totalLabel
+              : ARCHIVE_UI.filteredSample.replace('0', String(visibleCount));
+          }
+          if (emptyEl) {
+            emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyArchiveFilter);
+        if (dateSelect) dateSelect.addEventListener('change', applyArchiveFilter);
+        if (rubricSelect) rubricSelect.addEventListener('change', applyArchiveFilter);
+        resetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (searchInput) searchInput.value = '';
+            if (dateSelect) dateSelect.value = '';
+            if (rubricSelect) rubricSelect.value = '';
+            applyArchiveFilter();
+          });
+        });
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
+      initArchiveFilter();
     })();
   </script>
 </body>

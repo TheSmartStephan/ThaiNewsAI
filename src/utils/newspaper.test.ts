@@ -7,6 +7,8 @@ import vm from 'node:vm';
 import {
   ARCHIVE_LABELS,
   PUBLISHED_ISSUES_FALLBACK,
+  filterPublishedIssues,
+  parseIssueIsoDate,
   resolveArchiveOverviewHref,
   resolveIssueHref,
 } from '../data/archiveCatalog';
@@ -818,5 +820,70 @@ test('HTTPS enforcement upgrades insecure http:// media URLs and enforces HTTPS 
     assert.doesNotMatch(content, /http:\/\/(?!www\.w3\.org)/i, `${relPath}: Must not contain insecure http:// URLs`);
   }
 });
+
+test('archive search and date/rubric filter narrows issues accurately and renders live controls in static HTML and archiv.html', () => {
+  assert.equal(parseIssueIsoDate('Samstag, 19. Dezember 2026'), '2026-12-19');
+  assert.equal(parseIssueIsoDate('17.12.2026'), '2026-12-17');
+  assert.equal(parseIssueIsoDate('Wednesday, 16 December 2026'), '2026-12-16');
+
+  // Unfiltered returns all 3 issues with no expanded article matches
+  const all = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', {});
+  assert.equal(all.length, 3);
+  assert.equal(all[0].matchedArticles.length, 0);
+
+  // Date filter returns only Issue 6 (2026-12-17)
+  const byDate = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', { isoDate: '2026-12-17' });
+  assert.deepEqual(byDate.map((m) => m.issue.slug), ['ausgabe-6']);
+
+  // Rubric filter returns all 3 issues and expands Phuket headlines per issue
+  const byRubric = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', { rubric: 'phuket' });
+  assert.equal(byRubric.length, 3);
+  assert.ok(byRubric.every((m) => m.matchedArticles.length >= 3 && m.matchedArticles.every((a) => a.rubricId === 'phuket')));
+
+  // Combined rubric + keyword filter narrows strictly to Issue 6 Phuket Dugong story
+  const combined = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', {
+    rubric: 'phuket',
+    query: 'Dugong',
+  });
+  assert.deepEqual(combined.map((m) => m.issue.slug), ['ausgabe-6']);
+  assert.equal(combined[0].matchedArticles.length, 1);
+  assert.match(combined[0].matchedArticles[0].headline, /Dugong/i);
+
+  // Keyword-only search across all rubrics finds Issue 5 Khmer treasure in Isaan
+  const byKeyword = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', { query: 'Khmer-Schatz' });
+  assert.deepEqual(byKeyword.map((m) => m.issue.slug), ['ausgabe-5']);
+  assert.equal(byKeyword[0].matchedArticles[0]?.rubricId, 'isaan');
+
+  // Non-matching query returns empty list
+  const none = filterPublishedIssues(PUBLISHED_ISSUES_FALLBACK, 'de', { query: 'UnbekanntesFantasiewort999' });
+  assert.equal(none.length, 0);
+
+  // Verify static HTML editions and ausgaben/archiv.html contain valid filter controls and syntax-valid scripts
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  const archivHtml = fs.readFileSync(path.join(rootDir, 'ausgaben/archiv.html'), 'utf8');
+  assert.match(archivHtml, /data-archive-search="true"/);
+  assert.match(archivHtml, /data-archive-date-filter="true"/);
+  assert.match(archivHtml, /data-archive-rubric-filter="true"/);
+  for (const m of archivHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    assert.doesNotThrow(() => new vm.Script(m[1]), 'Inline script syntax error in ausgaben/archiv.html');
+  }
+
+  for (const lang of LANGUAGES) {
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.match(html, /data-archive-search="true"/, `${lang.code}: Missing archive search input`);
+    assert.match(html, /data-archive-date-filter="true"/, `${lang.code}: Missing archive date filter`);
+    assert.match(html, /data-archive-rubric-filter="true"/, `${lang.code}: Missing archive rubric filter`);
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(
+        () => new vm.Script(m[1]),
+        `${lang.code}: Inline script syntax error in ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`
+      );
+    }
+  }
+});
+
 
 

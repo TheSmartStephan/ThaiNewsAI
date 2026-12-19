@@ -1,15 +1,28 @@
 import { CURRENT_ISSUE_NUMBER, CURRENT_ISSUE_SLUG } from './sharedMedia';
-import type { LangCode } from './types';
+import type { LangCode, RubricId } from './types';
+
+export const ARCHIVE_RUBRIC_IDS: RubricId[] = [
+  'ueberregional',
+  'bangkok',
+  'pattaya',
+  'koh-samui',
+  'koh-chang',
+  'phuket',
+  'chiang-mai',
+  'isaan',
+];
 
 export interface LocalizedIssueSummary {
   issueLabel: string;
   dateLine: string;
   leadHeadline: string;
+  rubricHeadlines?: Partial<Record<RubricId, string[]>>;
 }
 
 export interface PublishedIssueEntry {
   issueNumber: number;
   slug: string;
+  isoDate?: string;
   dateLine: string;
   title: string;
   leadHeadline: string;
@@ -26,9 +39,113 @@ export interface ArchiveSectionLabels {
   languagesLabel: string;
   allArchiveLink: string;
   issueCountLabel: (count: number) => string;
+  filteredCountLabel: (visible: number, total: number) => string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  dateFilterLabel: string;
+  allDatesOption: string;
+  rubricFilterLabel: string;
+  allRubricsOption: string;
+  resetFiltersLabel: string;
+  noResultsHeading: string;
+  noResultsBody: string;
+  rubricArticlesHeading: (rubricName: string) => string;
+  matchingArticlesHeading: string;
+  openRubricLabel: string;
 }
 
 export type ArchiveLinkContext = 'spa' | 'root-static' | 'archive-issue';
+
+export interface ArchiveFilterCriteria {
+  query?: string;
+  isoDate?: string;
+  rubric?: RubricId | '';
+}
+
+export interface ArchiveMatchedArticle {
+  rubricId: RubricId;
+  headline: string;
+}
+
+export interface FilteredArchiveMatch {
+  issue: PublishedIssueEntry;
+  summary: LocalizedIssueSummary;
+  isoDate: string;
+  matchedArticles: ArchiveMatchedArticle[];
+}
+
+export const ARCHIVE_RUBRIC_LABELS: Record<LangCode, Record<RubricId, string>> = {
+  de: {
+    ueberregional: 'THAILAND ÜBERREGIONAL',
+    bangkok: 'BANGKOK',
+    pattaya: 'PATTAYA',
+    'koh-samui': 'KOH SAMUI',
+    'koh-chang': 'KOH CHANG',
+    phuket: 'PHUKET',
+    'chiang-mai': 'CHIANG MAI',
+    isaan: 'ISAAN',
+  },
+  th: {
+    ueberregional: 'ข่าวทั่วประเทศไทย',
+    bangkok: 'กรุงเทพมหานคร',
+    pattaya: 'พัทยา',
+    'koh-samui': 'เกาะสมุย',
+    'koh-chang': 'เกาะช้าง',
+    phuket: 'ภูเก็ต',
+    'chiang-mai': 'เชียงใหม่',
+    isaan: 'ภาคอีสาน',
+  },
+  en: {
+    ueberregional: 'THAILAND NATIONAL',
+    bangkok: 'BANGKOK',
+    pattaya: 'PATTAYA',
+    'koh-samui': 'KOH SAMUI',
+    'koh-chang': 'KOH CHANG',
+    phuket: 'PHUKET',
+    'chiang-mai': 'CHIANG MAI',
+    isaan: 'ISAAN',
+  },
+  ru: {
+    ueberregional: 'ТАИЛАНД: ОБЩЕНАЦИОНАЛЬНЫЕ',
+    bangkok: 'БАНГКОК',
+    pattaya: 'ПАТТАЙЯ',
+    'koh-samui': 'КО САМУИ',
+    'koh-chang': 'КО ЧАНГ',
+    phuket: 'ПХУКЕТ',
+    'chiang-mai': 'ЧИАНГМАЙ',
+    isaan: 'ИСАН',
+  },
+  zh: {
+    ueberregional: '泰国全国要闻',
+    bangkok: '曼谷',
+    pattaya: '芭堤雅',
+    'koh-samui': '苏梅岛',
+    'koh-chang': '象岛',
+    phuket: '普吉岛',
+    'chiang-mai': '清迈',
+    isaan: '伊桑东北',
+  },
+  fr: {
+    ueberregional: 'THAÏLANDE NATIONALE',
+    bangkok: 'BANGKOK',
+    pattaya: 'PATTAYA',
+    'koh-samui': 'KOH SAMUI',
+    'koh-chang': 'KOH CHANG',
+    phuket: 'PHUKET',
+    'chiang-mai': 'CHIANG MAI',
+    isaan: 'ISAAN',
+  },
+  es: {
+    ueberregional: 'TAILANDIA NACIONAL',
+    bangkok: 'BANGKOK',
+    pattaya: 'PATTAYA',
+    'koh-samui': 'KOH SAMUI',
+    'koh-chang': 'KOH CHANG',
+    phuket: 'PHUKET',
+    'chiang-mai': 'CHIANG MAI',
+    isaan: 'ISAAN',
+  },
+};
 
 export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
   de: {
@@ -39,6 +156,20 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'Sprachausgaben',
     allArchiveLink: 'Vollständiges Archiv öffnen',
     issueCountLabel: (count) => `${count} ${count === 1 ? 'Ausgabe' : 'Ausgaben'}`,
+    filteredCountLabel: (visible, total) =>
+      visible === total ? `${total} ${total === 1 ? 'Ausgabe' : 'Ausgaben'}` : `${visible} von ${total} Ausgaben`,
+    searchLabel: 'Suche',
+    searchPlaceholder: 'Schlagzeile, Stichwort oder Datum suchen…',
+    dateFilterLabel: 'Datum',
+    allDatesOption: 'Alle Daten',
+    rubricFilterLabel: 'Rubrik',
+    allRubricsOption: 'Alle Rubriken',
+    resetFiltersLabel: 'Filter zurücksetzen',
+    noResultsHeading: 'Keine passenden Ausgaben gefunden',
+    noResultsBody: 'Für diese Kombination aus Suchbegriff, Datum und Rubrik gibt es im Archiv keinen Treffer.',
+    rubricArticlesHeading: (rubricName) => `Beiträge in ${rubricName}`,
+    matchingArticlesHeading: 'Passende Beiträge in dieser Ausgabe',
+    openRubricLabel: 'Zur Rubrik',
   },
   th: {
     navLabel: 'คลังฉบับย้อนหลัง',
@@ -48,6 +179,19 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'ฉบับภาษาต่าง ๆ',
     allArchiveLink: 'เปิดคลังฉบับทั้งหมด',
     issueCountLabel: (count) => `${count} ฉบับ`,
+    filteredCountLabel: (visible, total) => (visible === total ? `${total} ฉบับ` : `แสดง ${visible} จาก ${total} ฉบับ`),
+    searchLabel: 'ค้นหา',
+    searchPlaceholder: 'ค้นหาพาดหัว คำสำคัญ หรือวันที่…',
+    dateFilterLabel: 'วันที่',
+    allDatesOption: 'ทุกวันที่',
+    rubricFilterLabel: 'หมวดข่าว',
+    allRubricsOption: 'ทุกหมวดข่าว',
+    resetFiltersLabel: 'ล้างตัวกรอง',
+    noResultsHeading: 'ไม่พบฉบับที่ตรงกับเงื่อนไข',
+    noResultsBody: 'ไม่มีฉบับย้อนหลังที่ตรงกับคำค้นหา วันที่ หรือหมวดข่าวที่เลือก',
+    rubricArticlesHeading: (rubricName) => `ข่าวในหมวด ${rubricName}`,
+    matchingArticlesHeading: 'บทความที่ตรงกันในฉบับนี้',
+    openRubricLabel: 'เปิดหมวดนี้',
   },
   en: {
     navLabel: 'Archive',
@@ -57,6 +201,20 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'Language Editions',
     allArchiveLink: 'Open Full Archive',
     issueCountLabel: (count) => `${count} ${count === 1 ? 'Issue' : 'Issues'}`,
+    filteredCountLabel: (visible, total) =>
+      visible === total ? `${total} ${total === 1 ? 'Issue' : 'Issues'}` : `${visible} of ${total} Issues`,
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search headline, keyword, or date…',
+    dateFilterLabel: 'Date',
+    allDatesOption: 'All Dates',
+    rubricFilterLabel: 'Section',
+    allRubricsOption: 'All Sections',
+    resetFiltersLabel: 'Reset Filters',
+    noResultsHeading: 'No matching issues found',
+    noResultsBody: 'No archived issues match your current search term, date, and section filter.',
+    rubricArticlesHeading: (rubricName) => `Articles in ${rubricName}`,
+    matchingArticlesHeading: 'Matching articles in this issue',
+    openRubricLabel: 'Open section',
   },
   ru: {
     navLabel: 'Архив',
@@ -66,6 +224,22 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'Языковые версии',
     allArchiveLink: 'Открыть полный архив',
     issueCountLabel: (count) => `${count} ${count === 1 ? 'выпуск' : count < 5 ? 'выпуска' : 'выпусков'}`,
+    filteredCountLabel: (visible, total) =>
+      visible === total
+        ? `${total} ${total === 1 ? 'выпуск' : total < 5 ? 'выпуска' : 'выпусков'}`
+        : `${visible} из ${total} выпусков`,
+    searchLabel: 'Поиск',
+    searchPlaceholder: 'Поиск по заголовку, ключевому слову или дате…',
+    dateFilterLabel: 'Дата',
+    allDatesOption: 'Все даты',
+    rubricFilterLabel: 'Рубрика',
+    allRubricsOption: 'Все рубрики',
+    resetFiltersLabel: 'Сбросить фильтры',
+    noResultsHeading: 'Подходящие выпуски не найдены',
+    noResultsBody: 'По выбранному запросу, дате и рубрике в архиве нет совпадений.',
+    rubricArticlesHeading: (rubricName) => `Материалы рубрики ${rubricName}`,
+    matchingArticlesHeading: 'Совпадения в этом выпуске',
+    openRubricLabel: 'К рубрике',
   },
   zh: {
     navLabel: '往期存档',
@@ -75,6 +249,19 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: '各语言版本',
     allArchiveLink: '查看完整存档',
     issueCountLabel: (count) => `共 ${count} 期`,
+    filteredCountLabel: (visible, total) => (visible === total ? `共 ${total} 期` : `显示 ${visible} / ${total} 期`),
+    searchLabel: '搜索',
+    searchPlaceholder: '搜索标题、关键词或日期…',
+    dateFilterLabel: '日期',
+    allDatesOption: '全部日期',
+    rubricFilterLabel: '版块',
+    allRubricsOption: '全部版块',
+    resetFiltersLabel: '重置筛选',
+    noResultsHeading: '未找到匹配的期号',
+    noResultsBody: '存档中没有符合当前搜索词、日期和版块条件的报纸。',
+    rubricArticlesHeading: (rubricName) => `${rubricName} 版块报道`,
+    matchingArticlesHeading: '本期匹配报道',
+    openRubricLabel: '前往版块',
   },
   fr: {
     navLabel: 'Archives',
@@ -84,6 +271,20 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'Versions linguistiques',
     allArchiveLink: 'Ouvrir les archives complètes',
     issueCountLabel: (count) => `${count} ${count === 1 ? 'édition' : 'éditions'}`,
+    filteredCountLabel: (visible, total) =>
+      visible === total ? `${total} ${total === 1 ? 'édition' : 'éditions'}` : `${visible} sur ${total} éditions`,
+    searchLabel: 'Recherche',
+    searchPlaceholder: 'Rechercher un titre, mot-clé ou une date…',
+    dateFilterLabel: 'Date',
+    allDatesOption: 'Toutes les dates',
+    rubricFilterLabel: 'Rubrique',
+    allRubricsOption: 'Toutes les rubriques',
+    resetFiltersLabel: 'Réinitialiser',
+    noResultsHeading: 'Aucune édition correspondante',
+    noResultsBody: 'Aucune édition archivée ne correspond à cette combinaison de recherche, date et rubrique.',
+    rubricArticlesHeading: (rubricName) => `Articles dans ${rubricName}`,
+    matchingArticlesHeading: 'Articles correspondants dans cette édition',
+    openRubricLabel: 'Voir la rubrique',
   },
   es: {
     navLabel: 'Archivo',
@@ -93,8 +294,95 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     languagesLabel: 'Ediciones por idioma',
     allArchiveLink: 'Abrir archivo completo',
     issueCountLabel: (count) => `${count} ${count === 1 ? 'edición' : 'ediciones'}`,
+    filteredCountLabel: (visible, total) =>
+      visible === total ? `${total} ${total === 1 ? 'edición' : 'ediciones'}` : `${visible} de ${total} ediciones`,
+    searchLabel: 'Buscar',
+    searchPlaceholder: 'Buscar titular, palabra clave o fecha…',
+    dateFilterLabel: 'Fecha',
+    allDatesOption: 'Todas las fechas',
+    rubricFilterLabel: 'Sección',
+    allRubricsOption: 'Todas las secciones',
+    resetFiltersLabel: 'Restablecer filtros',
+    noResultsHeading: 'No se encontraron ediciones',
+    noResultsBody: 'No hay ediciones archivadas que coincidan con el término, la fecha y la sección seleccionados.',
+    rubricArticlesHeading: (rubricName) => `Artículos en ${rubricName}`,
+    matchingArticlesHeading: 'Artículos coincidentes en esta edición',
+    openRubricLabel: 'Ir a la sección',
   },
 };
+
+const MONTH_NAME_TO_NUMBER: Record<string, string> = {
+  januar: '01',
+  january: '01',
+  februar: '02',
+  february: '02',
+  märz: '03',
+  maerz: '03',
+  march: '03',
+  april: '04',
+  mai: '05',
+  may: '05',
+  juni: '06',
+  june: '06',
+  juli: '07',
+  july: '07',
+  august: '08',
+  september: '09',
+  oktober: '10',
+  october: '10',
+  november: '11',
+  dezember: '12',
+  december: '12',
+};
+
+/**
+ * Extracts a canonical `YYYY-MM-DD` ISO date from German/English date lines or ISO/dotted dates.
+ */
+export function parseIssueIsoDate(rawDate: string): string {
+  const cleaned = rawDate.trim();
+  if (!cleaned) return '';
+
+  const isoMatch = cleaned.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+
+  const dottedMatch = cleaned.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
+  if (dottedMatch) {
+    return `${dottedMatch[3]}-${dottedMatch[2].padStart(2, '0')}-${dottedMatch[1].padStart(2, '0')}`;
+  }
+
+  const namedMatch = cleaned.match(/\b(\d{1,2})\.?\s+([A-Za-zÄÖÜäöüß]+)\s+(\d{4})\b/);
+  if (namedMatch) {
+    const monthNum = MONTH_NAME_TO_NUMBER[namedMatch[2].toLowerCase()];
+    if (monthNum) {
+      return `${namedMatch[3]}-${monthNum}-${namedMatch[1].padStart(2, '0')}`;
+    }
+  }
+
+  return '';
+}
+
+export function getIssueIsoDate(issue: PublishedIssueEntry): string {
+  if (issue.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(issue.isoDate)) {
+    return issue.isoDate;
+  }
+  const fromDe = parseIssueIsoDate(issue.localized?.de?.dateLine ?? '');
+  if (fromDe) return fromDe;
+  return parseIssueIsoDate(issue.dateLine);
+}
+
+/**
+ * Formats a `YYYY-MM-DD` date cleanly for the date filter dropdown.
+ */
+export function formatIsoDateForDisplay(isoDate: string, lang: LangCode): string {
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return isoDate;
+  const [, year, month, day] = m;
+  if (lang === 'zh') return `${year}年${Number(month)}月${Number(day)}日`;
+  if (lang === 'en') return `${day}/${month}/${year}`;
+  return `${day}.${month}.${year}`;
+}
 
 /**
  * Fallback catalog used in the browser SPA and client-side HTML/ZIP export when disk scanning
@@ -104,16 +392,75 @@ export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
     issueNumber: 7,
     slug: 'ausgabe-7',
+    isoDate: '2026-12-19',
     dateLine: 'Samstag, 19. Dezember 2026',
     title: 'THAILAND AKTUELL — Ausgabe Nr. 7 · Samstag, 19. Dezember 2026',
     leadHeadline: 'Sanam Luang öffnet morgen das Königliche Krematorium – Kältefront drückt Temperaturen um sechs Grad',
-    photoCount: 0,
+    photoCount: 10,
     languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
     localized: {
       de: {
         issueLabel: 'Ausgabe Nr. 7',
         dateLine: 'Samstag, 19. Dezember 2026',
         leadHeadline: 'Sanam Luang öffnet morgen das Königliche Krematorium – Kältefront drückt Temperaturen um sechs Grad',
+        rubricHeadlines: {
+          ueberregional: [
+            'Sanam Luang öffnet morgen das Königliche Krematorium – Kältefront drückt Temperaturen um sechs Grad',
+            'SEC-Kommissar Pachara warnt: Strenge Einreisehürden bremsen Elektronik-Techniker aus',
+            '40 Millionen Baht noch offen: TAT erklärt Schlusszahlung für Tomorrowland Thailand',
+            'Euro bei 36,52 Baht, Brent über 90 Dollar: Weihnachtsurlaub und Expat-Rente unter Rechendruck',
+            'Arsen in Nordthailands Böden: Agrarministerium und UN-FAO starten Pilot-Sanierung auf 30 Feldern',
+          ],
+          bangkok: [
+            '17 bis 45 Baht für BTS und MRT: Experte Surachet warnt vor Fahrgast-Kollaps am 4. Januar',
+            'Feinstaub-Alarm über dem Chao Phraya: PM2.5-Werte steigen vor dem erhofften Kältefront-Wind',
+            'Cannabis-Extrakt in Schokoladenpapier: Polizei hebt Schmuggelring mit Ziel Brasilien aus',
+            'Rettung in letzter Minute in Bang Khun Thian: Ausgesetztes Neugeborenes überlebt',
+            'Countdown am Sanam Luang: Shuttlebusse und Schatten-Zelte für den 20. Dezember bereit',
+          ],
+          pattaya: [
+            'Nach 150.000 Tomorrowland-Fans: Pattaya rüstet für den großen Silvester-Ansturm',
+            '250 Baht für keine 300 Meter: Virales Video bringt Motorradtaxi-Fahrer vor die Polizei',
+            'Flaschenwurf im Livestream: Einwanderungsbehörde setzt russischen Influencer auf Schwarze Liste',
+            'Behörden prüfen Themen-Cafés und Nachtleben: Razzien für Tierschutz und Hotel-Sicherheit',
+            'Sauberes Trinkwasser für Nong Prue: Rotary Club Global Pattaya hilft Schulkindern',
+          ],
+          'koh-samui': [
+            'Schlag gegen illegale Ausländer-Jobs auf Samui und Phangan: „Tantra-Masseur“ festgenommen',
+            'Zwei bis drei Meter hohe Wellen im Golf: TMD warnt Fähren zwischen Samui, Phangan und Koh Tao',
+            'Milliardenprojekt Kreuzfahrt-Terminal: Samui prüft Balance zwischen Luxusgästen und Riffschutz',
+            'Volle Flieger, volle Fähren: Samui erlebt kräftigen Reiseansturm vor den Festtagen',
+            'Lehren aus der Trockenheit: Hotels auf Samui rüsten eigene Wasserreserven für 2027 auf',
+          ],
+          'koh-chang': [
+            'Brücke nach Koh Chang wieder auf dem Tisch: Schnellere Anreise gegen Angst vor dem Insel-Stau',
+            'Premier Anutin reist nach Trat: Streit um kambodschanischen Schlickdamm bei Grenzstein 73',
+            '26.000 Quadratkilometer im Golf: Verhandlungen über Meeresgrenzen und Gas nahe Koh Kood laufen weiter',
+            'DASTA-Masterplan für den Archipel: Moderne Infrastruktur und sanfter Tourismus für Koh Chang',
+            'Auffrischender Ostwind ab Montag: Fähren von Laem Ngop wappnen sich für die Festwoche',
+          ],
+          phuket: [
+            'Kippen aufsammeln statt wegfahren: Phuketer Hotelbesitzerin stellt Touristen im Netz bloß',
+            '628.000 Fluggäste erwartet: Flughafen Phuket fährt Sicherheit und Abfertigung hoch',
+            'Dengue-Warnung zur Hauptsaison: Gesundheitsbehörde meldet landesweit höchste Rate in Phuket',
+            'Giftige Dornenkronenseesterne vor Mai Khao: Taucher retten Korallenriffe vor dem Weihnachtsansturm',
+            'Rajadamnern-Muay-Thai und neue Diplomatie: Phuket baut Sport- und Wirtschaftsbrücken aus',
+          ],
+          'chiang-mai': [
+            'Gratis-E-Busse gegen den Winter-Smog: Chiang Mai testet „Smart Go Green Go“-Flotte',
+            'Blumenfestival und Sternennacht am Chiang Dao: Winterboom beschert dem Norden volle Häuser',
+            'Arsen im Kok- und Sai-Fluss: Minister Yodchanan bittet Chinas Botschafter um Hilfe',
+            'Bürger-Hackathons für saubere Luft: Chiang Mai baut eigene PM2.5-Sensoren vor der Brandsaison',
+            'Frostige Aussichten auf dem Doi Inthanon: Kältefront drückt Nachttemperaturen auf 14 Grad',
+          ],
+          isaan: [
+            'Kältefront trifft den Isaan zuerst: Temperaturen stürzen ab Sonntag um bis zu sechs Grad ab',
+            '2,5-Milliarden-Baht-Gartenbau-Expo in Udon Thani: TAT lockt Reisebusse für Smart Farming',
+            'Rotes Lotusmeer in voller Blüte: Talay Bua Daeng erlebt Ansturm der Frühaufsteher',
+            'Korat schaut genau nach Udon Thani: Lehren aus der Garten-Expo für die Weltausstellung 2029',
+            'Schienen- und Grenzboom über Nong Khai: Udon Thani behauptet Spitzenplatz im oberen Isaan',
+          ],
+        },
       },
       th: {
         issueLabel: 'ฉบับที่ 7',
@@ -150,6 +497,7 @@ export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
     issueNumber: 6,
     slug: 'ausgabe-6',
+    isoDate: '2026-12-17',
     dateLine: 'Donnerstag, 17. Dezember 2026',
     title: 'THAILAND AKTUELL — Ausgabe Nr. 6 · Donnerstag, 17. Dezember 2026',
     leadHeadline: 'Königliche Reliquien kehren in den Großen Palast zurück – Krematorium öffnet ab 20. Dezember',
@@ -160,6 +508,62 @@ export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
         issueLabel: 'Ausgabe Nr. 6',
         dateLine: 'Donnerstag, 17. Dezember 2026',
         leadHeadline: 'Königliche Reliquien kehren in den Großen Palast zurück – Krematorium öffnet ab 20. Dezember',
+        rubricHeadlines: {
+          ueberregional: [
+            'Königliche Reliquien kehren in den Großen Palast zurück – Krematorium öffnet ab 20. Dezember',
+            '2,1 Millionen Meth-Pillen im Kofferraum: Polizei stoppt Großschmuggler am Checkpoint Pu Kaeng',
+            'Erst orange Smog-Warnung, dann Kältewelle: TMD kündigt Temperatursturz ab 20. Dezember an',
+          ],
+          bangkok: [
+            '38 Minuten Stille im Herzen Bangkoks – und danach kehrt das Brummen der Millionenstadt zurück',
+            '42,4 Mikrogramm zum Frühstück: Bangkoks Luft springt am Donnerstagmorgen in die orange Warnstufe',
+            'Blechsalat nach dem Feiertag: Serienunfälle legen Bang Na-Trat, Pattanakan und Motorway 7 lahm',
+            'Beton wird grün: Bauverband TCA holt 48. IFAWPCA-Kongress nach 22 Jahren zurück nach Bangkok',
+            'Zwischen Khon-Tanz und Jahresendspurt: Wie Bangkok vom stillen Gedenken in die Weihnachtswoche wechselt',
+          ],
+          pattaya: [
+            'Livestream endet auf der Blacklist: Einwanderungspolizei schnappt russischen Streamer nach Pool-Villa-Eklat',
+            'Razzia im Luxus-Condo von Wong Amat: Zwei Festnahmen und vier rätselhafte Pässe',
+            'Stille Würde am Wat Chai Mongkhon: Über 100 Betriebe spendieren Speisen bei Pattayas Trauerfeier',
+            'Nachtdienst mit Herz: Touristenpolizei lotst verirrten US-Urlauber sicher zurück ins Resort',
+            'Dezibel-Debatte auf der Walking Street: Zwischen Hochsaison-Boom und dem Kampf um die Lautstärke',
+          ],
+          'koh-samui': [
+            'Grünes Licht fürs Inselparadies: Nationalpark Mu Ko Ang Thong nach 45 Tagen Monsunpause wieder offen',
+            'Neuer Hafen-Fahrplan für den Golf: Dritter Pier in Nathon ab Januar und Ausbaupläne für Koh Phangan',
+            'Umzug in Bangkok: Lomprayah verlegt Check-in und Bus-Drehkreuz für Golfinsel-Reisende nach Pinklao',
+            'Strenger Kurs vor dem Jahreswechsel: Behörden ziehen bei Overstay- und Arbeitskontrollen an',
+            'Monsun im Rückzug, Wellness im Aufwind: Was die „Treasure Islands“ jetzt bieten',
+          ],
+          'koh-chang': [
+            'Europäer füllen den Ost-Archipel: Über 70 Prozent der Wintergäste auf Koh Chang kommen aus Übersee',
+            'Zusatzschiffe ab Laem Ngop und Laem Sok: Fährbetreiber rüsten für die Weihnachtswoche auf',
+            'Ruhe als Luxusgut: Warum sich die Nachfrage nach der Nachbarinsel Koh Mak verdreifacht hat',
+            'Ruhige See, klare Sicht unter Wasser: Traumbedingungen für Schnorchler vor der frischen Brise',
+            '450-Baht-Einreisegebühr: Warum See- und Landreisende in Trat erst ein Jahr später zahlen',
+          ],
+          phuket: [
+            'Bremsversagen am Hang von Kata: Betonmischer rammt Blumenkübel und Van – neun Verletzte',
+            'Trauer vor Karon Beach: 325 Kilo schwerer Dugong ertrinkt qualvoll in Fischernetz',
+            'Ausnahmezustand in Cherng Talay: Einbahnstraßen und Parkverbote für das EDC Thailand 2026',
+            'Sandholzblüten an Phukets Tempeln – und nahtloser Übergang in die sonnige Weihnachtswoche',
+            'Tourismus-Einnahmen als Anker: Warum Phukets Vermietungsmarkt trotz Gegenwind stabil bleibt',
+          ],
+          'chiang-mai': [
+            'Flammen im Teakholzhaus von San Kamphaeng: Retter bergen 75-jährigen Ausländer und seine Ehefrau',
+            'Empörung über CCTV-Video in Chiang Mai: Ausländischer Gast schubst Restaurant-Mitarbeiter wegen Rechnung',
+            'Arsen-Messungen in vier Nordflüssen: DDPM gibt Entwarnung für alle 39 Trinkwasserwerke und Ernten',
+            'Über 1,1 Millionen Sandelholzblüten: Chiang Mais 25 Bezirke verneigen sich vor der Königinmutter',
+            'Blütenpracht bis Januar und Sternenhimmel über Chiang Dao: Nordthailands schönste Wochen',
+          ],
+          isaan: [
+            'Temperatursturz um bis zu sechs Grad: Der Isaan rüstet sich für die Kältewelle ab 20. Dezember',
+            'Goldener Triumph in Korat: Thailands U19-Futsal-Mädchen holen ASEAN-Titel mit 4:1 gegen Indonesien',
+            'Aufatmen für Korats Einkaufsmeile: The Mall Korat setzt Betrieb auch nach Januar 2027 regulär fort',
+            'Ochsenkarren statt Autobahn: Premiere des „Nai Hoi Lueat Isan“-Festivals begeistert in Khon Kaen',
+            'Lektionen aus Udon Thani: Was Korat schon jetzt von der laufenden Gartenbau-Expo lernt',
+          ],
+        },
       },
       th: {
         issueLabel: 'ฉบับที่ 6',
@@ -196,6 +600,7 @@ export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
     issueNumber: 5,
     slug: 'ausgabe-5',
+    isoDate: '2026-12-16',
     dateLine: 'Mittwoch, 16. Dezember 2026',
     title: 'THAILAND AKTUELL — Ausgabe Nr. 5 · Mittwoch, 16. Dezember 2026',
     leadHeadline: 'Historischer Abschied am Sanam Luang: Thailand geleitet Königinmutter Sirikit zur letzten Ruhe',
@@ -206,6 +611,64 @@ export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
         issueLabel: 'Ausgabe Nr. 5',
         dateLine: 'Mittwoch, 16. Dezember 2026',
         leadHeadline: 'Historischer Abschied am Sanam Luang: Thailand geleitet Königinmutter Sirikit zur letzten Ruhe',
+        rubricHeadlines: {
+          ueberregional: [
+            'Historischer Abschied am Sanam Luang: Thailand geleitet Königinmutter Sirikit zur letzten Ruhe',
+            '450 Baht für den Eintritt ins Paradies: Kabinett macht die Einreisegebühr endgültig amtlich',
+            'Elf Gebote fürs Smartphone: Verteidigungsministerium zieht Soldaten im Netz an die kurze Leine',
+            'NACC macht ernst gegen „Big Joke“: Ermittlungen wegen mutmaßlicher Vermögensverschleierung',
+            '„Fast Pass“ für drei Prozent Wachstum – und tödlicher E-Auto-Unfall auf der Phetkasem Road',
+          ],
+          bangkok: [
+            'Rattanakosin im Ausnahmezustand: 16 Straßen gesperrt, 93 Blüten-Pavillons in der Metropole',
+            'Kransturz an der Phahon Yothin Road: Drei Frauen auf Baustelle in Bang Khen verletzt',
+            'Flammen-Schock auf dem Expressway: Luxus-Sportwagen geht in Rauch auf – zwei Verletzte',
+            'Feinstaub-Gipfel über dem Chao Phraya: BMA setzt weiter auf Homeoffice und weniger Pendler',
+            'Stille Einkaufstempel, offene Schranken: Wie Bangkok den besonderen Mittwoch begeht',
+          ],
+          pattaya: [
+            'Sintflut zur Abendessenszeit: Seltenes Dezember-Gewitter setzt Pattaya unter Wasser',
+            'Verfolgungsjagd bis zur Third Road: Zehn Biker stellen ausländischen Autofahrer nach Crash',
+            'Fünf Milliarden Baht für die Region: TAT feiert Tomorrowland-Debüt und fixiert Termin 2027',
+            'Sozial-Offensive an der Beach Road – und freie Fahrt auf dem Motorway M7 am Feiertag',
+            'Riesen-Weihnachtsbären am Strand – und Ermittler klären schwere Kriminalfälle in Jomtien',
+          ],
+          'koh-samui': [
+            'Halbmond-Fieber und Weihnachts-Ansturm: Fähren und Flüge zu den Golfinseln am Limit',
+            'Töne aus Kuala Lumpur: Malaysias Premier äußert Sicherheitsbedenken zu Süd-Inseln',
+            'Vertrauen ins Tropengeschäft: Centara baut Hotel-Portfolio auf Koh Samui aus',
+            'Nathon Pier, Kreuzfahrtterminal und Wasserversorgung: Samuis große Zukunftsbaustellen',
+            'Strohmann-Firmen im Visier: Provinz Surat Thani zieht auf Samui und Phangan die Zügel an',
+          ],
+          'koh-chang': [
+            'Über 90 Prozent Auslastung: Koh Chang, Koh Kood und Koh Mak steuern auf Rekord-Weihnachten zu',
+            'Die geplante Brücke nach Koh Chang: Zwischen Fährstau-Frust und Sorge um das grüne Idyll',
+            'Klare Entwarnung für Urlauber: Koh Chang und Koh Kood ruhig und im vollen Normalbetrieb',
+            'Stille Würde unter Palmen: Tempel-Zeremonien und gedämpfte Abende am White Sand Beach',
+            'Ranger im Einsatz: Korallenschutz und strengere Bootsregeln rund um Koh Rang',
+          ],
+          phuket: [
+            'Stiller Abschied am Wat Chalong – und Flughafen Phuket rüstet sich für 628.000 Passagiere',
+            'Mietroller im Meer von Patong: Video von drei Touristen sorgt für Kopfschütteln und Polizei-Appell',
+            '200-Millionen-Baht-Betrug: Polizei fasst gesuchte Geschäftsfrau im Luxushotel in Cherng Talay',
+            'Justizprüfung in Chalong, Yacht-Todesfall und Badeunglück vor den Similan-Inseln',
+            'Hunderte künstliche Riffe für die Andamanensee – und neue Impulse für Phuket und Indonesien',
+          ],
+          'chiang-mai': [
+            '650 Angehörige aus sieben Bergvölkern erweisen der „Mutter des Landes“ in Chiang Mai die letzte Ehre',
+            'Vergiftete Flüsse aus Myanmar: Abgeordneter fordert Kläranlagen über Mekong-Sonderfonds',
+            'Razzia in Hai Ya: Polizei zerschlägt Drei-Millionen-Baht-Strohmann-Netzwerk',
+            'Rückführung über Chiang Rai: 27 Thais aus Scam-Zentren in Laos befreit',
+            '14 Grad am Morgen, Nebel über dem Doi Inthanon: Chiang Mai holt die Strickjacken raus',
+          ],
+          isaan: [
+            '900 Jahre alter Khmer-Schatz entdeckt: Archäologen bergen Baphuon-Skulptur am Ku Prasat Hin Sai',
+            'Horticultural Expo 2026: Zusätzliches Budget für Schatten, Shuttlebusse und AIPH-Standards',
+            'Nach dem tödlichen Bus-Crash von Khon Kaen: Schärfere Bremsen-Checks auf der Mittraphap Road',
+            'Trockene Winterbrise, steigender Staub: Gesundheitsministerium warnt im oberen Isaan vor PM2.5',
+            'Trauerpavillons am Thung Si Mueang – und eindringliche Warnung nach Job-Falle in Buriram',
+          ],
+        },
       },
       th: {
         issueLabel: 'ฉบับที่ 5',
@@ -266,17 +729,137 @@ export function getLocalizedIssueSummary(
   lang: LangCode
 ): LocalizedIssueSummary {
   const fromIssue = issue.localized?.[lang];
-  if (fromIssue) return fromIssue;
-
   const fallbackMatch = PUBLISHED_ISSUES_FALLBACK.find((f) => f.slug === issue.slug);
   const fromFallback = fallbackMatch?.localized?.[lang];
-  if (fromFallback) return fromFallback;
+  const fallbackDeRubrics = fallbackMatch?.localized?.de?.rubricHeadlines;
+
+  if (fromIssue) {
+    return {
+      ...fromIssue,
+      rubricHeadlines: fromIssue.rubricHeadlines ?? fromFallback?.rubricHeadlines ?? fallbackDeRubrics,
+    };
+  }
+
+  if (fromFallback) {
+    return {
+      ...fromFallback,
+      rubricHeadlines: fromFallback.rubricHeadlines ?? fallbackDeRubrics,
+    };
+  }
 
   return {
     issueLabel: formatLocalizedIssueNumber(issue.issueNumber, lang),
     dateLine: issue.dateLine,
     leadHeadline: issue.leadHeadline,
+    rubricHeadlines: issue.localized?.de?.rubricHeadlines ?? fallbackDeRubrics,
   };
+}
+
+/**
+ * Pure search & filter engine for archived issues across date, rubric, and free-text query.
+ * Supports multi-word AND search across issue metadata, dates, rubric titles, and per-rubric headlines.
+ */
+export function filterPublishedIssues(
+  issues: PublishedIssueEntry[],
+  lang: LangCode,
+  criteria: ArchiveFilterCriteria = {}
+): FilteredArchiveMatch[] {
+  const rawQuery = (criteria.query ?? '').trim().toLowerCase();
+  const tokens = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+  const selectedIsoDate = (criteria.isoDate ?? '').trim();
+  const selectedRubric = (criteria.rubric ?? '').trim() as RubricId | '';
+  const rubricLabels = ARCHIVE_RUBRIC_LABELS[lang];
+  const deRubricLabels = ARCHIVE_RUBRIC_LABELS.de;
+
+  const matches: FilteredArchiveMatch[] = [];
+
+  for (const issue of issues) {
+    const summary = getLocalizedIssueSummary(issue, lang);
+    const isoDate = getIssueIsoDate(issue);
+
+    if (selectedIsoDate && isoDate !== selectedIsoDate) {
+      continue;
+    }
+
+    const rubricMap = summary.rubricHeadlines ?? {};
+    const targetRubrics: RubricId[] = selectedRubric ? [selectedRubric] : ARCHIVE_RUBRIC_IDS;
+
+    const matchedArticles: ArchiveMatchedArticle[] = [];
+
+    if (selectedRubric) {
+      const headlines = rubricMap[selectedRubric] ?? [];
+      if (tokens.length === 0) {
+        for (const headline of headlines) {
+          matchedArticles.push({ rubricId: selectedRubric, headline });
+        }
+      } else {
+        const rubricNameLower = `${rubricLabels[selectedRubric]} ${deRubricLabels[selectedRubric]}`.toLowerCase();
+        const metaCorpus = [
+          summary.issueLabel,
+          summary.dateLine,
+          issue.dateLine,
+          isoDate,
+          formatIsoDateForDisplay(isoDate, lang),
+          rubricNameLower,
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        for (const headline of headlines) {
+          const articleCorpus = `${headline.toLowerCase()} ${metaCorpus}`;
+          if (tokens.every((t) => articleCorpus.includes(t))) {
+            matchedArticles.push({ rubricId: selectedRubric, headline });
+          }
+        }
+
+        if (matchedArticles.length === 0) {
+          continue;
+        }
+      }
+    } else if (tokens.length > 0) {
+      const metaCorpus = [
+        summary.issueLabel,
+        summary.dateLine,
+        issue.dateLine,
+        isoDate,
+        formatIsoDateForDisplay(isoDate, lang),
+        summary.leadHeadline,
+        issue.leadHeadline,
+        `ausgabe ${issue.issueNumber}`,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      for (const rId of targetRubrics) {
+        const headlines = rubricMap[rId] ?? [];
+        const rName = `${rubricLabels[rId]} ${deRubricLabels[rId]}`.toLowerCase();
+        for (const headline of headlines) {
+          const articleCorpus = `${headline.toLowerCase()} ${rName}`;
+          if (tokens.every((t) => articleCorpus.includes(t))) {
+            matchedArticles.push({ rubricId: rId, headline });
+          }
+        }
+      }
+
+      const combinedCorpus = `${metaCorpus} ${targetRubrics
+        .map((rId) => `${rubricLabels[rId]} ${(rubricMap[rId] ?? []).join(' ')}`)
+        .join(' ')
+        .toLowerCase()}`;
+
+      if (matchedArticles.length === 0 && !tokens.every((t) => combinedCorpus.includes(t))) {
+        continue;
+      }
+    }
+
+    matches.push({
+      issue,
+      summary,
+      isoDate,
+      matchedArticles,
+    });
+  }
+
+  return matches;
 }
 
 /**
@@ -290,30 +873,32 @@ export function resolveIssueHref(
   issueSlug: string,
   targetLang: LangCode,
   context: ArchiveLinkContext,
-  currentIssueSlug: string = CURRENT_ISSUE_SLUG
+  currentIssueSlug: string = CURRENT_ISSUE_SLUG,
+  rubricHash?: RubricId | ''
 ): string {
   const safeSlug = encodeURIComponent(issueSlug);
   const filename = `thailand-aktuell-${targetLang}.html`;
+  const hash = rubricHash ? `#${rubricHash}` : '';
 
   if (context === 'archive-issue') {
     if (issueSlug === currentIssueSlug) {
-      return filename;
+      return `${filename}${hash}`;
     }
-    return `../${safeSlug}/${filename}`;
+    return `../${safeSlug}/${filename}${hash}`;
   }
 
   if (context === 'root-static') {
     if (issueSlug === currentIssueSlug) {
-      return filename;
+      return `${filename}${hash}`;
     }
-    return `ausgaben/${safeSlug}/${filename}`;
+    return `ausgaben/${safeSlug}/${filename}${hash}`;
   }
 
   // SPA context
   if (issueSlug === currentIssueSlug) {
-    return `/${targetLang}.html`;
+    return `/${targetLang}.html${hash}`;
   }
-  return `/ausgaben/${safeSlug}/${filename}`;
+  return `/ausgaben/${safeSlug}/${filename}${hash}`;
 }
 
 export function resolveArchiveOverviewHref(context: ArchiveLinkContext): string {

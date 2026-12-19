@@ -122,6 +122,23 @@
     .archive-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .archive-all-link { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); text-underline-offset:4px; }
     .archive-all-link:hover { color:var(--ink); }
+    .archive-filter-bar { display:grid; grid-template-columns:1.5fr 1fr 1fr auto; gap:10px; align-items:end; padding:14px 16px; margin-bottom:16px; background:var(--tint); border:1px solid var(--rule); border-top:2px solid var(--ink); font-family:system-ui,sans-serif; }
+    .archive-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .archive-filter-field label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); }
+    .archive-filter-field input, .archive-filter-field select { width:100%; padding:8px 10px; font-family:system-ui,sans-serif; font-size:13px; color:var(--ink); background:var(--paper); border:1px solid #9A9184; }
+    .archive-filter-field input:focus, .archive-filter-field select:focus { outline:none; border-color:var(--accent); }
+    .archive-filter-reset { padding:8px 12px; font-family:system-ui,sans-serif; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--ink); cursor:pointer; white-space:nowrap; }
+    .archive-filter-reset:hover { background:var(--ink); color:var(--paper); }
+    .archive-matches { margin:0 0 14px; padding:10px 14px; background:var(--paper); border-left:3px solid var(--accent); }
+    .archive-matches-title { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); margin:0 0 6px; }
+    .archive-matches ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+    .archive-matches li { font-size:13px; line-height:1.4; }
+    .archive-matches a { color:var(--ink); text-decoration:none; }
+    .archive-matches a:hover { color:var(--accent); text-decoration:underline; }
+    .archive-match-rubric { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:6px; }
+    .archive-empty { padding:26px 20px; text-align:center; }
+    .archive-empty h3 { font-family:'Playfair Display',serif; font-size:18px; margin:0 0 6px; }
+    .archive-empty p { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
     .archive-list { border:1px solid var(--rule); background:#F3EFE6; }
     .archive-item { padding:16px 20px; border-bottom:1px solid var(--rule); }
     .archive-item:last-child { border-bottom:0; }
@@ -214,7 +231,7 @@
     .footer-lang-link.is-active { font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
     .footer-flag-img { width:14px; height:10px; display:block; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
     @media (max-width: 960px) {
-      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid { grid-template-columns:1fr; }
+      .broadsheet-grid, .markets-cols, .media-satire-row, .privacy-grid, .impressum-grid, .archive-filter-bar { grid-template-columns:1fr; }
       .markets-col { padding:14px 0 0; border-left:0; border-top:1px solid var(--rule); }
       .markets-col:first-child { padding-top:0; border-top:0; }
       .article.span-2 { grid-column:span 1; }
@@ -1445,13 +1462,43 @@
           <p class="archive-sub">รวมทุกฉบับของ THAILAND AKTUELL พร้อมลิงก์อ่านตรงครบทั้ง 7 ภาษา</p>
         </div>
         <div class="archive-head-right">
-          <span class="meta-mono">3 ฉบับ</span>
+          <span class="meta-mono" data-archive-count="true">3 ฉบับ</span>
           <a href="ausgaben/archiv.html" class="archive-all-link no-print">เปิดคลังฉบับทั้งหมด →</a>
         </div>
       </div>
+      <div class="archive-filter-bar no-print" role="search" aria-label="ค้นหา">
+        <div class="archive-filter-field">
+          <label for="static-archive-search">ค้นหา</label>
+          <input id="static-archive-search" type="search" data-archive-search="true" placeholder="ค้นหาพาดหัว คำสำคัญ หรือวันที่…" />
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-date">วันที่</label>
+          <select id="static-archive-date" data-archive-date-filter="true">
+            <option value="">ทุกวันที่</option>
+            <option value="2026-12-19">19.12.2026</option>
+            <option value="2026-12-17">17.12.2026</option>
+            <option value="2026-12-16">16.12.2026</option>
+          </select>
+        </div>
+        <div class="archive-filter-field">
+          <label for="static-archive-rubric">หมวดข่าว</label>
+          <select id="static-archive-rubric" data-archive-rubric-filter="true">
+            <option value="">ทุกหมวดข่าว</option>
+            <option value="ueberregional">ข่าวทั่วประเทศไทย</option>
+            <option value="bangkok">กรุงเทพมหานคร</option>
+            <option value="pattaya">พัทยา</option>
+            <option value="koh-samui">เกาะสมุย</option>
+            <option value="koh-chang">เกาะช้าง</option>
+            <option value="phuket">ภูเก็ต</option>
+            <option value="chiang-mai">เชียงใหม่</option>
+            <option value="isaan">ภาคอีสาน</option>
+          </select>
+        </div>
+        <button type="button" class="archive-filter-reset" data-archive-reset="true" style="display:none">ล้างตัวกรอง</button>
+      </div>
       <div class="archive-list">
         
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-7" data-archive-date="2026-12-19">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">ฉบับที่ 7</span>
@@ -1460,20 +1507,21 @@
             </div>
             <span class="archive-current-tag">ฉบับปัจจุบัน</span>
           </div>
-          <h3 class="archive-item-title"><a href="thailand-aktuell-th.html">ท้องสนามหลวงพร้อมเปิดให้ประชาชนเข้าชมพระเมรุมาศพรุ่งนี้ – มวลอากาศเย็นจ่อกดอุณหภูมิลดฮวบ 6 องศา</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="thailand-aktuell-th.html" href="thailand-aktuell-th.html">ท้องสนามหลวงพร้อมเปิดให้ประชาชนเข้าชมพระเมรุมาศพรุ่งนี้ – มวลอากาศเย็นจ่อกดอุณหภูมิลดฮวบ 6 องศา</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">ฉบับภาษาต่าง ๆ:</span>
-            <a href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active" aria-current="page"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-6" data-archive-date="2026-12-17">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">ฉบับที่ 6</span>
@@ -1482,20 +1530,21 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="ausgaben/ausgabe-6/thailand-aktuell-th.html">อัญเชิญพระบรมอัฐิและพระบรมราชสรีรางคารกลับสู่พระบรมมหาราชวัง — เตรียมเปิดให้ประชาชนเข้าชมพระเมรุมาศ 20 ธ.ค. นี้</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-th.html" href="ausgaben/ausgabe-6/thailand-aktuell-th.html">อัญเชิญพระบรมอัฐิและพระบรมราชสรีรางคารกลับสู่พระบรมมหาราชวัง — เตรียมเปิดให้ประชาชนเข้าชมพระเมรุมาศ 20 ธ.ค. นี้</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">ฉบับภาษาต่าง ๆ:</span>
-            <a href="ausgaben/ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="ausgaben/ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="ausgaben/ausgabe-6/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="ausgaben/ausgabe-6/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-6/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
 
-        <article class="archive-item">
+        <article class="archive-item" data-archive-slug="ausgabe-5" data-archive-date="2026-12-16">
           <div class="archive-item-meta">
             <div class="archive-item-meta-left">
               <span class="archive-issue-num">ฉบับที่ 5</span>
@@ -1504,18 +1553,24 @@
             </div>
             
           </div>
-          <h3 class="archive-item-title"><a href="ausgaben/ausgabe-5/thailand-aktuell-th.html">ประวัติศาสตร์ ณ ท้องสนามหลวง: พสกนิกรทั่วไทยน้อมส่งเสด็จสมเด็จพระบรมราชชนนีพันปีหลวงสู่สวรรคาลัย</a></h3>
+          <h3 class="archive-item-title"><a data-archive-primary-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-th.html" href="ausgaben/ausgabe-5/thailand-aktuell-th.html">ประวัติศาสตร์ ณ ท้องสนามหลวง: พสกนิกรทั่วไทยน้อมส่งเสด็จสมเด็จพระบรมราชชนนีพันปีหลวงสู่สวรรคาลัย</a></h3>
+          <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
           <div class="archive-lang-row no-print">
             <span class="archive-lang-label">ฉบับภาษาต่าง ๆ:</span>
-            <a href="ausgaben/ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
-              <a href="ausgaben/ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
+            <a href="ausgaben/ausgabe-5/thailand-aktuell-de.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-de.html" hreflang="de" class="archive-lang-link"><img src="img/flag-de.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Deutsch</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-th.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-th.html" hreflang="th" class="archive-lang-link is-active"><img src="img/flag-th.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>ไทย</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-en.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-en.html" hreflang="en" class="archive-lang-link"><img src="img/flag-en.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>English</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-ru.html" hreflang="ru" class="archive-lang-link"><img src="img/flag-ru.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Русский</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-zh.html" hreflang="zh-CN" class="archive-lang-link"><img src="img/flag-zh.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>中文</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-fr.html" hreflang="fr" class="archive-lang-link"><img src="img/flag-fr.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Français</span></a>
+              <a href="ausgaben/ausgabe-5/thailand-aktuell-es.html" data-archive-lang-link="true" data-base-href="ausgaben/ausgabe-5/thailand-aktuell-es.html" hreflang="es" class="archive-lang-link"><img src="img/flag-es.svg" alt="" class="archive-flag-img" width="16" height="11" /><span>Español</span></a>
           </div>
         </article>
+        <div class="archive-empty" data-archive-empty="true" style="display:none">
+          <h3>ไม่พบฉบับที่ตรงกับเงื่อนไข</h3>
+          <p>ไม่มีฉบับย้อนหลังที่ตรงกับคำค้นหา วันที่ หรือหมวดข่าวที่เลือก</p>
+          <button type="button" class="archive-filter-reset" data-archive-reset="true">ล้างตัวกรอง</button>
+        </div>
       </div>
     </section>
 
@@ -1691,6 +1746,10 @@
       var EMBEDDED_MEDIA = {"photo_nat_cremation":"img/photo_nat_cremation.jpg","photo_nat_tourism_fee":"img/photo_nat_tourism_fee.jpg","photo_bkk_rattanakosin":"img/photo_bkk_rattanakosin.jpg","photo_bkk_ferry":"img/photo_bkk_ferry.jpg","photo_pty_tomorrowland":"img/photo_pty_tomorrowland.jpg","photo_samui_pier":"img/photo_samui_pier.jpg","photo_chang_bay":"img/photo_chang_bay.jpg","photo_phuket_traffic":"img/photo_phuket_traffic.jpg","photo_cm_doitung":"img/photo_cm_doitung.jpg","photo_isaan_expo":"img/photo_isaan_expo.jpg"};
       var EMBEDDED_VIDEO = "img/video_ueberregional.mp4";
       var CONSENT_TEXT = {"notSet":"ยังไม่ได้เลือก (เปิดใช้เฉพาะส่วนที่จำเป็น)","necessaryOnly":"เฉพาะส่วนที่จำเป็นทางเทคนิค","allAccepted":"ยอมรับทุกหมวดหมู่แล้ว","custom":"บันทึกการตั้งค่าแบบกำหนดเองแล้ว","videoGateTitle":"วิดีโอภายนอกถูกบล็อกเพื่อความเป็นส่วนตัว","videoGateBody":"การโหลดวิดีโอนี้จะเชื่อมต่อไปยังผู้ให้บริการภายนอก (YouTube/Vimeo) และส่งหมายเลข IP ของท่าน","videoGateAllowButton":"อนุญาตสื่อภายนอกและโหลดวิดีโอ","cookieSettingsButton":"ตั้งค่าคุกกี้","videoHeading":"รายงานวิดีโอจากกองบรรณาธิการ"};
+      var ARCHIVE_ISSUES = [{"slug":"ausgabe-7","issueNumber":7,"issueLabel":"ฉบับที่ 7","dateLine":"วันเสาร์ที่ 19 ธันวาคม 2569","isoDate":"2026-12-19","displayDate":"19.12.2026","leadHeadline":"ท้องสนามหลวงพร้อมเปิดให้ประชาชนเข้าชมพระเมรุมาศพรุ่งนี้ – มวลอากาศเย็นจ่อกดอุณหภูมิลดฮวบ 6 องศา","hrefBase":"thailand-aktuell-th.html","rubricHeadlines":{"ueberregional":["ท้องสนามหลวงพร้อมเปิดให้ประชาชนเข้าชมพระเมรุมาศพรุ่งนี้ – มวลอากาศเย็นจ่อกดอุณหภูมิลดฮวบ 6 องศา","กรรมการ ก.ล.ต. พชร เตือนมาตรการ ตม. เข้มงวดเกินพอดี สกัดช่างเทคนิคอิเล็กทรอนิกส์จีน-ไต้หวัน","ค้างจ่ายอีก 40 ล้านบาท: ททท. แจงงวดสุดท้ายเทศกาล Tomorrowland Thailand ท่ามกลางกระแสตรวจสอบงบ","ยูโรแตะ 36.52 บาท น้ำมันเบรนท์ทะลุ 90 ดอลลาร์: นักท่องเที่ยวยุโรปและผู้เกษียณต้องรัดเข็มขัดรับเทศกาล","สารหนูในดินภาคเหนือ: กระทรวงเกษตรฯ ผนึก FAO แห่งสหประชาชาตินำร่องฟื้นฟูพื้นที่เพาะปลูก 30 แห่ง"],"bangkok":["เพดานค่าโดยสาร 17–45 บาท BTS-MRT: “สุรเชษฐ์” เตือนเสี่ยงผู้โดยสารล้นชานชาลา 4 มกราคม","ฝุ่น PM2.5 เหนือเจ้าพระยากลับมาพุ่งเกินเกณฑ์ กทม. แนะสวมหน้ากากและรอลมหนาวช่วยพัดคลาย","ซุกสารสกัดกัญชาในห่อช็อกโกแลต: ตำรวจนครบาลทลายแก๊งลักลอบส่งออกไปบราซิล","ช่วยชีวิตเฉียดฉิวในบางขุนเทียน: ทารกแรกเกิดถูกทิ้งในถังขยะรอดปลอดภัย ตำรวจตามรวบแม่ใน 2.5 ชั่วโมง","นับถอยหลังสนามหลวง: รถชัทเทิลบัสฟรีและเต็นท์กันแดดพร้อมรับคลื่นประชาชน 20 ธันวาคม"],"pattaya":["หลังต้อนรับแฟน Tomorrowland 1.5 แสนคน: พัทยาเดินเครื่องแผนจราจรและความปลอดภัยรับศึกเคาท์ดาวน์ปีใหม่","ฟันค่าโดยสาร 250 บาทระยะไม่ถึง 300 เมตร: คลิปไวรัลส่งวินมอเตอร์ไซค์พัทยาถึงโรงพัก","ปาขวดใส่หน้ากลางไลฟ์สด: ตม. ขึ้นแบล็กลิสต์เตรียมผลักดันสตรีมเมอร์ชาวรัสเซียออกนอกประเทศ","ตรวจเข้มคาเฟ่สัตว์และโรงแรมพัทยา: คุมมาตรฐานสวัสดิภาพสัตว์พร้อมรวบผู้ต้องสงสัยลักทรัพย์ 2,000 ดอลลาร์","น้ำดื่มสะอาดเพื่อเด็กหนองปรือ: สโมสรโรตารี โกลบอล พัทยา มอบระบบกรองน้ำทันสมัยให้โรงเรียนท้องถิ่น"],"koh-samui":["กวาดล้างต่างชาติแย่งอาชีพบนสมุย-พะงัน: รวบ “หมอนวดตันตระ” ชาวรัสเซียลักลอบทำงานไร้ใบอนุญาต","คลื่นอ่าวไทยสูง 2–3 เมตร: กรมอุตุฯ เตือนเรือเฟอร์รีสายสมุย-พะงัน-เกาะเต่า ระวังลมมรสุมแรง","โครงการท่าเรือสำราญหลายพันล้าน: สมุยชั่งน้ำหนักระหว่างนักท่องเที่ยวกำลังซื้อสูงกับการอนุรักษ์แนวปะการัง","เที่ยวบินแน่น เฟอร์รีเต็ม: เกาะสมุยรับคลื่นนักท่องเที่ยวต่างชาติคึกคักก่อนสัปดาห์คริสต์มาส","บทเรียนจากวิกฤตภัยแล้ง: โรงแรมสมุยเร่งขยายอ่างเก็บน้ำและระบบสำรองรับมือปี 2570"],"koh-chang":["สะพานข้ามเกาะช้างกลับมาบนโต๊ะเจรจาอีกครั้ง: ฝันเดินทางเร็วปะทะความกังวลรถติดล้นเกาะ","นายกฯ อนุทิน ลงพื้นที่ตราด: ปมเขื่อนดักตะกอนฝั่งกัมพูชาใกล้หลักเขต 73 ซัดชายฝั่งไทยหายหลายพันตารางเมตร","พื้นที่ทับซ้อน 26,000 ตร.กม. ในอ่าวไทย: การเจรจาเขตแดนทางทะเลและก๊าซใกล้เกาะกูดเดินหน้าต่อสู่ต้นปี 2570","แผนแม่บท อพท. เพื่อหมู่เกาะช้าง: ยกระดับท่าเรือสะอาดและมาตรฐานท่องเที่ยวคาร์บอนต่ำ","ลมตะวันออกแรงขึ้นวันจันทร์: ท่าเรือเฟอร์รีแหลมงอบเตรียมรับคิวรถยาวช่วงสัปดาห์คริสต์มาส"],"phuket":["เก็บก้นบุหรี่ก่อนขึ้นรถ: เจ้าของโรงแรมภูเก็ตดังชั่วข้ามคืนหลังสั่งนักท่องเที่ยวลงมาเก็บขยะ","คาดผู้โดยสารทะลุ 628,000 คน: สนามบินภูเก็ตเสริมกำลังรักษาความปลอดภัยและจุดตรวจรับช่วงเทศกาล","เตือนภัยไข้เลือดออกช่วงไฮซีซัน: กรมควบคุมโรคเผยภูเก็ตมีอัตราป่วยสูงสุดของประเทศ","ดาวมงกุฎหนามมีพิษบุกหน้าหาดไม้ขาว: ทีมนักประดาน้ำเร่งเก็บกู้ปกป้องแนวปะการังก่อนคริสต์มาส","เวทีมวยราชดำเนินเล็งขยายสู่ภูเก็ตควบคู่กระชับสัมพันธ์อินโดนีเซีย: เสริมแกร่งเมืองกีฬาและเศรษฐกิจภูมิภาค"],"chiang-mai":["รถเมล์ไฟฟ้าฟรีสู้ฝุ่นหน้าหนาว: เชียงใหม่เริ่มทดลองเดินรถ “Smart Go Green Go” กว่า 34 คัน","เทศกาลดอกไม้และคืนดูดาวเชียงดาว: ลมหนาวดันการท่องเที่ยวเชียงใหม่คึกคักเต็มทุกพื้นที่","สารหนูในแม่น้ำกกและแม่น้ำสาย: รมว. อว. ยอดชนัน หารือทูตจีนขอร่วมมือตรวจสอบเหมืองฝั่งเมียนมา","แฮกกาธอนอากาศสะอาดเชียงใหม่: ชาวเมืองรวมพลังประกอบเซนเซอร์ PM2.5 ใช้เองก่อนฤดูเผา","ลุ้นเหมยขาบบนดอยอินทนนท์: ลมหนาวระลอกใหม่กดอุณหภูมิเชียงใหม่แตะ 14 องศาตั้งแต่วันอาทิตย์"],"isaan":["ลมหนาวจ่อถล่มอีสานก่อนใคร: อุณหภูมิลดฮวบสูงสุด 6 องศาแตะ 13 องศาตั้งแต่วันอาทิตย์","มหกรรมพืชสวนโลกอุดรธานี 2.5 พันล้านบาท: ททท. อัดแคมเปญรถทัวร์ดันเกษตรอัจฉริยะและเวลเนส","ทะเลบัวแดงบานสะพรั่งรับลมหนาว: นักท่องเที่ยวแห่ล่องเรือหนองหานอุดรธานีตั้งแต่ก่อนฟ้าสาง","โคราชจับตาอุดรธานีไม่กะพริบ: ถอดบทเรียนมหกรรมพืชสวนโลกเตรียมพร้อมงานใหญ่ปี 2572","บูมรถไฟและข้ามแดนผ่านหนองคาย: อุดรธานีครองแชมป์ท่องเที่ยวอีสานตอนบนต่อเนื่อง"]}},{"slug":"ausgabe-6","issueNumber":6,"issueLabel":"ฉบับที่ 6","dateLine":"วันพฤหัสบดีที่ 17 ธันวาคม 2569","isoDate":"2026-12-17","displayDate":"17.12.2026","leadHeadline":"อัญเชิญพระบรมอัฐิและพระบรมราชสรีรางคารกลับสู่พระบรมมหาราชวัง — เตรียมเปิดให้ประชาชนเข้าชมพระเมรุมาศ 20 ธ.ค. นี้","hrefBase":"ausgaben/ausgabe-6/thailand-aktuell-th.html","rubricHeadlines":{"ueberregional":["อัญเชิญพระบรมอัฐิและพระบรมราชสรีรางคารกลับสู่พระบรมมหาราชวัง — เตรียมเปิดให้ประชาชนเข้าชมพระเมรุมาศ 20 ธ.ค. นี้","ไทยจ่อออกกฎบังคับแพลตฟอร์มอีคอมเมิร์ซแจ้งล่วงหน้า 180 วันก่อนขึ้นค่าธรรมเนียม — ฮือฮาเจ้าหญิงสิริวัณณวรีทรงลบ ChatGPT","ธปท. คงดอกเบี้ยนโยบายที่ 1.00% ท่ามกลางเศรษฐกิจรูปตัว K — ท่องเที่ยวโกย 1.5 ล้านล้านแต่หนี้ครัวเรือนยังถ่วง","สกัดจับยาบ้าล็อตมหึมา 2.1 ล้านเม็ดที่ด่านตรวจปูแกง เชียงราย — รวบหนุ่มสงขลาวัย 36 ปีขณะลำเลียงลงใต้","เตือนฝุ่น PM2.5 พุ่งช่วง 18–20 ธ.ค. ก่อนมวลอากาศเย็นกำลังแรงบุกไทยทำอีสานอุณหภูมิฮวบ 4–6 องศา"],"bangkok":["38 นาทีแห่งความสงบงันรอบเกาะรัตนโกสินทร์ ก่อนกรุงเทพฯ ทยอยคืนสู่จังหวะทำงานปกติพร้อมรับวันเปิดชมพระเมรุมาศ","เช้าวันทำงานค่าฝุ่นแดงส้ม! เฉลี่ย PM2.5 กรุงเทพฯ พุ่งแตะ 42.4 มคก./ลบ.ม. เกินเกณฑ์มาตรฐาน","เปิดงานวันแรกจราจรกรุงอัมพาตหลายจุด! รถชนซ้ำซ้อนบนบางนา-ตราด พัฒนาการ และมอเตอร์เวย์สาย 7","หวนคืนกรุงเทพฯ ในรอบ 22 ปี! สมาคมอุตสาหกรรมก่อสร้างไทยเป็นเจ้าภาพประชุมใหญ่ IFAWPCA ครั้งที่ 48 ชูธงก่อสร้างสีเขียว","จากมหรสพโขนและหนังใหญ่กลางสนามหลวง สู่โค้งสุดท้ายเทศกาลปีใหม่: ททท. เร่งเครื่องรับทัพนักท่องเที่ยวจีน-ยุโรป"],"pattaya":["ปิดฉากสายป่วน! ตม. บุกรวบสตรีมเมอร์รัสเซียใกล้สุวรรณภูมิขึ้นแบล็กลิสต์ หลังไลฟ์สดปาขวดวุ่นในพูลวิลล่าพัทยา","ตม. ชลบุรี บุกค้นคอนโดหรูย่านวงศ์อมาตย์ รวบสองชายชาวจีนอยู่เกินกำหนดพร้อมพาสปอร์ต 4 เล่มเข้าออกกัมพูชาถี่","อิ่มบุญทั่วพัทยา! กว่า 100 ร้านค้า-โรงแรมตั้งโรงทานแจกอาหารฟรีแน่นวัดชัยมงคล พระอารามหลวง","ตำรวจท่องเที่ยวพัทยาดูแลอบอุ่น พานักท่องเที่ยวอเมริกันหลงทางกลับส่งถึงโรงแรมอย่างปลอดภัย","ถกเดือดปมระดับเสียงวอล์กกิ้งสตรีท ท่ามกลางยอดเข้าพักโรงแรมพัทยาตั้งแต่เกลือ-นาเกลือถึงจอมเทียนพุ่งใกล้เต็ม"],"koh-samui":["เปิดม่านสวรรค์อ่าวไทย! อุทยานแห่งชาติหมู่เกาะอ่างทองเปิดรับนักท่องเที่ยวอีกครั้งหลังปิดฟื้นฟูมรสุม 45 วัน","คมนาคมเดินหน้าบิ๊กโปรเจกต์ท่าเรืออ่าวไทย: ท่าเทียบเรือหน้าทอนแห่งที่ 3 เริ่ม ม.ค. 2570 พร้อมดันท่าเรือครุยส์ 1.21 หมื่นล้าน","ลมพระยาปรับจุดเช็กอินและท่ารถบัสกรุงเทพฯ ย้ายสู่โซนปิ่นเกล้า รับนักเดินทางสายสมุย-พะงัน-เกาะเต่า","สุราษฎร์ธานีขันนอตกวาดล้างเข้ม Overstay แรงงานต่างด้าวผิดกฎหมาย และธุรกิจนอมินีทั่วสมุย-พะงัน-เกาะเต่า","มรสุมเริ่มซาพร้อม ททท. ชูแคมเปญ “Treasure Islands” ปั้นสมุย-พะงัน-เกาะเต่า สู่หมุดหมายเวลเนสและอาหารเลิศรส"],"koh-chang":["นักท่องเที่ยวยุโรปหนีหนาวบุกหมู่เกาะตราด! ยอดจองเกาะช้างทะลุ 90% เงินสะพัดต้นเดือนแล้ว 332 ล้านบาท","ค่ายเรือดังตราดจัดเต็ม! เสริมเที่ยวเรือและนำเรือขนาดใหญ่ลงวิ่งรับคลื่นนักเดินทางจากแหลมงอบ–แหลมศอก","ยอดจอง “เกาะหมาก” โตพุ่งสามเท่า! เกาะคาร์บอนต่ำแสนสงบครองใจสายกรีนคู่กระแสเกาะกูดฟีเวอร์","น้ำใสสีมรกตคลื่นสงบราว 1 เมตร! ช่วงเวลาทองดำน้ำตื้นเกาะรังก่อนลมตะวันออกเฉียงเหนือพัดแรง 20 ธ.ค.","ไขข้อสงสัยค่าเหยียบแผ่นดิน 450 บาท: แบ่งเก็บสองระยะเริ่มทางอากาศก่อน ส่วนเรือเฟอร์รี่ข้ามเกาะในประเทศได้รับยกเว้น"],"phuket":["ระทึกเนินกะตะ! รถโม่ปูนเบรกแตกพุ่งชนกระถางปูนยักษ์ก่อนกระแทกรถตู้ บาดเจ็บ 9 ราย — กระถางคอนกรีตช่วยเซฟร้านอาหารหวุดหวิด","เศร้าทั้งหาดกะรน! พะยูนเพศเมียโตเต็มวัยหนัก 325 กิโลกรัม จมน้ำตายหลังติดอวนประมง","เชิงทะเลประกาศเดินรถทางเดียวและห้ามจอด 18–20 ธ.ค. รับทัพแฟนเพลง EDC Thailand 2026 ณ Rhythm Park","ชาวภูเก็ตร่วมถวายดอกไม้จันทน์อย่างสมเกียรติ ก่อนก้าวเข้าสู่สัปดาห์คริสต์มาสแดดจ้า 32 องศา","รายได้ท่องเที่ยวระดับชาติ 1.5 ล้านล้านบาท หนุนตลาดโรงแรมและบ้านพักตากอากาศภูเก็ตแกร่งต่อเนื่อง"],"chiang-mai":["ไฟไหม้บ้านไม้สักก่อนรุ่งสางที่สันกำแพง! กู้ภัยฝ่าควันช่วยชายต่างชาติวัย 75 ปีป่วยติดเตียงพร้อมภรรยาชาวไทยรอดหวุดหวิด","ชาวเชียงใหม่เดือด! คลิปวงจรปิดร้านอาหารเม็กซิกันแฉลูกค้าต่างชาติหัวร้อนด่าทอและผลักพนักงานปมถกเถียงบิลค่าอาหาร","ปภ. เฝ้าระวังสารหนูในแม่น้ำสายหลักภาคเหนือ: พบค่าสูง 6 จุดในลำน้ำ แต่ยืนยันประปาทั้ง 39 แห่งและพืชผลปลอดภัย","ชาวเชียงใหม่ 25 อำเภอร่วมใจประดิษฐ์ดอกไม้จันทน์กว่า 1.1 ล้านดอก — 7 กลุ่มชาติพันธุ์ 650 ชีวิตร่วมพิธีสุดซาบซึ้ง","มนต์เสน่ห์ดอกไม้เมืองหนาวถึง 3 ม.ค. ชมดาวเชียงดาวหลังฝนดาวตกเจมินิดส์ รับลมเช้า 15–18 องศา"],"isaan":["อีสานด่านหน้ารับลมหนาว! กรมอุตุฯ เตือนอุณหภูมิฮวบ 4–6 องศาเริ่ม 20 ธ.ค. ยอดภูเลย-สกลนครจ่อแตะ 13–15 องศา","ฟุตซอลหญิง U19 ชิงแชมป์อาเซียนครั้งแรกที่โคราช: ช้างศึกสาวไทยโชว์ฟอร์มดุถล่มอินโดนีเซีย 4–1","สยบข่าวลือทั่วโคราช! เดอะมอลล์ โคราช ยืนยันเปิดให้บริการตามปกติต่อเนื่องหลังมกราคม 2570","ขอนแก่นจัดยิ่งใหญ่ครั้งแรก! เทศกาล “นายฮ้อยเลือดอีสาน” ฟื้นตำนานขบวนเกวียนค้าขายคู่เทศกาลไหมนานาชาติ","ถอดบทเรียนมหกรรมพืชสวนโลกอุดรธานี 2026 บนพื้นที่ชุ่มน้ำหนองแด 1,030 ไร่ สู่ต้นแบบการจัดงานระดับโลกที่โคราช"]}},{"slug":"ausgabe-5","issueNumber":5,"issueLabel":"ฉบับที่ 5","dateLine":"วันพุธที่ 16 ธันวาคม 2569","isoDate":"2026-12-16","displayDate":"16.12.2026","leadHeadline":"ประวัติศาสตร์ ณ ท้องสนามหลวง: พสกนิกรทั่วไทยน้อมส่งเสด็จสมเด็จพระบรมราชชนนีพันปีหลวงสู่สวรรคาลัย","hrefBase":"ausgaben/ausgabe-5/thailand-aktuell-th.html","rubricHeadlines":{"ueberregional":["ประวัติศาสตร์ ณ ท้องสนามหลวง: พสกนิกรทั่วไทยน้อมส่งเสด็จสมเด็จพระบรมราชชนนีพันปีหลวงสู่สวรรคาลัย","450 บาทค่าผ่านประตูสู่สวรรค์เมืองร้อน: คณะรัฐมนตรีเคาะจัดเก็บค่าเหยียบแผ่นดินอย่างเป็นทางการ","บัญญัติ 11 ประการสำหรับสมาร์ตโฟน: กระทรวงกลาโหมคุมเข้มกำลังพลใช้โซเชียลมีเดีย","ป.ป.ช. เดินหน้าเอาผิด “บิ๊กโจ๊ก”: ลุยดำเนินคดีปมสงสัยปกปิดบัญชีทรัพย์สิน","“Fast Pass” ปลุกจีดีพีโต 3% — และโศกนาฏกรรมรถอีวีชนเสาไฟฟ้าบนถนนเพชรเกษม"],"bangkok":["เกาะรัตนโกสินทร์เข้มมาตรการพิเศษ: ปิดจราจร 16 สาย ตั้งซุ้มดอกไม้จันทน์ 93 จุดทั่วเมืองหลวง","เครนถล่มริมถนนพหลโยธิน: หญิง 3 รายได้รับบาดเจ็บในไซต์งานก่อสร้างเขตบางเขน","ไฟลุกท่วมบนทางด่วนกรุงเทพฯ: ซูเปอร์คาร์หรูวอดเป็นเถ้าถ่าน บาดเจ็บ 2 ราย","ฝุ่นพิษปกคลุมลุ่มเจ้าพระยา: กทม. เดินหน้ารณรงค์เวิร์กฟรอมโฮมลดรถบนท้องถนน","ห้างเงียบสงบ ทางด่วนเปิดโล่ง: ภาพวันพุธอันเปี่ยมความสำรวมของกรุงเทพมหานคร"],"pattaya":["น้ำท่วมฉับพลันมื้อค่ำ: พายุฝนเดือนธันวาคมสุดประหลาดถล่มพัทยาจมบาดาล","ไล่ล่าเดือดถึงถนนพัทยาสายสาม: แก๊งไบเกอร์กว่าสิบคันล้อมสกัดเก๋งต่างชาติหลังชนแล้วหนี","เงินสะพัด 5 พันล้านบาท: ททท. ปลื้มกระแส Tomorrowland ประเดิมไทย พร้อมปักหมุดปี 2027 ทันที","จัดระเบียบสังคมริมถนนเลียบหาด — และขับฟรีมอเตอร์เวย์ M7 ตลอดวันหยุดราชการ","ตุ๊กตาหมีคริสต์มาสยักษ์ริมชายหาด — ขณะที่ตำรวจพัทยาเร่งคลี่คลายคดีอุกฉกรรจ์ย่านจอมเทียน"],"koh-samui":["ฟีเวอร์ฮาล์ฟมูนปาร์ตี้รับคลื่นคริสต์มาส: เรือเฟอร์รี่และเที่ยวบินสู่หมู่เกาะอ่าวไทยแน่นขนัดเต็มพิกัด","เสียงสะท้อนจากกัวลาลัมเปอร์: นายกฯ มาเลเซียหยิบยกข้อกังวลด้านความมั่นคงบนเกาะท่องเที่ยวภาคใต้","เชื่อมั่นตลาดท่องเที่ยวหรู: เครือเซ็นทาราเดินหน้าขยายพอร์ตโรงแรมบนเกาะสมุย","ท่าเรือหน้าทอน ท่าเรือสำราญ และแหล่งน้ำจืด: โจทย์ใหญ่แห่งอนาคตของเกาะสมุย","จับตาธุรกิจนอมินี: สุราษฎร์ธานีคุมเข้มกฎหมายธุรกิจต่างด้าวบนสมุยและพะงัน"],"koh-chang":["ยอดจองพุ่งทะลุ 90%: เกาะช้าง เกาะกูด และเกาะหมาก จ่อทำสถิติคริสต์มาสสุดคึกคัก","โครงการสะพานข้ามเกาะช้าง: ระหว่างความเบื่อหน่ายคิวเรือเฟอร์รี่กับความห่วงใยธรรมชาติอันเขียวชอุ่ม","เคลียร์ชัดคลายกังวลนักท่องเที่ยว: เกาะช้างและเกาะกูดสงบสุข เปิดบริการไฮซีซันตามปกติ 100%","ความสงบงามใต้ร่มมะพร้าว: พิธีวางดอกไม้จันทน์ตามวัดและค่ำคืนอันสำรวมที่หาดทรายขาว","เจ้าหน้าที่อุทยานฯ ลุยเข้ม: ปกป้องแนวปะการังและกวดขันกฎเดินเรือรอบเกาะรัง"],"phuket":["ถวายความอาลัยอันสงบ ณ วัดฉลอง — ขณะสนามบินภูเก็ตเตรียมรับมือผู้โดยสาร 6.28 แสนคน","ขี่มอเตอร์ไซค์เช่าลงทะเลป่าตอง: คลิปนักท่องเที่ยวสามรายเรียกเสียงส่ายหัวจนตำรวจต้องออกโรงเตือน","รวบคาโรงแรมหรูเชิงทะเล: ตำรวจตามตะครุบนักธุรกิจหญิงหนีคดีฉ้อโกงมูลค่ากว่า 200 ล้านบาท","ไต่สวนการเสียชีวิตที่ สภ.ฉลอง คลี่คลายคดีเรือยอชต์ และเหตุสลดนักท่องเที่ยวจมน้ำหมู่เกาะสิมิลัน","วางปะการังเทียมนับร้อยจุดในทะเลอันดามัน — พร้อมกระชับความร่วมมือภูเก็ต-อินโดนีเซีย"],"chiang-mai":["พี่น้อง 7 ชนเผ่ากว่า 650 ชีวิต ร่วมถวายอาลัย “แม่ของแผ่นดิน” อย่างสุดซึ้งที่เชียงใหม่","วิกฤตแม่น้ำปนเปื้อนจากเมียนมา: สส.เชียงใหม่ชงใช้กองทุนพิเศษแม่น้ำโขงสร้างระบบบำบัดน้ำเสีย","บุกทลายเครือข่ายย่านหายยา: ตม.เชียงใหม่รวบแก๊งนอมินีต่างชาติเงินหมุนเวียนกว่า 3 ล้านบาท","รับตัวกลับทางเชียงราย: ช่วยเหลือคนไทย 27 ชีวิตหลุดพ้นขุมนรกแก๊งสแกมเมอร์ในฝั่งลาว","เช้าหนาว 14 องศา หมอกคลุมดอยอินทนนท์: ชาวเชียงใหม่ได้ฤกษ์หยิบเสื้อกันหนาวออกมาอวดโฉม"],"isaan":["ขุดพบสมบัติขอมอายุกว่า 900 ปี: นักโบราณคดีเผยโฉมประติมากรรมศิลปะบาปวน ณ กู่ปราสาทหินทราย","พืชสวนโลก 2026 อุดรธานี: อัดฉีดงบเสริมร่มเงา รถชัตเทิล และยกระดับมาตรฐาน AIPH","หลังโศกนาฏกรรมรถทัวร์ชนด่านที่ขอนแก่น: ขนส่งฯ คุมเข้มตรวจเบรกตลอดถนนมิตรภาพ","ลมหนาวแห้งพ่วงฝุ่นพิษ: กระทรวงสาธารณสุขเตือนอีสานตอนบนเฝ้าระวังค่า PM2.5 พุ่ง","ซุ้มถวายอาลัย ณ ทุ่งศรีเมือง — และคำเตือนสุดสะเทือนใจหลังเหยื่อลวงไปทำงานที่บุรีรัมย์"]}}];
+      var ARCHIVE_RUBRICS = {"ueberregional":"ข่าวทั่วประเทศไทย","bangkok":"กรุงเทพมหานคร","pattaya":"พัทยา","koh-samui":"เกาะสมุย","koh-chang":"เกาะช้าง","phuket":"ภูเก็ต","chiang-mai":"เชียงใหม่","isaan":"ภาคอีสาน"};
+      var ARCHIVE_UI = {"totalLabel":"3 ฉบับ","filteredSample":"แสดง 0 จาก 3 ฉบับ","matchingArticlesHeading":"บทความที่ตรงกันในฉบับนี้","rubricPrefix":"ข่าวในหมวด __RUBRIC__"};
+      var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue7_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue7_video_v1';
       var CONSENT_KEY = 'thailand_aktuell_consent_v1';
@@ -1947,9 +2006,146 @@
         }
       });
 
+      function initArchiveFilter() {
+        var searchInput = document.querySelector('[data-archive-search]');
+        var dateSelect = document.querySelector('[data-archive-date-filter]');
+        var rubricSelect = document.querySelector('[data-archive-rubric-filter]');
+        var resetBtns = document.querySelectorAll('[data-archive-reset]');
+        var countEl = document.querySelector('[data-archive-count]');
+        var emptyEl = document.querySelector('[data-archive-empty]');
+        if (!searchInput && !dateSelect && !rubricSelect) return;
+
+        function applyArchiveFilter() {
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+          var selectedDate = dateSelect ? dateSelect.value : '';
+          var selectedRubric = rubricSelect ? rubricSelect.value : '';
+          var hasFilter = Boolean(tokens.length || selectedDate || selectedRubric);
+          var visibleCount = 0;
+
+          resetBtns.forEach(function (btn) {
+            if (btn.closest('.archive-filter-bar')) {
+              btn.style.display = hasFilter ? 'inline-block' : 'none';
+            }
+          });
+
+          ARCHIVE_ISSUES.forEach(function (issue) {
+            var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
+            if (!card) return;
+            var show = true;
+            var matched = [];
+            var rubricsMap = issue.rubricHeadlines || {};
+
+            if (selectedDate && issue.isoDate !== selectedDate) {
+              show = false;
+            }
+
+            if (show && selectedRubric) {
+              var rList = rubricsMap[selectedRubric] || [];
+              if (!tokens.length) {
+                rList.forEach(function (h) { matched.push({ rubricId: selectedRubric, headline: h }); });
+              } else {
+                var meta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, ARCHIVE_RUBRICS[selectedRubric] || ''].join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + meta;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: selectedRubric, headline: h });
+                  }
+                });
+                if (!matched.length) show = false;
+              }
+            } else if (show && tokens.length) {
+              var allText = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, issue.leadHeadline].join(' ').toLowerCase();
+              ARCHIVE_RUBRIC_IDS.forEach(function (rId) {
+                var rList = rubricsMap[rId] || [];
+                var rName = (ARCHIVE_RUBRICS[rId] || '').toLowerCase();
+                allText += ' ' + rName + ' ' + rList.join(' ').toLowerCase();
+                rList.forEach(function (h) {
+                  var c = h.toLowerCase() + ' ' + rName;
+                  if (tokens.every(function (t) { return c.indexOf(t) !== -1; })) {
+                    matched.push({ rubricId: rId, headline: h });
+                  }
+                });
+              });
+              if (!matched.length && !tokens.every(function (t) { return allText.indexOf(t) !== -1; })) {
+                show = false;
+              }
+            }
+
+            card.style.display = show ? '' : 'none';
+            var hash = selectedRubric ? '#' + selectedRubric : '';
+            var primaryLink = card.querySelector('[data-archive-primary-link]');
+            if (primaryLink) {
+              var base = primaryLink.getAttribute('data-base-href') || issue.hrefBase;
+              primaryLink.setAttribute('href', base + hash);
+            }
+            card.querySelectorAll('[data-archive-lang-link]').forEach(function (a) {
+              var base = a.getAttribute('data-base-href');
+              if (base) a.setAttribute('href', base + hash);
+            });
+
+            var box = card.querySelector('[data-archive-matches]');
+            if (box) {
+              box.textContent = '';
+              if (show && matched.length) {
+                var heading = document.createElement('div');
+                heading.className = 'archive-matches-title';
+                heading.textContent = selectedRubric
+                  ? ARCHIVE_UI.rubricPrefix.replace('__RUBRIC__', ARCHIVE_RUBRICS[selectedRubric] || selectedRubric)
+                  : ARCHIVE_UI.matchingArticlesHeading;
+                box.appendChild(heading);
+                var ul = document.createElement('ul');
+                matched.slice(0, 6).forEach(function (m) {
+                  var li = document.createElement('li');
+                  if (!selectedRubric) {
+                    var badge = document.createElement('span');
+                    badge.className = 'archive-match-rubric';
+                    badge.textContent = '[' + (ARCHIVE_RUBRICS[m.rubricId] || m.rubricId) + ']';
+                    li.appendChild(badge);
+                  }
+                  var a = document.createElement('a');
+                  a.href = issue.hrefBase + '#' + m.rubricId;
+                  a.textContent = m.headline;
+                  li.appendChild(a);
+                  ul.appendChild(li);
+                });
+                box.appendChild(ul);
+                box.style.display = 'block';
+              } else {
+                box.style.display = 'none';
+              }
+            }
+
+            if (show) visibleCount += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = visibleCount === ARCHIVE_ISSUES.length
+              ? ARCHIVE_UI.totalLabel
+              : ARCHIVE_UI.filteredSample.replace('0', String(visibleCount));
+          }
+          if (emptyEl) {
+            emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyArchiveFilter);
+        if (dateSelect) dateSelect.addEventListener('change', applyArchiveFilter);
+        if (rubricSelect) rubricSelect.addEventListener('change', applyArchiveFilter);
+        resetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (searchInput) searchInput.value = '';
+            if (dateSelect) dateSelect.value = '';
+            if (rubricSelect) rubricSelect.value = '';
+            applyArchiveFilter();
+          });
+        });
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
+      initArchiveFilter();
     })();
   </script>
 </body>
