@@ -73,11 +73,16 @@ export const EDITION_ES: NewspaperEdition = {
   frontWeatherCities: [
     { city: 'Bangkok', highC: 34, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'Cálido, brumoso, refresca dom.' },
     { city: 'Pattaya', highC: 33, lowC: 24, conditionKey: 'sun', conditionText: 'Soleado, brisa fresca lun.' },
+    { city: 'Hua Hin', highC: 31, lowC: 23, conditionKey: 'partly-cloudy', conditionText: 'Despejado, brisa del golfo' },
     { city: 'Phuket', highC: 32, lowC: 25, conditionKey: 'sun', conditionText: 'Sol de temporada alta, chubascos' },
+    { city: 'Krabi', highC: 32, lowC: 24, conditionKey: 'sun', conditionText: 'Soleado, mar de Andamán en calma' },
     { city: 'Koh Samui', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'Lluvias, oleaje 2–3 m' },
     { city: 'Koh Chang', highC: 32, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'Despejado, viento del este' },
+    { city: 'Hat Yai', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'Lluvias monzónicas y rachas' },
     { city: 'Chiang Mai', highC: 30, lowC: 17, conditionKey: 'cool-clear', conditionText: 'Mañana fresca, 15 °C dom.' },
+    { city: 'Chiang Rai', highC: 28, lowC: 13, conditionKey: 'cool-clear', conditionText: 'Masa fría, 11 °C al amanecer' },
     { city: 'Isaan (Korat)', highC: 31, lowC: 18, conditionKey: 'cool-clear', conditionText: 'Frente frío baja a 13 °C' },
+    { city: 'Khon Kaen', highC: 30, lowC: 16, conditionKey: 'cool-clear', conditionText: 'Ventoso, noches de 12 °C' },
   ],
   rubrics: [
     {

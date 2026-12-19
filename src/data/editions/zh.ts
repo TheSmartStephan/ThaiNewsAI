@@ -72,11 +72,16 @@ export const EDITION_ZH: NewspaperEdition = {
   frontWeatherCities: [
     { city: '曼谷', highC: 34, lowC: 24, conditionKey: 'partly-cloudy', conditionText: '偏暖有霾，周日起转凉' },
     { city: '芭堤雅', highC: 33, lowC: 24, conditionKey: 'sun', conditionText: '晴朗，周一风力增强' },
+    { city: '华欣', highC: 31, lowC: 23, conditionKey: 'partly-cloudy', conditionText: '晴间多云，海风清爽' },
     { city: '普吉岛', highC: 32, lowC: 25, conditionKey: 'sun', conditionText: '旺季晴好，局地短阵雨' },
+    { city: '甲米', highC: 32, lowC: 24, conditionKey: 'sun', conditionText: '晴朗，安达曼海风平浪静' },
     { city: '苏梅岛', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: '阵雨，泰国湾浪高 2–3 米' },
     { city: '象岛', highC: 32, lowC: 24, conditionKey: 'partly-cloudy', conditionText: '晴间多云，东风渐起' },
+    { city: '合艾', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: '季风阵雨，风力较大' },
     { city: '清迈', highC: 30, lowC: 17, conditionKey: 'cool-clear', conditionText: '清晨清爽，周日降至 15°C' },
+    { city: '清莱', highC: 28, lowC: 13, conditionKey: 'cool-clear', conditionText: '冷空气南下，晨间 11°C' },
     { city: '依善（呵叻）', highC: 31, lowC: 18, conditionKey: 'cool-clear', conditionText: '强冷空气来袭降至 13°C' },
+    { city: '孔敬', highC: 30, lowC: 16, conditionKey: 'cool-clear', conditionText: '多风干凉，夜间低至 12°C' },
   ],
   rubrics: [
     {

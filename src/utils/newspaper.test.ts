@@ -57,6 +57,20 @@ import {
   matchesArticleSearch,
 } from './readerTools';
 import { buildRobotsTxt, buildRssFeedXml, buildSitemapXml } from './seoFeeds';
+import { THAI_MARKET_DATA } from '../data/marketWeather';
+import {
+  CONVERTER_UI_LABELS,
+  DEFAULT_READING_PREFS,
+  READING_PREFS_LABELS,
+  convertBahtAmount,
+  getDefaultCurrencyForLang,
+  loadReadingPrefs,
+  parseFxRatesFromMarketData,
+  parseReadingPrefs,
+  parseUserAmount,
+  saveReadingPrefs,
+  stepFontSize,
+} from './readingExperience';
 import {
   SPEECH_LANG_TAGS,
   SPEECH_UI_LABELS,
@@ -1246,5 +1260,124 @@ test('Web Speech API read-aloud controller handles chunking, voice selection, Pl
     }
   }
 });
+
+test('FrontPageWeatherStrip includes 12 Thai provinces (including Phuket, Chiang Rai, and Pattaya) across all 7 editions and static HTML files', () => {
+  const deCities = EDITIONS.de.frontWeatherCities.map((c) => c.city);
+  assert.equal(deCities.length, 12);
+  for (const requiredCity of ['Bangkok', 'Pattaya', 'Hua Hin', 'Phuket', 'Krabi', 'Koh Samui', 'Koh Chang', 'Hat Yai', 'Chiang Mai', 'Chiang Rai', 'Isaan (Korat)', 'Khon Kaen']) {
+    assert.ok(deCities.includes(requiredCity), `German frontWeatherCities missing ${requiredCity}`);
+  }
+
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  for (const lang of LANGUAGES) {
+    const cities = EDITIONS[lang.code].frontWeatherCities;
+    assert.equal(cities.length, 12, `${lang.code}: Expected 12 frontWeatherCities`);
+    for (const c of cities) {
+      assert.ok(c.city.trim().length > 0, `${lang.code}: Empty city name`);
+      assert.ok(c.highC > c.lowC, `${lang.code}/${c.city}: highC must exceed lowC`);
+      assert.ok(c.conditionText.trim().length > 0, `${lang.code}/${c.city}: Empty conditionText`);
+    }
+
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.equal(
+      (html.match(/<div class="weather-cell">/g) ?? []).length,
+      12,
+      `${lang.code}: Static HTML should render all 12 weather cells`
+    );
+    for (const c of cities) {
+      assert.ok(html.includes(c.city), `${lang.code}: Static HTML missing front-page province ${c.city}`);
+    }
+  }
+});
+
+test('reading preferences (font size + Paper/Sepia/Dark theme) and Baht currency converter work accurately across SPA logic and all 7 static HTML editions', () => {
+  // 1. Reading preferences persistence & font-size stepping
+  const storage = createMemoryStorage();
+  assert.deepEqual(loadReadingPrefs(storage), DEFAULT_READING_PREFS);
+
+  saveReadingPrefs({ theme: 'dark', fontSize: 'lg' }, storage);
+  assert.deepEqual(loadReadingPrefs(storage), { theme: 'dark', fontSize: 'lg' });
+
+  assert.deepEqual(parseReadingPrefs('corrupted-json'), DEFAULT_READING_PREFS);
+  assert.deepEqual(parseReadingPrefs(JSON.stringify({ theme: 'neon', fontSize: 'huge' })), DEFAULT_READING_PREFS);
+
+  assert.equal(stepFontSize('sm', -1), 'sm');
+  assert.equal(stepFontSize('sm', 1), 'md');
+  assert.equal(stepFontSize('md', 1), 'lg');
+  assert.equal(stepFontSize('lg', 1), 'xl');
+  assert.equal(stepFontSize('xl', 1), 'xl');
+  assert.equal(stepFontSize('xl', -1), 'lg');
+
+  // 2. Baht currency converter parses all 6 daily FX rates and converts both directions
+  const rates = parseFxRatesFromMarketData(THAI_MARKET_DATA.fx);
+  assert.deepEqual(
+    rates.map((r) => r.code),
+    ['EUR', 'USD', 'CHF', 'GBP', 'CNY', 'RUB']
+  );
+  assert.equal(rates.find((r) => r.code === 'EUR')?.thbPerUnit, 36.52);
+  assert.equal(rates.find((r) => r.code === 'USD')?.thbPerUnit, 34.18);
+
+  assert.equal(parseUserAmount('100'), 100);
+  assert.equal(parseUserAmount('125,50'), 125.5);
+  assert.equal(parseUserAmount('1.250,75'), 1250.75);
+  assert.equal(parseUserAmount('1,250.75'), 1250.75);
+  assert.equal(parseUserAmount('-10'), null);
+  assert.equal(parseUserAmount('abc'), null);
+  assert.equal(parseUserAmount(''), null);
+
+  const eurToThb = convertBahtAmount(100, 'EUR', 'to-thb', rates, 'de');
+  assert.ok(eurToThb);
+  assert.equal(Number(eurToThb.outputAmount.toFixed(2)), 3652);
+  assert.match(eurToThb.formattedOutput, /3\.652,00 ฿/);
+
+  const thbToUsd = convertBahtAmount(3418, 'USD', 'from-thb', rates, 'en');
+  assert.ok(thbToUsd);
+  assert.equal(Number(thbToUsd.outputAmount.toFixed(2)), 100);
+  assert.equal(thbToUsd.formattedOutput, '100.00 USD');
+
+  assert.equal(convertBahtAmount(null, 'EUR', 'to-thb', rates, 'de'), null);
+  assert.equal(getDefaultCurrencyForLang('de'), 'EUR');
+  assert.equal(getDefaultCurrencyForLang('en'), 'USD');
+  assert.equal(getDefaultCurrencyForLang('ru'), 'RUB');
+  assert.equal(getDefaultCurrencyForLang('zh'), 'CNY');
+
+  // 3. All 7 regenerated static HTML editions render reading-pref controls, Baht converter, localized labels, and valid scripts
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  for (const lang of LANGUAGES) {
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.match(html, /data-reading-size-btn="-1"/, `${lang.code}: Missing A- font button`);
+    assert.match(html, /data-reading-size-btn="1"/, `${lang.code}: Missing A+ font button`);
+    assert.match(html, /data-reading-theme-btn="paper"/, `${lang.code}: Missing paper theme button`);
+    assert.match(html, /data-reading-theme-btn="sepia"/, `${lang.code}: Missing sepia theme button`);
+    assert.match(html, /data-reading-theme-btn="dark"/, `${lang.code}: Missing dark theme button`);
+    assert.ok(
+      html.includes(READING_PREFS_LABELS[lang.code].themeLabels.dark),
+      `${lang.code}: Missing localized dark theme label`
+    );
+    assert.match(html, /data-fx-converter="true"/, `${lang.code}: Missing Baht converter widget`);
+    assert.match(html, /data-fx-amount="true"/, `${lang.code}: Missing FX amount input`);
+    assert.match(html, /data-fx-currency="true"/, `${lang.code}: Missing FX currency select`);
+    assert.match(html, /data-fx-swap="true"/, `${lang.code}: Missing FX swap button`);
+    assert.match(html, /data-fx-result="true"/, `${lang.code}: Missing FX result output`);
+    assert.ok(
+      html.includes(CONVERTER_UI_LABELS[lang.code].heading),
+      `${lang.code}: Missing localized Baht converter heading`
+    );
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(
+        () => new vm.Script(m[1]),
+        `${lang.code}: Inline script syntax error after adding reading prefs & Baht converter`
+      );
+    }
+  }
+});
+
+
 
 

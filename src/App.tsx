@@ -34,6 +34,14 @@ import { OG_LOCALES, buildEditionJsonLd } from './utils/articleSeo';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
 import { READER_UI_LABELS, matchesArticleSearch } from './utils/readerTools';
 import {
+  applyReadingPrefsToDocument,
+  loadReadingPrefs,
+  saveReadingPrefs,
+  stepFontSize,
+  type ReadingPreferences,
+  type ReadingTheme,
+} from './utils/readingExperience';
+import {
   createArticleSpeechController,
   type ArticleSpeechController,
   type ArticleSpeechState,
@@ -59,6 +67,7 @@ export default function App() {
   const [consent, setConsent] = useState<ConsentPreferences | null>(() => loadConsent());
   const [consentModalOpen, setConsentModalOpen] = useState<boolean>(false);
   const [editionSearchQuery, setEditionSearchQuery] = useState<string>('');
+  const [readingPrefs, setReadingPrefs] = useState<ReadingPreferences>(() => loadReadingPrefs());
   const speechControllerRef = useRef<ArticleSpeechController | null>(null);
   const [speechState, setSpeechState] = useState<ArticleSpeechState>(() => ({
     activeArticleId: null,
@@ -88,6 +97,20 @@ export default function App() {
 
   function handleStopArticleSpeech() {
     speechControllerRef.current?.stop();
+  }
+
+  useEffect(() => {
+    applyReadingPrefsToDocument(readingPrefs);
+  }, [readingPrefs]);
+
+  function handleStepFontSize(delta: -1 | 1) {
+    setReadingPrefs((prev) =>
+      saveReadingPrefs({ ...prev, fontSize: stepFontSize(prev.fontSize, delta) })
+    );
+  }
+
+  function handleChangeTheme(theme: ReadingTheme) {
+    setReadingPrefs((prev) => saveReadingPrefs({ ...prev, theme }));
   }
 
   const readerLabels = READER_UI_LABELS[activeLang];
@@ -499,13 +522,16 @@ export default function App() {
           </div>
         )}
 
-        {/* Full-Text Live Search Across Current Edition */}
+        {/* Full-Text Live Search & Reading Comfort Controls */}
         <EditionSearchBar
           activeLang={activeLang}
           query={editionSearchQuery}
           visibleCount={visibleArticlesCount}
           totalCount={totalArticlesCount}
           onChange={setEditionSearchQuery}
+          readingPrefs={readingPrefs}
+          onStepFontSize={handleStepFontSize}
+          onChangeTheme={handleChangeTheme}
         />
 
         {/* Front-Page Classic Regions Weather Overview */}

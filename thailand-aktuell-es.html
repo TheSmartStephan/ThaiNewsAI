@@ -32,10 +32,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+Thai:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script>
+    (function(){try{var raw=localStorage.getItem("thailand_aktuell_reading_prefs_v1");if(!raw)return;var p=JSON.parse(raw);if(p&& (p.theme==='paper'||p.theme==='sepia'||p.theme==='dark')){document.documentElement.setAttribute('data-reading-theme',p.theme);}if(p&&(p.fontSize==='sm'||p.fontSize==='md'||p.fontSize==='lg'||p.fontSize==='xl')){document.documentElement.setAttribute('data-reading-size',p.fontSize);}}catch(e){}})();
+  </script>
   <style>
-    :root { --paper:#F8F5EE; --tint:#EFECE3; --ink:#161412; --muted:#524B42; --rule:#CBC4B6; --accent:#8B1E24; }
+    :root { --paper:#F8F5EE; --tint:#EFECE3; --ink:#161412; --muted:#524B42; --rule:#CBC4B6; --accent:#8B1E24; --up:#185A37; --down:#8B1E24; }
+    html[data-reading-theme="sepia"] { --paper:#F2E7D3; --tint:#E6D6BC; --ink:#2B2118; --muted:#5E4D3A; --rule:#C9B698; --accent:#8F261F; --up:#1F5A38; --down:#8F261F; }
+    html[data-reading-theme="dark"] { --paper:#161513; --tint:#22201C; --ink:#ECE6DB; --muted:#ABA396; --rule:#3A352E; --accent:#E2746D; --up:#6CC897; --down:#E67871; color-scheme:dark; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Source Serif 4','Noto Serif Thai','Noto Serif SC',Georgia,serif; line-height:1.65; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Source Serif 4','Noto Serif Thai','Noto Serif SC',Georgia,serif; line-height:1.65; transition:background-color .2s,color .2s; }
+    html[data-reading-theme="dark"] .print-btn, html[data-reading-theme="dark"] .archive-return-primary, html[data-reading-theme="dark"] .archive-return-badge, html[data-reading-theme="dark"] .speech-btn.is-playing, html[data-reading-theme="dark"] .prefs-btn.is-active { background:#9F2930; color:#F8F5EE; border-color:#9F2930; }
+    html[data-reading-theme="dark"] .edition-search-bar { background:var(--tint); }
+    html[data-reading-theme="dark"] .speech-btn, html[data-reading-theme="dark"] .speech-stop-btn, html[data-reading-theme="dark"] .share-copy-btn, html[data-reading-theme="dark"] .article-share-bar a, html[data-reading-theme="dark"] .cartoon-box figcaption { color:var(--ink); }
+    html[data-reading-theme="dark"] .speech-btn { background:var(--tint); border-color:var(--rule); }
+    html[data-reading-theme="dark"] .article-share-bar, html[data-reading-theme="dark"] .market-row, html[data-reading-theme="dark"] .markets-banner h4.markets-sub-h4, html[data-reading-theme="dark"] .markets-note, html[data-reading-theme="dark"] .cartoon-box figcaption { border-color:var(--rule); }
+    html[data-reading-theme="dark"] img { opacity:.94; }
+    html[data-reading-size="sm"] .article-body { font-size:13.5px; line-height:1.62; }
+    html[data-reading-size="sm"] .subhead { font-size:14px; }
+    html[data-reading-size="lg"] .article-body { font-size:17px; line-height:1.74; }
+    html[data-reading-size="lg"] .subhead { font-size:17px; }
+    html[data-reading-size="lg"] .pullquote { font-size:20px; }
+    html[data-reading-size="xl"] .article-body { font-size:19.5px; line-height:1.78; }
+    html[data-reading-size="xl"] .subhead { font-size:19px; }
+    html[data-reading-size="xl"] .pullquote { font-size:22px; }
     .page { max-width:1360px; margin:0 auto; padding:16px 24px 48px; }
     .flag-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--rule); font-family:system-ui,sans-serif; font-size:12px; }
     .flag-list { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -65,10 +84,14 @@
     .rubric-nav a { text-decoration:none; color:var(--ink); }
     .rubric-nav a:hover { color:var(--accent); text-decoration:underline; }
     .nav-sep { color:#ADA596; font-weight:400; }
-    .front-weather { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; padding:12px; margin:16px 0 24px; background:var(--tint); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
-    .weather-city { font-weight:700; font-size:13px; }
-    .weather-temp { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; }
-    .weather-desc { font-size:11px; color:var(--muted); }
+    .front-weather { padding:12px 16px; margin:16px 0 24px; background:var(--tint); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
+    .front-weather-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
+    .front-weather-head h2 { font-family:'Playfair Display',Georgia,serif; font-size:16px; margin:0; }
+    .front-weather-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--rule); }
+    .weather-cell { background:var(--tint); padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; }
+    .weather-city { font-weight:700; font-size:12.5px; }
+    .weather-temp { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; margin-top:3px; }
+    .weather-desc { font-size:11px; color:var(--muted); line-height:1.3; margin-top:2px; }
     .rubric { border-top:3px solid var(--ink); padding-top:24px; margin-top:32px; }
     .rubric-head { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--ink); padding-bottom:8px; margin-bottom:14px; }
     .rubric-head h2 { font-family:'Playfair Display',serif; font-size:28px; margin:0; }
@@ -111,8 +134,18 @@
     .edition-search-input-wrap input:focus { outline:none; }
     .edition-search-clear { border:0; background:transparent; color:#5C554B; font-size:17px; line-height:1; padding:4px 9px; cursor:pointer; }
     .edition-search-clear:hover { color:var(--accent); }
-    .edition-search-count { margin-left:auto; white-space:nowrap; }
+    .edition-search-count { white-space:nowrap; }
     .edition-search-count.is-filtered { color:var(--accent); font-weight:700; }
+    .search-bar-right { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-left:auto; }
+    .search-bar-sep { color:var(--rule); }
+    .reading-prefs-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .prefs-group { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
+    .prefs-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; line-height:1.3; transition:background .15s,color .15s; }
+    .prefs-btn:first-child { border-left:0; }
+    .prefs-btn:hover:not(:disabled) { background:var(--tint); }
+    .prefs-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .prefs-btn.is-active { background:var(--accent); color:var(--paper); }
+    .prefs-font-btn { font-family:'Source Serif 4',Georgia,serif; font-size:12px; font-weight:700; }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -143,14 +176,24 @@
     .markets-col { padding:0 20px; border-left:1px solid var(--rule); min-width:0; }
     .markets-col:first-child { padding-left:0; border-left:0; }
     .markets-col:last-child { padding-right:0; }
-    .markets-col-fuel { display:flex; flex-direction:column; justify-content:space-between; }
+    .markets-col-fuel, .markets-col-fx { display:flex; flex-direction:column; justify-content:space-between; }
     .markets-banner h4 { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:0 0 6px; }
     .markets-banner h4.markets-sub-h4 { margin-top:14px; padding-top:10px; border-top:1px solid #D6D0C4; }
     .markets-note { margin:14px 0 0; padding-top:8px; border-top:1px solid #D6D0C4; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
     .market-row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #DDD7C9; font-size:12px; }
     .market-val { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap; }
     .mono-sym, .meta-mono { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); }
-    .delta-up { color:#185A37; } .delta-down { color:#8B1E24; }
+    .delta-up { color:var(--up); } .delta-down { color:var(--down); }
+    .fx-converter { margin-top:14px; padding-top:10px; border-top:1px solid var(--rule); }
+    .fx-conv-head { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-bottom:7px; }
+    .fx-conv-title { font-family:system-ui,sans-serif; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); }
+    .fx-conv-controls { display:flex; align-items:center; gap:6px; }
+    .fx-conv-controls input { flex:1 1 80px; min-width:0; padding:5px 7px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; }
+    .fx-conv-controls select { padding:5px 6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; cursor:pointer; }
+    .fx-swap-btn { padding:4px 8px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-size:13px; font-weight:700; cursor:pointer; line-height:1.3; }
+    .fx-swap-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .fx-conv-result { margin-top:7px; padding:6px 9px; background:var(--paper); border:1px solid var(--rule); font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:700; color:var(--ink); }
+    .fx-rate-note { margin:4px 0 0; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
     .media-satire-row { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:stretch; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule); }
     .media-satire-row.is-cartoon-only { display:flex; justify-content:center; }
     .media-satire-row.is-cartoon-only .cartoon-box { max-width:560px; width:100%; }
@@ -292,9 +335,14 @@
       .privacy-section, footer { padding:22px 18px; }
       .consent-banner-inner { padding:14px 16px; }
       .floating-quick-nav select { max-width:230px; }
+      .front-weather-grid { grid-template-columns:repeat(3,1fr); }
+    }
+    @media (max-width: 600px) {
+      .front-weather-grid { grid-template-columns:repeat(2,1fr); }
     }
     @media print {
-      body { background:#fff; }
+      :root, html[data-reading-theme="sepia"], html[data-reading-theme="dark"] { --paper:#ffffff; --tint:#ffffff; --ink:#000000; --muted:#333333; --rule:#cccccc; --accent:#000000; }
+      body { background:#fff !important; color:#000 !important; }
       .page { max-width:none; padding:0; }
       .flag-bar, .rubric-nav, .no-print, .consent-banner, .consent-modal-backdrop { display:none !important; }
       .rubric { page-break-before:auto; }
@@ -348,10 +396,27 @@
         <input type="search" data-edition-search-input="true" placeholder="Buscar en esta edición (p. ej. Bangkok, visado, oro, Phuket)…" aria-label="Buscar en la edición actual" />
         <button type="button" class="edition-search-clear" data-edition-search-clear="true" aria-label="Borrar búsqueda" style="display:none">×</button>
       </div>
-      <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">40 artículos</span>
+      <div class="search-bar-right">
+        <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">40 artículos</span>
+        <span class="search-bar-sep" aria-hidden="true">|</span>
+        <div class="reading-prefs-bar" role="group" aria-label="Preferencias de lectura">
+          <div class="prefs-group" role="group" aria-label="Tamaño de texto">
+            <button type="button" class="prefs-btn prefs-font-btn" data-reading-size-btn="-1" aria-label="Reducir tamaño de texto">A−</button>
+            <button type="button" class="prefs-btn prefs-font-btn" data-reading-size-btn="1" aria-label="Aumentar tamaño de texto">A+</button>
+          </div>
+          <div class="prefs-group" role="group" aria-label="Modo de color">
+            <button type="button" class="prefs-btn is-active" data-reading-theme-btn="paper" aria-pressed="true">Papel</button><button type="button" class="prefs-btn" data-reading-theme-btn="sepia" aria-pressed="false">Sepia</button><button type="button" class="prefs-btn" data-reading-theme-btn="dark" aria-pressed="false">Oscuro</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <section class="front-weather">
+    <section class="front-weather" aria-label="El tiempo en Tailandia">
+      <div class="front-weather-head">
+        <h2>El tiempo en Tailandia</h2>
+        <span class="meta-mono">Resumen de las regiones clásicas · 19–21 de diciembre de 2026</span>
+      </div>
+      <div class="front-weather-grid">
       <div class="weather-cell">
         <div class="weather-city">Bangkok</div>
         <div class="weather-temp">34° / 24°C</div>
@@ -363,9 +428,19 @@
         <div class="weather-desc">Soleado, brisa fresca lun.</div>
       </div>
       <div class="weather-cell">
+        <div class="weather-city">Hua Hin</div>
+        <div class="weather-temp">31° / 23°C</div>
+        <div class="weather-desc">Despejado, brisa del golfo</div>
+      </div>
+      <div class="weather-cell">
         <div class="weather-city">Phuket</div>
         <div class="weather-temp">32° / 25°C</div>
         <div class="weather-desc">Sol de temporada alta, chubascos</div>
+      </div>
+      <div class="weather-cell">
+        <div class="weather-city">Krabi</div>
+        <div class="weather-temp">32° / 24°C</div>
+        <div class="weather-desc">Soleado, mar de Andamán en calma</div>
       </div>
       <div class="weather-cell">
         <div class="weather-city">Koh Samui</div>
@@ -378,15 +453,31 @@
         <div class="weather-desc">Despejado, viento del este</div>
       </div>
       <div class="weather-cell">
+        <div class="weather-city">Hat Yai</div>
+        <div class="weather-temp">30° / 24°C</div>
+        <div class="weather-desc">Lluvias monzónicas y rachas</div>
+      </div>
+      <div class="weather-cell">
         <div class="weather-city">Chiang Mai</div>
         <div class="weather-temp">30° / 17°C</div>
         <div class="weather-desc">Mañana fresca, 15 °C dom.</div>
       </div>
       <div class="weather-cell">
+        <div class="weather-city">Chiang Rai</div>
+        <div class="weather-temp">28° / 13°C</div>
+        <div class="weather-desc">Masa fría, 11 °C al amanecer</div>
+      </div>
+      <div class="weather-cell">
         <div class="weather-city">Isaan (Korat)</div>
         <div class="weather-temp">31° / 18°C</div>
         <div class="weather-desc">Frente frío baja a 13 °C</div>
-      </div></section>
+      </div>
+      <div class="weather-cell">
+        <div class="weather-city">Khon Kaen</div>
+        <div class="weather-temp">30° / 16°C</div>
+        <div class="weather-desc">Ventoso, noches de 12 °C</div>
+      </div></div>
+    </section>
 
     <main>
       <div class="edition-search-empty no-print" data-edition-search-empty="true" style="display:none">
@@ -523,9 +614,10 @@
           <div class="market-val"><strong>90,45 $</strong><br><span class="delta-up">+5,49 %</span></div>
         </div>
         </div>
-        <div class="markets-col">
-          <h4>Tipos de cambio (Baht)</h4>
-          
+        <div class="markets-col markets-col-fx">
+          <div>
+            <h4>Tipos de cambio (Baht)</h4>
+            
         <div class="market-row">
           <div><span class="mono-sym">EUR/THB</span> 1 Euro</div>
           <div class="market-val"><strong>36,52 ฿</strong><br><span class="delta-up">+0,38 %</span></div>
@@ -550,6 +642,22 @@
           <div><span class="mono-sym">RUB/THB</span> 1 Rublo ruso</div>
           <div class="market-val"><strong>0,41 ฿</strong><br><span class="delta-flat">0,00 %</span></div>
         </div>
+          </div>
+          <div class="fx-converter no-print" data-fx-converter="true">
+            <div class="fx-conv-head">
+              <span class="fx-conv-title">Conversor de Baht (THB)</span>
+              <span class="meta-mono" data-fx-direction="true">EUR → THB</span>
+            </div>
+            <div class="fx-conv-controls">
+              <input type="text" inputmode="decimal" value="100" data-fx-amount="true" aria-label="Importe" />
+              <select data-fx-currency="true" aria-label="Divisa">
+                <option value="EUR" selected>EUR</option><option value="USD">USD</option><option value="CHF">CHF</option><option value="GBP">GBP</option><option value="CNY">CNY</option><option value="RUB">RUB</option>
+              </select>
+              <button type="button" class="fx-swap-btn" data-fx-swap="true" aria-label="Invertir dirección de conversión" title="Invertir dirección de conversión">⇄</button>
+            </div>
+            <div class="fx-conv-result" data-fx-result="true" aria-live="polite">= 3652,00 ฿</div>
+            <p class="fx-rate-note" data-fx-rate-note="true">Tipo orientativo: 1 EUR = 36,52 ฿</p>
+          </div>
         </div>
         <div class="markets-col markets-col-fuel">
           <div>
@@ -2975,6 +3083,140 @@
         window.addEventListener('beforeunload', stopSpeech);
       }
 
+      var READING_PREFS_KEY = "thailand_aktuell_reading_prefs_v1";
+      var READING_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+      function initReadingPreferences() {
+        var prefs = { theme: 'paper', fontSize: 'md' };
+        try {
+          var raw = localStorage.getItem(READING_PREFS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.theme === 'paper' || parsed.theme === 'sepia' || parsed.theme === 'dark')) {
+              prefs.theme = parsed.theme;
+            }
+            if (parsed && READING_SIZES.indexOf(parsed.fontSize) !== -1) {
+              prefs.fontSize = parsed.fontSize;
+            }
+          }
+        } catch (e) {}
+
+        function applyPrefs() {
+          document.documentElement.setAttribute('data-reading-theme', prefs.theme);
+          document.documentElement.setAttribute('data-reading-size', prefs.fontSize);
+          document.querySelectorAll('[data-reading-theme-btn]').forEach(function (btn) {
+            var isActive = btn.getAttribute('data-reading-theme-btn') === prefs.theme;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+          var idx = READING_SIZES.indexOf(prefs.fontSize);
+          var dec = document.querySelector('[data-reading-size-btn="-1"]');
+          var inc = document.querySelector('[data-reading-size-btn="1"]');
+          if (dec) dec.disabled = idx <= 0;
+          if (inc) inc.disabled = idx >= READING_SIZES.length - 1;
+        }
+
+        function savePrefs() {
+          try { localStorage.setItem(READING_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+        }
+
+        document.addEventListener('click', function (e) {
+          var themeBtn = e.target && e.target.closest ? e.target.closest('[data-reading-theme-btn]') : null;
+          if (themeBtn) {
+            var nextTheme = themeBtn.getAttribute('data-reading-theme-btn');
+            if (nextTheme === 'paper' || nextTheme === 'sepia' || nextTheme === 'dark') {
+              prefs.theme = nextTheme;
+              savePrefs();
+              applyPrefs();
+            }
+            return;
+          }
+          var sizeBtn = e.target && e.target.closest ? e.target.closest('[data-reading-size-btn]') : null;
+          if (sizeBtn) {
+            var delta = parseInt(sizeBtn.getAttribute('data-reading-size-btn') || '0', 10);
+            var curIdx = READING_SIZES.indexOf(prefs.fontSize);
+            if (curIdx === -1) curIdx = 1;
+            var nextIdx = Math.max(0, Math.min(READING_SIZES.length - 1, curIdx + delta));
+            prefs.fontSize = READING_SIZES[nextIdx];
+            savePrefs();
+            applyPrefs();
+          }
+        });
+
+        applyPrefs();
+      }
+
+      var FX_RATES = {"EUR":36.52,"USD":34.18,"CHF":39.42,"GBP":43.65,"CNY":5.08,"RUB":0.41};
+      var FX_LOCALE = "es-ES";
+      var FX_INVALID_TEXT = "Introduce un importe válido";
+      var FX_RATE_TEMPLATE = "Tipo orientativo: 1 __CODE__ = __RATE__ ฿";
+
+      function initBahtConverter() {
+        var root = document.querySelector('[data-fx-converter="true"]');
+        if (!root) return;
+        var amountInput = root.querySelector('[data-fx-amount="true"]');
+        var currencySelect = root.querySelector('[data-fx-currency="true"]');
+        var swapBtn = root.querySelector('[data-fx-swap="true"]');
+        var dirEl = root.querySelector('[data-fx-direction="true"]');
+        var resultEl = root.querySelector('[data-fx-result="true"]');
+        var rateNoteEl = root.querySelector('[data-fx-rate-note="true"]');
+        if (!amountInput || !currencySelect || !resultEl) return;
+
+        var direction = 'to-thb';
+
+        function fmtNum(val) {
+          try {
+            return new Intl.NumberFormat(FX_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+          } catch (e) {
+            return val.toFixed(2);
+          }
+        }
+
+        function parseAmt(raw) {
+          var s = String(raw || '').trim().replace(/\s+/g, '');
+          if (!s) return null;
+          var hasC = s.indexOf(',') !== -1;
+          var hasD = s.indexOf('.') !== -1;
+          if (hasC && hasD) {
+            s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+          } else if (hasC) {
+            s = s.replace(',', '.');
+          }
+          if (!/^\d+(?:\.\d+)?$/.test(s)) return null;
+          var n = parseFloat(s);
+          return isFinite(n) && n >= 0 && n <= 1000000000 ? n : null;
+        }
+
+        function update() {
+          var code = currencySelect.value || 'EUR';
+          var rate = FX_RATES[code];
+          if (dirEl) {
+            dirEl.textContent = direction === 'to-thb' ? code + ' → THB' : 'THB → ' + code;
+          }
+          var amt = parseAmt(amountInput.value);
+          if (amt === null || !rate) {
+            resultEl.textContent = FX_INVALID_TEXT;
+            if (rateNoteEl) rateNoteEl.textContent = '';
+            return;
+          }
+          var out = direction === 'to-thb' ? amt * rate : amt / rate;
+          resultEl.textContent = direction === 'to-thb' ? '= ' + fmtNum(out) + ' ฿' : '= ' + fmtNum(out) + ' ' + code;
+          if (rateNoteEl) {
+            rateNoteEl.textContent = FX_RATE_TEMPLATE.replace('__CODE__', code).replace('__RATE__', fmtNum(rate));
+          }
+        }
+
+        amountInput.addEventListener('input', update);
+        currencySelect.addEventListener('change', update);
+        if (swapBtn) {
+          swapBtn.addEventListener('click', function () {
+            direction = direction === 'to-thb' ? 'from-thb' : 'to-thb';
+            update();
+          });
+        }
+        update();
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -2983,6 +3225,8 @@
       initArticleShareCopy();
       initFloatingQuickNav();
       initArticleSpeech();
+      initReadingPreferences();
+      initBahtConverter();
     })();
   </script>
 </body>

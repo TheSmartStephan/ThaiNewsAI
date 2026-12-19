@@ -32,6 +32,7 @@ export function FrontPageWeatherStrip({
   return (
     <section
       aria-label={ui.frontWeatherHeading}
+      data-testid="front-weather-strip"
       className="border-y border-[#161412] bg-[#F2EFE7] py-3 px-4 mb-6 break-inside-avoid"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-2.5 border-b border-[#CBC4B6]">
@@ -40,13 +41,12 @@ export function FrontPageWeatherStrip({
         </h2>
         <span className="font-mono text-[11px] text-[#5C554B]">{ui.frontWeatherSubheading}</span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-y-3 gap-x-3">
-        {cities.map((c, idx) => (
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-[#D6D0C4]">
+        {cities.map((c) => (
           <div
             key={c.city}
-            className={`flex flex-col justify-between border-[#D6D0C4] ${
-              idx % 2 === 0 && idx < cities.length - 1 ? 'border-r pr-2.5 sm:border-r-0 sm:pr-0' : ''
-            } ${idx < cities.length - 1 ? 'lg:border-r lg:pr-2.5' : ''}`}
+            data-testid="front-weather-city"
+            className="flex flex-col justify-between bg-[#F2EFE7] px-2.5 py-2"
           >
             <div className="flex items-center justify-between gap-1">
               <span className="font-serif font-bold text-xs text-[#161412] truncate">{c.city}</span>

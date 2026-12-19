@@ -73,11 +73,16 @@ export const EDITION_RU: NewspaperEdition = {
   frontWeatherCities: [
     { city: 'Бангкок', highC: 34, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'Тепло, дымка, с вс свежее' },
     { city: 'Паттайя', highC: 33, lowC: 24, conditionKey: 'sun', conditionText: 'Солнечно, с пн свежий ветер' },
+    { city: 'Хуахин', highC: 31, lowC: 23, conditionKey: 'partly-cloudy', conditionText: 'Ясно, свежий бриз с залива' },
     { city: 'Пхукет', highC: 32, lowC: 25, conditionKey: 'sun', conditionText: 'Солнце высокого сезона, местами дождь' },
+    { city: 'Краби', highC: 32, lowC: 24, conditionKey: 'sun', conditionText: 'Солнечно, спокойное море' },
     { city: 'Самуи', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'Ливни, волны 2–3 м' },
     { city: 'Ко Чанг', highC: 32, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'Ясно, усиливается восточный ветер' },
+    { city: 'Хатъяй', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'Муссонные ливни, порывистый ветер' },
     { city: 'Чиангмай', highC: 30, lowC: 17, conditionKey: 'cool-clear', conditionText: 'Свежее утро, с вс 15 °C' },
+    { city: 'Чианграй', highC: 28, lowC: 13, conditionKey: 'cool-clear', conditionText: 'Похолодание, утром до 11 °C' },
     { city: 'Исан (Корат)', highC: 31, lowC: 18, conditionKey: 'cool-clear', conditionText: 'Холодный фронт до 13 °C' },
+    { city: 'Кхонкэн', highC: 30, lowC: 16, conditionKey: 'cool-clear', conditionText: 'Ветрено, ночью до 12 °C' },
   ],
   rubrics: [
     {

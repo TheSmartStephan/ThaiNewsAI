@@ -72,11 +72,16 @@ export const EDITION_TH: NewspaperEdition = {
   frontWeatherCities: [
     { city: 'กรุงเทพฯ', highC: 34, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'อุ่น มีฟ้าหลัว อาทิตย์เริ่มเย็น' },
     { city: 'พัทยา', highC: 33, lowC: 24, conditionKey: 'sun', conditionText: 'แดดดี จันทร์ลมแรงเย็นสบาย' },
+    { city: 'หัวหิน', highC: 31, lowC: 23, conditionKey: 'partly-cloudy', conditionText: 'ฟ้าโปร่ง ลมทะเลอ่าวไทยพัดเย็น' },
     { city: 'ภูเก็ต', highC: 32, lowC: 25, conditionKey: 'sun', conditionText: 'แดดไฮซีซัน ฝนโปรยเล็กน้อย' },
+    { city: 'กระบี่', highC: 32, lowC: 24, conditionKey: 'sun', conditionText: 'แดดจัด ทะเลอันดามันคลื่นสงบ' },
     { city: 'เกาะสมุย', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'มีฝนฟ้าคะนอง คลื่นสูง 2–3 ม.' },
     { city: 'เกาะช้าง', highC: 32, lowC: 24, conditionKey: 'partly-cloudy', conditionText: 'ฟ้าโปร่ง ลมตะวันออกแรงขึ้น' },
+    { city: 'หาดใหญ่', highC: 30, lowC: 24, conditionKey: 'rain', conditionText: 'ฝนตกหนักบางแห่ง ลมมรสุมแรง' },
     { city: 'เชียงใหม่', highC: 30, lowC: 17, conditionKey: 'cool-clear', conditionText: 'เช้าเย็นสบาย อาทิตย์ลดเหลือ 15°C' },
+    { city: 'เชียงราย', highC: 28, lowC: 13, conditionKey: 'cool-clear', conditionText: 'อากาศหนาว เช้าแตะ 11°C' },
     { city: 'อีสาน (โคราช)', highC: 31, lowC: 18, conditionKey: 'cool-clear', conditionText: 'มวลอากาศเย็นลดฮวบ 13°C' },
+    { city: 'ขอนแก่น', highC: 30, lowC: 16, conditionKey: 'cool-clear', conditionText: 'ลมแรง กลางคืนลดถึง 12°C' },
   ],
   rubrics: [
     {
