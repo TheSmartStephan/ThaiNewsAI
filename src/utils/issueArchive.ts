@@ -7,7 +7,9 @@ import {
   formatIsoDateForDisplay,
   formatLocalizedIssueNumber,
   getIssueIsoDate,
+  getLocalizedIssueSummary,
   parseIssueIsoDate,
+  resolveLatestIssueHref,
   type LocalizedIssueSummary,
   type PublishedIssueEntry,
 } from '../data/archiveCatalog';
@@ -22,6 +24,7 @@ import {
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type RubricId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
+import { buildRobotsTxt, buildRssFeedXml, buildSitemapXml } from './seoFeeds';
 
 export type ArchivedIssueMeta = PublishedIssueEntry;
 
@@ -256,13 +259,328 @@ export function buildLatestIssueRedirectHtml(issues: ArchivedIssueMeta[]): strin
 `;
 }
 
+export const ARCHIVE_NAV_STYLE_START = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-STYLE:START -->';
+export const ARCHIVE_NAV_STYLE_END = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-STYLE:END -->';
+export const ARCHIVE_NAV_BAR_START = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-BAR:START -->';
+export const ARCHIVE_NAV_BAR_END = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-BAR:END -->';
+export const ARCHIVE_NAV_FOOTER_START = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-FOOTER:START -->';
+export const ARCHIVE_NAV_FOOTER_END = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-FOOTER:END -->';
+export const ARCHIVE_NAV_SCRIPT_START = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:START -->';
+export const ARCHIVE_NAV_SCRIPT_END = '<!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:END -->';
+
+const ARCHIVE_RETURN_BAR_CSS = `
+    .archive-return-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:10px 14px; margin:12px 0 0; background:#EFECE3; border:1px solid #CBC4B6; border-left:4px solid #8B1E24; font-family:system-ui,-apple-system,sans-serif; font-size:12px; color:#161412; }
+    .archive-return-bar[hidden] { display:none !important; }
+    .archive-return-bar.is-footer-return { margin:28px 0 0; }
+    .archive-return-info { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .archive-return-badge { display:inline-block; padding:2px 7px; background:#8B1E24; color:#F8F5EE; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
+    .archive-return-meta { font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:#524B42; }
+    .archive-return-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .archive-return-primary { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; background:#8B1E24; color:#F8F5EE; text-decoration:none; font-weight:700; font-size:12px; border:1px solid #8B1E24; transition:background .15s; }
+    .archive-return-primary:hover { background:#6E161B; color:#F8F5EE; }
+    .archive-return-secondary { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; background:#F8F5EE; color:#161412; text-decoration:none; font-weight:600; font-size:12px; border:1px solid #161412; transition:background .15s,color .15s; }
+    .archive-return-secondary:hover { background:#161412; color:#F8F5EE; }
+    @media print { .archive-return-bar { display:none !important; } }`;
+
+/**
+ * Renders the broadsheet Archive Return Bar HTML for a given edition & language.
+ * Shown immediately on older archived editions and kept hidden on the current issue
+ * until a newer issue updates `ausgaben/archive-nav.js`.
+ */
+export function buildArchiveReturnBarHtml(options: {
+  lang: LangCode;
+  pageIssueSlug: string;
+  pageIssueNumber: number;
+  pageDateLine?: string;
+  latestIssueSlug: string;
+  latestIssueNumber: number;
+  hidden?: boolean;
+  variant?: 'top' | 'footer';
+}): string {
+  const { lang, pageIssueSlug, pageIssueNumber, pageDateLine, latestIssueSlug, latestIssueNumber, hidden, variant = 'top' } = options;
+  const labels = ARCHIVE_LABELS[lang];
+  const issueLabel = formatLocalizedIssueNumber(pageIssueNumber, lang);
+  const metaText = pageDateLine ? `${issueLabel} · ${pageDateLine}` : issueLabel;
+  const currentHref = resolveLatestIssueHref(latestIssueSlug, lang, 'archive-issue');
+  const overviewHref = `../archiv.html?lang=${encodeURIComponent(lang)}`;
+  const hiddenAttr = hidden ? ' hidden' : '';
+  const extraClass = variant === 'footer' ? ' is-footer-return' : '';
+
+  return `<div class="archive-return-bar${extraClass} no-print" data-archive-return-bar="${variant}" data-issue-slug="${escapeHtml(pageIssueSlug)}" data-issue-number="${pageIssueNumber}" data-lang="${lang}" role="region" aria-label="${escapeHtml(labels.archivedIssueTag)}"${hiddenAttr}>
+      <div class="archive-return-info">
+        <span class="archive-return-badge" data-archive-return-badge="true">${escapeHtml(labels.archivedIssueTag)}</span>
+        <span class="archive-return-meta" data-archive-return-meta="true">${escapeHtml(metaText)}</span>
+      </div>
+      <div class="archive-return-actions">
+        <a class="archive-return-primary" data-archive-return-current="true" href="${escapeHtml(currentHref)}">← ${escapeHtml(labels.backToCurrentIssueLabel(latestIssueNumber))}</a>
+        <a class="archive-return-secondary" data-archive-return-overview="true" href="${escapeHtml(overviewHref)}">${escapeHtml(labels.allIssuesShortLabel)}</a>
+      </div>
+    </div>`;
+}
+
+/**
+ * Generates `ausgaben/archive-nav.js` — a tiny shared script loaded by all archived issues
+ * (`ausgaben/ausgabe-N/thailand-aktuell-<lang>.html`) so that the moment a newer issue is
+ * published, every older issue automatically shows a localized "Back to Current Issue" bar
+ * pointing to the newest issue in the exact same language.
+ */
+export function buildArchiveNavScript(latestIssue: ArchivedIssueMeta): string {
+  const byLang: Record<
+    LangCode,
+    {
+      archivedTag: string;
+      backLabel: string;
+      allIssuesLabel: string;
+      currentBadge: string;
+      latestIssueLabel: string;
+      latestDateLine: string;
+      latestLeadHeadline: string;
+      href: string;
+      overviewHref: string;
+    }
+  > = {} as Record<
+    LangCode,
+    {
+      archivedTag: string;
+      backLabel: string;
+      allIssuesLabel: string;
+      currentBadge: string;
+      latestIssueLabel: string;
+      latestDateLine: string;
+      latestLeadHeadline: string;
+      href: string;
+      overviewHref: string;
+    }
+  >;
+
+  for (const lang of LANGUAGES) {
+    const labels = ARCHIVE_LABELS[lang.code];
+    const summary = getLocalizedIssueSummary(latestIssue, lang.code);
+    byLang[lang.code] = {
+      archivedTag: labels.archivedIssueTag,
+      backLabel: labels.backToCurrentIssueLabel(latestIssue.issueNumber),
+      allIssuesLabel: labels.allIssuesShortLabel,
+      currentBadge: labels.currentBadge,
+      latestIssueLabel: summary.issueLabel,
+      latestDateLine: summary.dateLine,
+      latestLeadHeadline: summary.leadHeadline,
+      href: resolveLatestIssueHref(latestIssue.slug, lang.code, 'archive-issue'),
+      overviewHref: `../archiv.html?lang=${encodeURIComponent(lang.code)}`,
+    };
+  }
+
+  const payload = JSON.stringify({
+    latestSlug: latestIssue.slug,
+    latestIssueNumber: latestIssue.issueNumber,
+    byLang,
+  }).replace(/</g, '\\u003c');
+
+  return `// Auto-generated by THAILAND AKTUELL — keeps all archived editions linked to the latest issue in the same language
+(function () {
+  var NAV = ${payload};
+  window.THAILAND_AKTUELL_ARCHIVE_NAV = NAV;
+
+  function detectLang() {
+    var attr = (document.documentElement.getAttribute('data-edition-lang') || (document.body && document.body.getAttribute('data-active-lang')) || '').toLowerCase();
+    if (NAV.byLang[attr]) return attr;
+    var m = (window.location.pathname || '').match(/thailand-aktuell-(de|th|en|ru|zh|fr|es)\\.html/i);
+    if (m && NAV.byLang[m[1].toLowerCase()]) return m[1].toLowerCase();
+    return 'de';
+  }
+
+  function detectSlug() {
+    var bar = document.querySelector('[data-archive-return-bar]');
+    if (bar && bar.getAttribute('data-issue-slug')) return bar.getAttribute('data-issue-slug');
+    var m = (window.location.pathname || '').match(/\\/(ausgabe-[^/]+)\\//i);
+    return m ? m[1] : '';
+  }
+
+  function applyArchiveReturnNav() {
+    var lang = detectLang();
+    var info = NAV.byLang[lang] || NAV.byLang.de;
+    var pageSlug = detectSlug();
+    var isArchived = Boolean(pageSlug && pageSlug !== NAV.latestSlug);
+
+    document.querySelectorAll('[data-archive-return-bar]').forEach(function (bar) {
+      var badge = bar.querySelector('[data-archive-return-badge]');
+      var curLink = bar.querySelector('[data-archive-return-current]');
+      var ovLink = bar.querySelector('[data-archive-return-overview]');
+      if (badge) badge.textContent = info.archivedTag;
+      if (curLink) {
+        curLink.setAttribute('href', info.href);
+        curLink.textContent = '← ' + info.backLabel;
+      }
+      if (ovLink) {
+        ovLink.setAttribute('href', info.overviewHref);
+        ovLink.textContent = info.allIssuesLabel;
+      }
+      if (isArchived) {
+        bar.removeAttribute('hidden');
+      } else {
+        bar.setAttribute('hidden', '');
+      }
+    });
+
+    // On older issues that contain an inline #archiv list from when they were published,
+    // remove stale "Current Issue" badges on old cards and prepend a direct link to the latest issue.
+    if (isArchived) {
+      var archiveList = document.querySelector('#archiv .archive-list');
+      if (archiveList) {
+        archiveList.querySelectorAll('.archive-current-tag, .archive-current-badge').forEach(function (badge) {
+          var card = badge.closest('.archive-item');
+          var cardSlug = card ? card.getAttribute('data-archive-slug') : '';
+          if (cardSlug !== NAV.latestSlug) {
+            badge.style.display = 'none';
+          }
+        });
+
+        var hasLatestCard = Boolean(
+          archiveList.querySelector('[data-archive-slug="' + NAV.latestSlug + '"]') ||
+          archiveList.querySelector('a[href*="' + NAV.latestSlug + '/thailand-aktuell-"]')
+        );
+        if (!hasLatestCard) {
+          var latestCard = document.createElement('article');
+          latestCard.className = 'archive-item';
+          latestCard.setAttribute('data-archive-slug', NAV.latestSlug);
+          latestCard.setAttribute('data-injected-latest', 'true');
+
+          var metaRow = document.createElement('div');
+          metaRow.className = 'archive-item-meta';
+          var leftMeta = document.createElement('div');
+          leftMeta.className = 'archive-item-meta-left';
+          var numSpan = document.createElement('span');
+          numSpan.className = 'archive-issue-num';
+          numSpan.textContent = info.latestIssueLabel;
+          var sep = document.createElement('span');
+          sep.className = 'nav-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          var dateSpan = document.createElement('span');
+          dateSpan.className = 'meta-mono';
+          dateSpan.textContent = info.latestDateLine;
+          leftMeta.appendChild(numSpan);
+          leftMeta.appendChild(sep);
+          leftMeta.appendChild(dateSpan);
+
+          var badgeSpan = document.createElement('span');
+          badgeSpan.className = 'archive-current-tag';
+          badgeSpan.textContent = info.currentBadge;
+          metaRow.appendChild(leftMeta);
+          metaRow.appendChild(badgeSpan);
+
+          var h3 = document.createElement('h3');
+          h3.className = 'archive-item-title';
+          var a = document.createElement('a');
+          a.setAttribute('href', info.href);
+          a.textContent = info.latestLeadHeadline;
+          h3.appendChild(a);
+
+          latestCard.appendChild(metaRow);
+          latestCard.appendChild(h3);
+          archiveList.insertBefore(latestCard, archiveList.firstChild);
+        }
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyArchiveReturnNav);
+  } else {
+    applyArchiveReturnNav();
+  }
+})();
+`;
+}
+
+function replaceOrInsertMarkerBlock(
+  html: string,
+  startMarker: string,
+  endMarker: string,
+  content: string,
+  insertMatcher: RegExp,
+  position: 'before' | 'after'
+): string {
+  const wrapped = `${startMarker}\n${content}\n${endMarker}`;
+  const startIdx = html.indexOf(startMarker);
+  const endIdx = html.indexOf(endMarker);
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    return `${html.slice(0, startIdx)}${wrapped}${html.slice(endIdx + endMarker.length)}`;
+  }
+  return html.replace(insertMatcher, (match) =>
+    position === 'before' ? `${wrapped}\n${match}` : `${match}\n${wrapped}`
+  );
+}
+
+/**
+ * Surgically and idempotently adds (or updates) the language-preserving "Back to Current Issue"
+ * navigation bar inside older archived issues (`ausgaben/ausgabe-5/`, `ausgaben/ausgabe-6/`, etc.)
+ * without altering any article text, headlines, SEO tags, or images.
+ */
+export function syncArchiveReturnNavInOlderIssues(
+  archiveRoot: string,
+  archivedIssues: ArchivedIssueMeta[],
+  latestIssue: ArchivedIssueMeta
+): void {
+  const styleBlock = `<style data-archive-return-style="true">${ARCHIVE_RETURN_BAR_CSS}\n  </style>`;
+  const scriptBlock = `<script src="../archive-nav.js" defer></script>`;
+
+  for (const issue of archivedIssues) {
+    if (issue.slug === latestIssue.slug) continue;
+    const issueDir = path.join(archiveRoot, issue.slug);
+    if (!fs.existsSync(issueDir)) continue;
+
+    for (const lang of LANGUAGES) {
+      const filePath = path.join(issueDir, `thailand-aktuell-${lang.code}.html`);
+      if (!fs.existsSync(filePath)) continue;
+
+      let html = fs.readFileSync(filePath, 'utf8');
+      const summary = getLocalizedIssueSummary(issue, lang.code);
+      const topBar = buildArchiveReturnBarHtml({
+        lang: lang.code,
+        pageIssueSlug: issue.slug,
+        pageIssueNumber: issue.issueNumber,
+        pageDateLine: summary.dateLine,
+        latestIssueSlug: latestIssue.slug,
+        latestIssueNumber: latestIssue.issueNumber,
+        hidden: false,
+        variant: 'top',
+      });
+      const footerBar = buildArchiveReturnBarHtml({
+        lang: lang.code,
+        pageIssueSlug: issue.slug,
+        pageIssueNumber: issue.issueNumber,
+        pageDateLine: summary.dateLine,
+        latestIssueSlug: latestIssue.slug,
+        latestIssueNumber: latestIssue.issueNumber,
+        hidden: false,
+        variant: 'footer',
+      });
+
+      const originalHtml = html;
+      html = replaceOrInsertMarkerBlock(html, ARCHIVE_NAV_STYLE_START, ARCHIVE_NAV_STYLE_END, styleBlock, /<\/head>/i, 'before');
+      html = replaceOrInsertMarkerBlock(html, ARCHIVE_NAV_BAR_START, ARCHIVE_NAV_BAR_END, topBar, /<header\s+class="masthead">/i, 'before');
+      html = replaceOrInsertMarkerBlock(html, ARCHIVE_NAV_FOOTER_START, ARCHIVE_NAV_FOOTER_END, footerBar, /<footer\s+id="impressum">/i, 'before');
+      html = replaceOrInsertMarkerBlock(html, ARCHIVE_NAV_SCRIPT_START, ARCHIVE_NAV_SCRIPT_END, scriptBlock, /<\/body>/i, 'before');
+
+      if (html !== originalHtml) {
+        fs.writeFileSync(filePath, html, 'utf8');
+      }
+    }
+  }
+}
+
 /**
  * Builds the classic broadsheet-styled archive overview (`ausgaben/archiv.html`) listing every
- * archived issue folder (`ausgabe-N`) newest first.
+ * archived issue folder (`ausgabe-N`) newest first, with full 7-language support (`?lang=`)
+ * and a direct "Back to Current Issue" button preserving the reader's active language.
  */
 export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
   const deLabels = ARCHIVE_LABELS.de;
   const deRubricLabels = ARCHIVE_RUBRIC_LABELS.de;
+  const latestIssue = issues[0];
+  const latestSlug = latestIssue?.slug ?? CURRENT_ISSUE_SLUG;
+  const latestNum = latestIssue?.issueNumber ?? CURRENT_ISSUE_NUMBER;
+  const flagBaseDir = latestIssue ? `${encodeURIComponent(latestIssue.slug)}/img` : 'img';
 
   const uniqueDates = Array.from(
     new Set(issues.map((i) => getIssueIsoDate(i)).filter(Boolean))
@@ -276,32 +594,122 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
     (rId) => `<option value="${rId}">${escapeHtml(deRubricLabels[rId])}</option>`
   ).join('\n          ');
 
-  const archiveSearchData = issues.map((issue) => {
+  // Build multilingual dataset for archiv.html so switching language or opening `?lang=en|th|...`
+  // localizes every UI label, issue headline, date, matched rubric headline, and "Back to Current Issue" link.
+  const archiveIssuesData = issues.map((issue) => {
     const isoDate = getIssueIsoDate(issue);
-    const rubricHeadlines = issue.localized?.de?.rubricHeadlines ?? {};
+    const localizedByLang: Record<
+      string,
+      {
+        issueLabel: string;
+        dateLine: string;
+        displayDate: string;
+        leadHeadline: string;
+        hrefBase: string;
+        rubricHeadlines: Partial<Record<RubricId, string[]>>;
+      }
+    > = {};
+
+    for (const lang of LANGUAGES) {
+      const summary = getLocalizedIssueSummary(issue, lang.code);
+      const targetLang = issue.languages.includes(lang.code) ? lang.code : (issue.languages[0] ?? 'de');
+      localizedByLang[lang.code] = {
+        issueLabel: summary.issueLabel,
+        dateLine: summary.dateLine,
+        displayDate: formatIsoDateForDisplay(isoDate, lang.code),
+        leadHeadline: summary.leadHeadline,
+        hrefBase: `${encodeURIComponent(issue.slug)}/thailand-aktuell-${targetLang}.html`,
+        rubricHeadlines: summary.rubricHeadlines ?? {},
+      };
+    }
+
     return {
       slug: issue.slug,
       issueNumber: issue.issueNumber,
-      issueLabel: `Ausgabe Nr. ${issue.issueNumber}`,
-      dateLine: issue.dateLine,
       isoDate,
-      displayDate: formatIsoDateForDisplay(isoDate, 'de'),
-      leadHeadline: issue.leadHeadline,
-      hrefBase: `${encodeURIComponent(issue.slug)}/thailand-aktuell-de.html`,
-      rubricHeadlines,
+      isCurrent: issue.slug === latestSlug,
+      localized: localizedByLang,
     };
   });
 
-  const serializedSearchData = JSON.stringify(archiveSearchData).replace(/</g, '\\u003c');
-  const serializedRubricLabels = JSON.stringify(deRubricLabels).replace(/</g, '\\u003c');
+  const uiByLang: Record<
+    string,
+    {
+      kicker: string;
+      sub: string;
+      backToCurrent: string;
+      backToCurrentHref: string;
+      currentBadge: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      dateFilterLabel: string;
+      allDatesOption: string;
+      rubricFilterLabel: string;
+      allRubricsOption: string;
+      resetFiltersLabel: string;
+      noResultsHeading: string;
+      noResultsBody: string;
+      matchingArticlesHeading: string;
+      rubricArticlesPrefix: string;
+      rubricArticlesSuffix: string;
+      totalCountLabel: string;
+      filteredTemplate: string;
+      footerCountLabel: string;
+      rubricLabels: Record<RubricId, string>;
+      dateDisplay: Record<string, string>;
+    }
+  > = {};
+
+  for (const lang of LANGUAGES) {
+    const l = ARCHIVE_LABELS[lang.code];
+    const dateDisplay: Record<string, string> = {};
+    for (const iso of uniqueDates) {
+      dateDisplay[iso] = formatIsoDateForDisplay(iso, lang.code);
+    }
+    const sampleRubricHeading = l.rubricArticlesHeading('__R__');
+    const [prefix, suffix = ''] = sampleRubricHeading.split('__R__');
+    uiByLang[lang.code] = {
+      kicker: `THAILAND AKTUELL · ${l.navLabel}`,
+      sub: l.subheading,
+      backToCurrent: l.backToCurrentIssueLabel(latestNum),
+      backToCurrentHref: resolveLatestIssueHref(latestSlug, lang.code, 'archive-overview'),
+      currentBadge: l.currentBadge,
+      searchLabel: l.searchLabel,
+      searchPlaceholder: l.searchPlaceholder,
+      dateFilterLabel: l.dateFilterLabel,
+      allDatesOption: l.allDatesOption,
+      rubricFilterLabel: l.rubricFilterLabel,
+      allRubricsOption: l.allRubricsOption,
+      resetFiltersLabel: l.resetFiltersLabel,
+      noResultsHeading: l.noResultsHeading,
+      noResultsBody: l.noResultsBody,
+      matchingArticlesHeading: l.matchingArticlesHeading,
+      rubricArticlesPrefix: prefix,
+      rubricArticlesSuffix: suffix,
+      totalCountLabel: l.issueCountLabel(issues.length),
+      filteredTemplate: l.filteredCountLabel(0, issues.length).replace('0', '__V__'),
+      footerCountLabel: l.issueCountLabel(issues.length),
+      rubricLabels: ARCHIVE_RUBRIC_LABELS[lang.code],
+      dateDisplay,
+    };
+  }
+
+  const serializedIssuesData = JSON.stringify(archiveIssuesData).replace(/</g, '\\u003c');
+  const serializedUiByLang = JSON.stringify(uiByLang).replace(/</g, '\\u003c');
+
+  const topFlagsHtml = LANGUAGES.map(
+    (l) =>
+      `<a class="top-lang-btn${l.code === 'de' ? ' is-active' : ''}" href="?lang=${l.code}" data-archive-ui-lang="${l.code}" hreflang="${l.htmlLang}"><img src="${flagBaseDir}/flag-${l.code}.svg" alt="" width="16" height="11" /><span>${escapeHtml(l.nativeLabel)}</span></a>`
+  ).join('\n          ');
 
   const rowsHtml = issues
     .map((issue) => {
       const isoDate = getIssueIsoDate(issue);
+      const isLatest = issue.slug === latestSlug;
       const langLinks = LANGUAGES.filter((l) => issue.languages.includes(l.code))
         .map(
           (l) =>
-            `<a class="lang-btn" href="${encodeURIComponent(issue.slug)}/thailand-aktuell-${l.code}.html"><img src="${encodeURIComponent(
+            `<a class="lang-btn${l.code === 'de' ? ' is-active-lang' : ''}" data-card-lang="${l.code}" data-base-href="${encodeURIComponent(issue.slug)}/thailand-aktuell-${l.code}.html" href="${encodeURIComponent(issue.slug)}/thailand-aktuell-${l.code}.html"><img src="${encodeURIComponent(
               issue.slug
             )}/img/flag-${l.code}.svg" alt="" width="16" height="11" /><span>${escapeHtml(l.nativeLabel)}</span></a>`
         )
@@ -310,8 +718,11 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
       return `
       <article class="issue-card" data-archive-slug="${escapeHtml(issue.slug)}" data-archive-date="${escapeHtml(isoDate)}">
         <div class="issue-meta">
-          <span class="issue-num">Ausgabe Nr. ${issue.issueNumber}</span>
-          <span class="issue-date">${escapeHtml(issue.dateLine)}</span>
+          <div class="issue-meta-left">
+            <span class="issue-num" data-card-issue-label="true">Ausgabe Nr. ${issue.issueNumber}</span>
+            <span class="issue-date" data-card-date-line="true">${escapeHtml(issue.dateLine)}</span>
+          </div>
+          ${isLatest ? `<span class="current-badge" data-card-current-badge="true">${escapeHtml(deLabels.currentBadge)}</span>` : ''}
         </div>
         <h2><a data-archive-primary-link="true" href="${encodeURIComponent(issue.slug)}/thailand-aktuell-de.html">${escapeHtml(issue.leadHeadline)}</a></h2>
         <div class="archive-matches" data-archive-matches="true" style="display:none"></div>
@@ -333,7 +744,14 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #faf6ee; color: #161412; font-family: Georgia, 'Times New Roman', serif; line-height: 1.55; }
-    .sheet { max-width: 980px; margin: 28px auto; background: #fffdf8; border: 1px solid #d4cab8; padding: 36px 32px; }
+    .sheet { max-width: 980px; margin: 28px auto; background: #fffdf8; border: 1px solid #d4cab8; padding: 26px 32px 36px; }
+    .top-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid #d4cab8; font-family: system-ui, sans-serif; }
+    .top-lang-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .top-lang-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid transparent; color: #5c5448; text-decoration: none; font-size: 12px; font-weight: 500; }
+    .top-lang-btn:hover { background: #f3efe6; color: #161412; }
+    .top-lang-btn.is-active { border-color: #8c1d18; background: #f3efe6; color: #161412; font-weight: 700; box-shadow: inset 0 -2px 0 #8c1d18; }
+    .back-current-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #8c1d18; color: #fffdf8; text-decoration: none; font-size: 12px; font-weight: 700; border: 1px solid #8c1d18; white-space: nowrap; }
+    .back-current-btn:hover { background: #6e161b; }
     header { text-align: center; border-bottom: 3px double #161412; padding-bottom: 18px; margin-bottom: 22px; }
     .kicker { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8c1d18; font-weight: 700; }
     h1 { margin: 6px 0 4px; font-size: 42px; letter-spacing: .04em; line-height: 1.05; }
@@ -347,8 +765,10 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
     .filter-reset:hover { background: #161412; color: #fff; }
     .filter-status { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #5c5448; margin: 0 0 12px; }
     .issue-card { border: 1px solid #d4cab8; background: #fffdf8; padding: 20px 22px; margin-bottom: 14px; }
-    .issue-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-family: system-ui, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #5c5448; margin-bottom: 8px; }
+    .issue-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-family: system-ui, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #5c5448; margin-bottom: 8px; }
+    .issue-meta-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .issue-num { color: #8c1d18; font-weight: 700; }
+    .current-badge { display: inline-block; padding: 2px 8px; background: #8c1d18; color: #fffdf8; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .issue-card h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.28; }
     .issue-card h2 a { color: #161412; text-decoration: none; }
     .issue-card h2 a:hover { color: #8c1d18; text-decoration: underline; }
@@ -364,32 +784,39 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
     .empty-state p { margin: 0 0 14px; font-size: 14px; color: #5c5448; }
     .lang-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .lang-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #c9beaa; background: #faf6ee; color: #161412; text-decoration: none; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 600; }
+    .lang-btn.is-active-lang { border-color: #8c1d18; box-shadow: inset 0 -2px 0 #8c1d18; }
     .lang-btn:hover { border-color: #161412; background: #161412; color: #fff; }
     footer { margin-top: 24px; padding-top: 14px; border-top: 2px solid #161412; font-family: system-ui, sans-serif; font-size: 12px; color: #5c5448; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    @media (max-width: 760px) { .filter-bar { grid-template-columns: 1fr; } .sheet { padding: 22px 16px; } }
+    @media (max-width: 760px) { .filter-bar { grid-template-columns: 1fr; } .sheet { padding: 20px 16px; } }
   </style>
 </head>
 <body>
   <div class="sheet">
+    <nav class="top-nav" aria-label="Archiv-Navigation">
+      <div class="top-lang-row">
+        ${topFlagsHtml}
+      </div>
+      <a class="back-current-btn" data-archive-back-current="true" href="${escapeHtml(resolveLatestIssueHref(latestSlug, 'de', 'archive-overview'))}">← ${escapeHtml(deLabels.backToCurrentIssueLabel(latestNum))}</a>
+    </nav>
     <header>
-      <div class="kicker">Unabhängige digitale Tageszeitung · Archiv</div>
+      <div class="kicker" data-archive-kicker="true">THAILAND AKTUELL · ${escapeHtml(deLabels.navLabel)}</div>
       <h1>THAILAND AKTUELL</h1>
-      <p class="sub">Alle veröffentlichten Ausgaben im eigenen Unterordner — dauerhaft archiviert</p>
+      <p class="sub" data-archive-sub="true">${escapeHtml(deLabels.subheading)}</p>
     </header>
     <div class="filter-bar" role="search" aria-label="Archiv durchsuchen und filtern">
       <div class="filter-field">
-        <label for="archive-search-input">${escapeHtml(deLabels.searchLabel)}</label>
+        <label for="archive-search-input" data-archive-label-search="true">${escapeHtml(deLabels.searchLabel)}</label>
         <input id="archive-search-input" type="search" data-archive-search="true" placeholder="${escapeHtml(deLabels.searchPlaceholder)}" />
       </div>
       <div class="filter-field">
-        <label for="archive-date-select">${escapeHtml(deLabels.dateFilterLabel)}</label>
+        <label for="archive-date-select" data-archive-label-date="true">${escapeHtml(deLabels.dateFilterLabel)}</label>
         <select id="archive-date-select" data-archive-date-filter="true">
           <option value="">${escapeHtml(deLabels.allDatesOption)}</option>
           ${dateOptionsHtml}
         </select>
       </div>
       <div class="filter-field">
-        <label for="archive-rubric-select">${escapeHtml(deLabels.rubricFilterLabel)}</label>
+        <label for="archive-rubric-select" data-archive-label-rubric="true">${escapeHtml(deLabels.rubricFilterLabel)}</label>
         <select id="archive-rubric-select" data-archive-rubric-filter="true">
           <option value="">${escapeHtml(deLabels.allRubricsOption)}</option>
           ${rubricOptionsHtml}
@@ -401,29 +828,114 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
     <main data-archive-list="true">
       ${rowsHtml}
       <div class="empty-state" data-archive-empty="true" style="display:none">
-        <h3>${escapeHtml(deLabels.noResultsHeading)}</h3>
-        <p>${escapeHtml(deLabels.noResultsBody)}</p>
+        <h3 data-archive-empty-heading="true">${escapeHtml(deLabels.noResultsHeading)}</h3>
+        <p data-archive-empty-body="true">${escapeHtml(deLabels.noResultsBody)}</p>
         <button type="button" class="filter-reset" data-archive-reset="true">${escapeHtml(deLabels.resetFiltersLabel)}</button>
       </div>
     </main>
     <footer>
       <span>Chefredakteur: Stephan Schmidt · Liebigstraße 29, 30163 Hannover</span>
-      <span data-archive-footer-count="true">${issues.length} archivierte ${issues.length === 1 ? 'Ausgabe' : 'Ausgaben'}</span>
+      <span data-archive-footer-count="true">${escapeHtml(deLabels.issueCountLabel(issues.length))}</span>
     </footer>
   </div>
   <script>
     (function () {
-      var ISSUES = ${serializedSearchData};
-      var RUBRIC_LABELS = ${serializedRubricLabels};
-      var RUBRIC_IDS = Object.keys(RUBRIC_LABELS);
+      var ISSUES = ${serializedIssuesData};
+      var UI_BY_LANG = ${serializedUiByLang};
+      var RUBRIC_IDS = Object.keys(UI_BY_LANG.de.rubricLabels);
       var searchInput = document.querySelector('[data-archive-search]');
       var dateSelect = document.querySelector('[data-archive-date-filter]');
       var rubricSelect = document.querySelector('[data-archive-rubric-filter]');
       var resetBtns = document.querySelectorAll('[data-archive-reset]');
       var countEl = document.querySelector('[data-archive-count]');
+      var footerCountEl = document.querySelector('[data-archive-footer-count]');
       var emptyEl = document.querySelector('[data-archive-empty]');
+      var backCurrentBtn = document.querySelector('[data-archive-back-current]');
+      var activeLang = 'de';
+
+      function readQueryLang() {
+        try {
+          var params = new URLSearchParams(window.location.search || '');
+          var l = (params.get('lang') || '').toLowerCase();
+          if (UI_BY_LANG[l]) return l;
+        } catch (e) {}
+        return 'de';
+      }
+
+      function applyLanguage(langCode) {
+        activeLang = UI_BY_LANG[langCode] ? langCode : 'de';
+        var ui = UI_BY_LANG[activeLang];
+        document.documentElement.setAttribute('lang', activeLang);
+
+        document.querySelectorAll('[data-archive-ui-lang]').forEach(function (a) {
+          var isCur = a.getAttribute('data-archive-ui-lang') === activeLang;
+          a.classList.toggle('is-active', isCur);
+          if (isCur) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+        });
+
+        if (backCurrentBtn) {
+          backCurrentBtn.setAttribute('href', ui.backToCurrentHref);
+          backCurrentBtn.textContent = '← ' + ui.backToCurrent;
+        }
+
+        var kicker = document.querySelector('[data-archive-kicker]');
+        var sub = document.querySelector('[data-archive-sub]');
+        var lblSearch = document.querySelector('[data-archive-label-search]');
+        var lblDate = document.querySelector('[data-archive-label-date]');
+        var lblRubric = document.querySelector('[data-archive-label-rubric]');
+        var emptyH = document.querySelector('[data-archive-empty-heading]');
+        var emptyB = document.querySelector('[data-archive-empty-body]');
+        if (kicker) kicker.textContent = ui.kicker;
+        if (sub) sub.textContent = ui.sub;
+        if (lblSearch) lblSearch.textContent = ui.searchLabel;
+        if (searchInput) searchInput.setAttribute('placeholder', ui.searchPlaceholder);
+        if (lblDate) lblDate.textContent = ui.dateFilterLabel;
+        if (lblRubric) lblRubric.textContent = ui.rubricFilterLabel;
+        if (emptyH) emptyH.textContent = ui.noResultsHeading;
+        if (emptyB) emptyB.textContent = ui.noResultsBody;
+        if (footerCountEl) footerCountEl.textContent = ui.footerCountLabel;
+        resetBtns.forEach(function (b) { b.textContent = ui.resetFiltersLabel; });
+
+        if (dateSelect) {
+          Array.prototype.forEach.call(dateSelect.options, function (opt) {
+            if (!opt.value) opt.textContent = ui.allDatesOption;
+            else if (ui.dateDisplay[opt.value]) opt.textContent = ui.dateDisplay[opt.value];
+          });
+        }
+        if (rubricSelect) {
+          Array.prototype.forEach.call(rubricSelect.options, function (opt) {
+            if (!opt.value) opt.textContent = ui.allRubricsOption;
+            else if (ui.rubricLabels[opt.value]) opt.textContent = ui.rubricLabels[opt.value];
+          });
+        }
+
+        ISSUES.forEach(function (issue) {
+          var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
+          if (!card) return;
+          var loc = issue.localized[activeLang] || issue.localized.de;
+          var numEl = card.querySelector('[data-card-issue-label]');
+          var dateEl = card.querySelector('[data-card-date-line]');
+          var badgeEl = card.querySelector('[data-card-current-badge]');
+          var primaryLink = card.querySelector('[data-archive-primary-link]');
+          if (numEl) numEl.textContent = loc.issueLabel;
+          if (dateEl) dateEl.textContent = loc.dateLine;
+          if (badgeEl) badgeEl.textContent = ui.currentBadge;
+          if (primaryLink) {
+            primaryLink.textContent = loc.leadHeadline;
+            primaryLink.setAttribute('href', loc.hrefBase);
+          }
+          card.querySelectorAll('[data-card-lang]').forEach(function (btn) {
+            btn.classList.toggle('is-active-lang', btn.getAttribute('data-card-lang') === activeLang);
+          });
+        });
+
+        applyFilter();
+      }
 
       function applyFilter() {
+        var ui = UI_BY_LANG[activeLang] || UI_BY_LANG.de;
+        var rubricLabels = ui.rubricLabels;
         var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
         var tokens = q ? q.split(/\\s+/).filter(Boolean) : [];
         var selectedDate = dateSelect ? dateSelect.value : '';
@@ -438,9 +950,10 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
         ISSUES.forEach(function (issue) {
           var card = document.querySelector('[data-archive-slug="' + issue.slug + '"]');
           if (!card) return;
+          var loc = issue.localized[activeLang] || issue.localized.de;
           var show = true;
           var matched = [];
-          var rubricsMap = issue.rubricHeadlines || {};
+          var rubricsMap = loc.rubricHeadlines || {};
 
           if (selectedDate && issue.isoDate !== selectedDate) {
             show = false;
@@ -451,7 +964,7 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
             if (!tokens.length) {
               list.forEach(function (h) { matched.push({ rubricId: selectedRubric, headline: h }); });
             } else {
-              var meta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, RUBRIC_LABELS[selectedRubric] || ''].join(' ').toLowerCase();
+              var meta = [loc.issueLabel, loc.dateLine, issue.isoDate, loc.displayDate, rubricLabels[selectedRubric] || ''].join(' ').toLowerCase();
               list.forEach(function (h) {
                 var corpus = h.toLowerCase() + ' ' + meta;
                 if (tokens.every(function (t) { return corpus.indexOf(t) !== -1; })) {
@@ -461,11 +974,11 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
               if (!matched.length) show = false;
             }
           } else if (show && tokens.length) {
-            var allMeta = [issue.issueLabel, issue.dateLine, issue.isoDate, issue.displayDate, issue.leadHeadline].join(' ').toLowerCase();
+            var allMeta = [loc.issueLabel, loc.dateLine, issue.isoDate, loc.displayDate, loc.leadHeadline].join(' ').toLowerCase();
             var allText = allMeta;
             RUBRIC_IDS.forEach(function (rId) {
               var list = rubricsMap[rId] || [];
-              var rName = (RUBRIC_LABELS[rId] || '').toLowerCase();
+              var rName = (rubricLabels[rId] || '').toLowerCase();
               allText += ' ' + rName + ' ' + list.join(' ').toLowerCase();
               list.forEach(function (h) {
                 var c = h.toLowerCase() + ' ' + rName;
@@ -482,15 +995,21 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
           card.style.display = show ? '' : 'none';
           var primaryLink = card.querySelector('[data-archive-primary-link]');
           if (primaryLink) {
-            primaryLink.setAttribute('href', issue.hrefBase + (selectedRubric ? '#' + selectedRubric : ''));
+            primaryLink.setAttribute('href', loc.hrefBase + (selectedRubric ? '#' + selectedRubric : ''));
           }
+          card.querySelectorAll('[data-card-lang]').forEach(function (btn) {
+            var base = btn.getAttribute('data-base-href') || '';
+            btn.setAttribute('href', base + (selectedRubric ? '#' + selectedRubric : ''));
+          });
           var box = card.querySelector('[data-archive-matches]');
           if (box) {
             box.textContent = '';
             if (show && matched.length) {
               var title = document.createElement('div');
               title.className = 'archive-matches-title';
-              title.textContent = selectedRubric ? ('Beiträge in ' + (RUBRIC_LABELS[selectedRubric] || selectedRubric)) : 'Passende Beiträge in dieser Ausgabe';
+              title.textContent = selectedRubric
+                ? (ui.rubricArticlesPrefix + (rubricLabels[selectedRubric] || selectedRubric) + ui.rubricArticlesSuffix)
+                : ui.matchingArticlesHeading;
               box.appendChild(title);
               var ul = document.createElement('ul');
               matched.slice(0, 6).forEach(function (m) {
@@ -498,11 +1017,11 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
                 if (!selectedRubric) {
                   var tag = document.createElement('span');
                   tag.className = 'match-rubric';
-                  tag.textContent = '[' + (RUBRIC_LABELS[m.rubricId] || m.rubricId) + ']';
+                  tag.textContent = '[' + (rubricLabels[m.rubricId] || m.rubricId) + ']';
                   li.appendChild(tag);
                 }
                 var a = document.createElement('a');
-                a.href = issue.hrefBase + '#' + m.rubricId;
+                a.href = loc.hrefBase + '#' + m.rubricId;
                 a.textContent = m.headline;
                 li.appendChild(a);
                 ul.appendChild(li);
@@ -518,13 +1037,26 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
 
         if (countEl) {
           countEl.textContent = visibleCount === ISSUES.length
-            ? (ISSUES.length + ' ' + (ISSUES.length === 1 ? 'Ausgabe' : 'Ausgaben'))
-            : (visibleCount + ' von ' + ISSUES.length + ' Ausgaben');
+            ? ui.totalCountLabel
+            : ui.filteredTemplate.replace('__V__', String(visibleCount));
         }
         if (emptyEl) {
           emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
         }
       }
+
+      document.querySelectorAll('[data-archive-ui-lang]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var nextLang = a.getAttribute('data-archive-ui-lang') || 'de';
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set('lang', nextLang);
+            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+          } catch (e) {}
+          applyLanguage(nextLang);
+        });
+      });
 
       if (searchInput) searchInput.addEventListener('input', applyFilter);
       if (dateSelect) dateSelect.addEventListener('change', applyFilter);
@@ -537,6 +1069,8 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
           applyFilter();
         });
       });
+
+      applyLanguage(readQueryLang());
     })();
   </script>
 </body>
@@ -723,11 +1257,34 @@ export function syncCurrentIssueArchive(
     fs.writeFileSync(path.join(issueDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
   }
 
-  // Rebuild ausgaben/index.html (direct redirect to newest German edition) and ausgaben/archiv.html (full archive)
+  // Rebuild ausgaben/index.html, ausgaben/archiv.html, and ausgaben/archive-nav.js,
+  // and ensure all older archived issues carry a language-preserving return bar to the current issue.
+  const latestMeta = archivedIssues[0] ?? meta;
   const archiveIndexPath = path.join(archiveRoot, 'index.html');
   const archiveListPath = path.join(archiveRoot, 'archiv.html');
+  const archiveNavPath = path.join(archiveRoot, 'archive-nav.js');
   fs.writeFileSync(archiveIndexPath, buildLatestIssueRedirectHtml(archivedIssues), 'utf8');
   fs.writeFileSync(archiveListPath, buildArchiveIndexHtml(archivedIssues), 'utf8');
+  fs.writeFileSync(archiveNavPath, buildArchiveNavScript(latestMeta), 'utf8');
+  syncArchiveReturnNavInOlderIssues(archiveRoot, archivedIssues, latestMeta);
+
+  // Automatically generate GitHub Pages SEO & feed files in ausgaben/
+  // (robots.txt, multilingual sitemap.xml, and 7 RSS 2.0 feeds feed-de.xml .. feed-es.xml)
+  fs.writeFileSync(path.join(archiveRoot, 'robots.txt'), buildRobotsTxt(SITE_BASE_URL), 'utf8');
+  fs.writeFileSync(
+    path.join(archiveRoot, 'sitemap.xml'),
+    buildSitemapXml(archivedIssues, SITE_BASE_URL),
+    'utf8'
+  );
+  const feedIsoDate = isoDate || getIssueIsoDate(latestMeta);
+  for (const lang of LANGUAGES) {
+    const rssXml = buildRssFeedXml(EDITIONS[lang.code], {
+      issueSlug: slug,
+      isoDate: feedIsoDate,
+      siteBaseUrl: SITE_BASE_URL,
+    });
+    fs.writeFileSync(path.join(archiveRoot, `feed-${lang.code}.xml`), rssXml, 'utf8');
+  }
 
   return {
     issueDir,

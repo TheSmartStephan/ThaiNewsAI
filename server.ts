@@ -66,6 +66,37 @@ async function startServer() {
     }
   });
 
+  app.get('/robots.txt', (_req, res) => {
+    const robotsPath = path.join(ROOT_DIR, 'ausgaben', 'robots.txt');
+    if (fs.existsSync(robotsPath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('text/plain; charset=utf-8').sendFile(robotsPath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    const sitemapPath = path.join(ROOT_DIR, 'ausgaben', 'sitemap.xml');
+    if (fs.existsSync(sitemapPath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('application/xml; charset=utf-8').sendFile(sitemapPath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
+  app.get(/^\/feed-(de|th|en|ru|zh|fr|es)\.xml$/, (req, res) => {
+    const lang = req.params[0];
+    const feedPath = path.join(ROOT_DIR, 'ausgaben', `feed-${lang}.xml`);
+    if (fs.existsSync(feedPath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('application/rss+xml; charset=utf-8').sendFile(feedPath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
   // Read dynamically discovered archived issues from /ausgaben/
   app.get('/api/archive', (_req, res) => {
     try {

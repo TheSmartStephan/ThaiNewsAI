@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from './data/archiveCatalog';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ARCHIVE_LABELS, PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from './data/archiveCatalog';
 import { EDITIONS, resolveActiveLang } from './data/editions';
 import {
   CONSENT_STORAGE_KEY,
@@ -19,6 +19,8 @@ import {
 } from './data/sharedMedia';
 import { LANGUAGES, type MediaSlotId } from './data/types';
 import { Masthead } from './components/Masthead';
+import { EditionSearchBar } from './components/EditionSearchBar';
+import { FloatingQuickNav } from './components/FloatingQuickNav';
 import { FrontPageWeatherStrip } from './components/WeatherWidgets';
 import { MarketsWidget } from './components/MarketsWidget';
 import { EditorialCartoon } from './components/EditorialCartoon';
@@ -30,6 +32,12 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
 import { OG_LOCALES, buildEditionJsonLd } from './utils/articleSeo';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
+import { READER_UI_LABELS, matchesArticleSearch } from './utils/readerTools';
+import {
+  createArticleSpeechController,
+  type ArticleSpeechController,
+  type ArticleSpeechState,
+} from './utils/speechReader';
 import { downloadWebPackageZip } from './utils/zipExporter';
 
 export default function App() {
@@ -50,6 +58,59 @@ export default function App() {
   const [mediaHydrated, setMediaHydrated] = useState<boolean>(false);
   const [consent, setConsent] = useState<ConsentPreferences | null>(() => loadConsent());
   const [consentModalOpen, setConsentModalOpen] = useState<boolean>(false);
+  const [editionSearchQuery, setEditionSearchQuery] = useState<string>('');
+  const speechControllerRef = useRef<ArticleSpeechController | null>(null);
+  const [speechState, setSpeechState] = useState<ArticleSpeechState>(() => ({
+    activeArticleId: null,
+    status: 'idle',
+    chunkIndex: 0,
+    totalChunks: 0,
+    supported:
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof window.SpeechSynthesisUtterance !== 'undefined',
+  }));
+
+  useEffect(() => {
+    const controller = createArticleSpeechController();
+    speechControllerRef.current = controller;
+    const unsubscribe = controller.subscribe(setSpeechState);
+    return () => {
+      unsubscribe();
+      controller.dispose();
+      speechControllerRef.current = null;
+    };
+  }, [activeLang]);
+
+  function handleToggleArticleSpeech(articleId: string, text: string) {
+    speechControllerRef.current?.toggleArticle(articleId, text, activeLang);
+  }
+
+  function handleStopArticleSpeech() {
+    speechControllerRef.current?.stop();
+  }
+
+  const readerLabels = READER_UI_LABELS[activeLang];
+  const archiveLabels = ARCHIVE_LABELS[activeLang];
+
+  const { totalArticlesCount, visibleArticlesCount } = useMemo(() => {
+    let total = 0;
+    let visible = 0;
+    const isFiltering = editionSearchQuery.trim().length > 0;
+    for (const rubric of edition.rubrics) {
+      total += rubric.articles.length;
+      if (!isFiltering) {
+        visible += rubric.articles.length;
+      } else {
+        for (const article of rubric.articles) {
+          if (matchesArticleSearch(article, rubric.title, editionSearchQuery)) {
+            visible += 1;
+          }
+        }
+      }
+    }
+    return { totalArticlesCount: total, visibleArticlesCount: visible };
+  }, [edition.rubrics, editionSearchQuery]);
 
   // Keep <title>, <html lang>, meta description, OpenGraph/Twitter tags, and NewsArticle JSON-LD synced
   useEffect(() => {
@@ -77,6 +138,17 @@ export default function App() {
     upsertMeta('property', 'og:locale', OG_LOCALES[activeLang]);
     upsertMeta('name', 'twitter:title', edition.metaTitle);
     upsertMeta('name', 'twitter:description', edition.metaDescription);
+
+    let rssLink = document.getElementById('thailand-aktuell-rss') as HTMLLinkElement | null;
+    if (!rssLink) {
+      rssLink = document.createElement('link');
+      rssLink.id = 'thailand-aktuell-rss';
+      rssLink.rel = 'alternate';
+      rssLink.type = 'application/rss+xml';
+      document.head.appendChild(rssLink);
+    }
+    rssLink.title = `${edition.metaTitle} (RSS)`;
+    rssLink.href = `/feed-${activeLang}.xml`;
 
     let jsonLdScript = document.getElementById('thailand-aktuell-jsonld') as HTMLScriptElement | null;
     if (!jsonLdScript) {
@@ -427,32 +499,69 @@ export default function App() {
           </div>
         )}
 
+        {/* Full-Text Live Search Across Current Edition */}
+        <EditionSearchBar
+          activeLang={activeLang}
+          query={editionSearchQuery}
+          visibleCount={visibleArticlesCount}
+          totalCount={totalArticlesCount}
+          onChange={setEditionSearchQuery}
+        />
+
         {/* Front-Page Classic Regions Weather Overview */}
-        <FrontPageWeatherStrip ui={ui} cities={edition.frontWeatherCities} />
+        {!editionSearchQuery.trim() && (
+          <FrontPageWeatherStrip ui={ui} cities={edition.frontWeatherCities} />
+        )}
 
         {/* Main Broadsheet Content: All 8 Strictly Structured Rubrics */}
         <main>
-          {edition.rubrics.map((rubric, idx) => (
-            <RubricSection
-              key={rubric.id}
-              rubric={rubric}
-              activeLang={activeLang}
-              ui={ui}
-              sharedImages={sharedImages}
-              sharedVideoUrl={sharedVideoUrl}
-              isLiveReadOnly={isLiveReadOnly}
-              mediaHydrated={mediaHydrated}
-              allowExternalMedia={hasExternalMediaConsent(consent)}
-              onAllowExternalMedia={handleAllowExternalMedia}
-              onOpenCookieSettings={() => setConsentModalOpen(true)}
-              onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
-              onRemovePhoto={handleRemovePhoto}
-              onSaveVideo={handleSaveVideo}
-              onUploadLocalVideo={handleUploadLocalVideo}
-              marketsBanner={idx === 0 ? <MarketsWidget ui={ui} activeLang={activeLang} /> : undefined}
-              cartoonFeature={idx === 0 ? <EditorialCartoon ui={ui} /> : undefined}
-            />
-          ))}
+          {editionSearchQuery.trim() && visibleArticlesCount === 0 ? (
+            <div
+              data-testid="edition-search-empty"
+              className="my-8 p-6 sm:p-8 border border-[#CBC4B6] bg-[#EFECE3]/80 text-center"
+            >
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#161412]">
+                {readerLabels.noMatchHeading}
+              </h2>
+              <p className="font-serif text-sm text-[#524B42] mt-2 max-w-lg mx-auto">
+                {readerLabels.noMatchBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setEditionSearchQuery('')}
+                data-testid="edition-search-reset"
+                className="mt-4 inline-flex items-center px-4 py-2 bg-[#161412] text-[#F8F5EE] hover:bg-[#8B1E24] font-sans text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+              >
+                {readerLabels.resetSearchLabel}
+              </button>
+            </div>
+          ) : (
+            edition.rubrics.map((rubric, idx) => (
+              <RubricSection
+                key={rubric.id}
+                rubric={rubric}
+                activeLang={activeLang}
+                ui={ui}
+                sharedImages={sharedImages}
+                sharedVideoUrl={sharedVideoUrl}
+                searchQuery={editionSearchQuery}
+                speechState={speechState}
+                onToggleArticleSpeech={handleToggleArticleSpeech}
+                onStopArticleSpeech={handleStopArticleSpeech}
+                isLiveReadOnly={isLiveReadOnly}
+                mediaHydrated={mediaHydrated}
+                allowExternalMedia={hasExternalMediaConsent(consent)}
+                onAllowExternalMedia={handleAllowExternalMedia}
+                onOpenCookieSettings={() => setConsentModalOpen(true)}
+                onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
+                onRemovePhoto={handleRemovePhoto}
+                onSaveVideo={handleSaveVideo}
+                onUploadLocalVideo={handleUploadLocalVideo}
+                marketsBanner={idx === 0 ? <MarketsWidget ui={ui} activeLang={activeLang} /> : undefined}
+                cartoonFeature={idx === 0 ? <EditorialCartoon ui={ui} /> : undefined}
+              />
+            ))
+          )}
         </main>
 
         {/* Published Issues Archive across all 7 language editions */}
@@ -472,6 +581,15 @@ export default function App() {
           onOpenCookieSettings={() => setConsentModalOpen(true)}
         />
       </div>
+
+      {/* Compact Floating Rubric Quick-Nav & Back-to-Top Bar */}
+      <FloatingQuickNav
+        activeLang={activeLang}
+        rubrics={edition.rubrics}
+        archiveHeading={archiveLabels.heading}
+        impressumHeading={ui.impressumHeading}
+        cookieBannerVisible={consent === null}
+      />
 
       {/* GDPR / TDDDG Cookie Consent Banner & Preferences Modal */}
       <CookieConsentBanner

@@ -76,7 +76,7 @@ export function PublishedIssuesArchive({ activeLang, issues }: PublishedIssuesAr
             {labels.filteredCountLabel(filteredMatches.length, issues.length)}
           </span>
           <a
-            href={resolveArchiveOverviewHref('spa')}
+            href={resolveArchiveOverviewHref('spa', activeLang)}
             className="no-print font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#8B1E24] hover:text-[#161412] underline underline-offset-4 transition-colors"
           >
             {labels.allArchiveLink} →

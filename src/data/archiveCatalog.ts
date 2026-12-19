@@ -52,6 +52,9 @@ export interface ArchiveSectionLabels {
   rubricArticlesHeading: (rubricName: string) => string;
   matchingArticlesHeading: string;
   openRubricLabel: string;
+  archivedIssueTag: string;
+  backToCurrentIssueLabel: (issueNumber: number) => string;
+  allIssuesShortLabel: string;
 }
 
 export type ArchiveLinkContext = 'spa' | 'root-static' | 'archive-issue';
@@ -170,6 +173,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `Beiträge in ${rubricName}`,
     matchingArticlesHeading: 'Passende Beiträge in dieser Ausgabe',
     openRubricLabel: 'Zur Rubrik',
+    archivedIssueTag: 'Archiv-Ausgabe',
+    backToCurrentIssueLabel: (num) => `Zur aktuellen Ausgabe (Nr. ${num})`,
+    allIssuesShortLabel: 'Alle Ausgaben',
   },
   th: {
     navLabel: 'คลังฉบับย้อนหลัง',
@@ -192,6 +198,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `ข่าวในหมวด ${rubricName}`,
     matchingArticlesHeading: 'บทความที่ตรงกันในฉบับนี้',
     openRubricLabel: 'เปิดหมวดนี้',
+    archivedIssueTag: 'ฉบับย้อนหลัง',
+    backToCurrentIssueLabel: (num) => `กลับสู่ฉบับปัจจุบัน (ฉบับที่ ${num})`,
+    allIssuesShortLabel: 'ทุกฉบับ',
   },
   en: {
     navLabel: 'Archive',
@@ -215,6 +224,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `Articles in ${rubricName}`,
     matchingArticlesHeading: 'Matching articles in this issue',
     openRubricLabel: 'Open section',
+    archivedIssueTag: 'Archived Issue',
+    backToCurrentIssueLabel: (num) => `Back to Current Issue (No. ${num})`,
+    allIssuesShortLabel: 'All Issues',
   },
   ru: {
     navLabel: 'Архив',
@@ -240,6 +252,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `Материалы рубрики ${rubricName}`,
     matchingArticlesHeading: 'Совпадения в этом выпуске',
     openRubricLabel: 'К рубрике',
+    archivedIssueTag: 'Архивный выпуск',
+    backToCurrentIssueLabel: (num) => `К текущему выпуску (№ ${num})`,
+    allIssuesShortLabel: 'Все выпуски',
   },
   zh: {
     navLabel: '往期存档',
@@ -262,6 +277,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `${rubricName} 版块报道`,
     matchingArticlesHeading: '本期匹配报道',
     openRubricLabel: '前往版块',
+    archivedIssueTag: '往期存档',
+    backToCurrentIssueLabel: (num) => `返回最新一期（第 ${num} 期）`,
+    allIssuesShortLabel: '全部期号',
   },
   fr: {
     navLabel: 'Archives',
@@ -285,6 +303,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `Articles dans ${rubricName}`,
     matchingArticlesHeading: 'Articles correspondants dans cette édition',
     openRubricLabel: 'Voir la rubrique',
+    archivedIssueTag: 'Édition archivée',
+    backToCurrentIssueLabel: (num) => `Retour à l'édition actuelle (n° ${num})`,
+    allIssuesShortLabel: 'Toutes les éditions',
   },
   es: {
     navLabel: 'Archivo',
@@ -308,6 +329,9 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
     rubricArticlesHeading: (rubricName) => `Artículos en ${rubricName}`,
     matchingArticlesHeading: 'Artículos coincidentes en esta edición',
     openRubricLabel: 'Ir a la sección',
+    archivedIssueTag: 'Edición archivada',
+    backToCurrentIssueLabel: (num) => `Volver a la edición actual (n.º ${num})`,
+    allIssuesShortLabel: 'Todas las ediciones',
   },
 };
 
@@ -901,10 +925,24 @@ export function resolveIssueHref(
   return `/ausgaben/${safeSlug}/${filename}${hash}`;
 }
 
-export function resolveArchiveOverviewHref(context: ArchiveLinkContext): string {
-  if (context === 'archive-issue') return '../archiv.html';
-  if (context === 'root-static') return 'ausgaben/archiv.html';
-  return '/ausgaben/archiv.html';
+export function resolveArchiveOverviewHref(context: ArchiveLinkContext, lang?: LangCode): string {
+  const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
+  if (context === 'archive-issue') return `../archiv.html${query}`;
+  if (context === 'root-static') return `ausgaben/archiv.html${query}`;
+  return `/ausgaben/archiv.html${query}`;
+}
+
+export function resolveLatestIssueHref(
+  latestSlug: string,
+  targetLang: LangCode,
+  context: ArchiveLinkContext | 'archive-overview'
+): string {
+  const safeSlug = encodeURIComponent(latestSlug);
+  const filename = `thailand-aktuell-${targetLang}.html`;
+  if (context === 'archive-issue') return `../${safeSlug}/${filename}`;
+  if (context === 'archive-overview') return `${safeSlug}/${filename}`;
+  if (context === 'root-static') return filename;
+  return `/${targetLang}.html`;
 }
 
 export function isCurrentPublishedIssue(

@@ -1,9 +1,10 @@
 import JSZip from 'jszip';
-import type { PublishedIssueEntry } from '../data/archiveCatalog';
+import { PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from '../data/archiveCatalog';
 import { EDITIONS } from '../data/editions/index';
 import { CURRENT_ISSUE_SLUG } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
+import { buildRobotsTxt, buildRssFeedXml, buildSitemapXml } from './seoFeeds';
 
 export interface DecodedImageBinary {
   ext: string;
@@ -144,7 +145,16 @@ export function buildWebPackageZip(
       linkContext: 'archive-issue',
     });
     zip.file(`thailand-aktuell-${lang.code}.html`, html);
+    zip.file(`feed-${lang.code}.xml`, buildRssFeedXml(edition, { issueSlug: CURRENT_ISSUE_SLUG }));
   }
+
+  zip.file('robots.txt', buildRobotsTxt());
+  zip.file(
+    'sitemap.xml',
+    buildSitemapXml(
+      archivedIssues && archivedIssues.length > 0 ? archivedIssues : PUBLISHED_ISSUES_FALLBACK
+    )
+  );
 
   return { zip, extractedPhotoCount: includedPhotoNames.size };
 }
