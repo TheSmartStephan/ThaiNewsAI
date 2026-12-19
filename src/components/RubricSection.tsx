@@ -1,4 +1,5 @@
-import type { ArticleData, EditionUI, LangCode, MediaSlotId, RubricSectionData } from '../data/types';
+import { LANGUAGES, type ArticleData, type EditionUI, type LangCode, type MediaSlotId, type RubricSectionData } from '../data/types';
+import { CURRENT_ISSUE_ISO_DATE, getArticleSeo } from '../utils/articleSeo';
 import { ArticlePhotoSlot } from './ArticlePhotoSlot';
 import { RubricWeatherBox } from './WeatherWidgets';
 import { VideoPlaceholder } from './VideoPlaceholder';
@@ -25,6 +26,7 @@ interface RubricSectionProps {
 
 function ArticleCard({
   article,
+  rubricTitle,
   activeLang,
   ui,
   sharedImages,
@@ -34,6 +36,7 @@ function ArticleCard({
   onRemovePhoto,
 }: {
   article: ArticleData;
+  rubricTitle: string;
   activeLang: LangCode;
   ui: EditionUI;
   sharedImages: Partial<Record<MediaSlotId, string>>;
@@ -43,13 +46,27 @@ function ArticleCard({
   onRemovePhoto: (slotId: MediaSlotId) => void;
 }) {
   const isFeature = Boolean(article.spanTwoColumns);
+  const seo = getArticleSeo(article, rubricTitle, activeLang);
+  const htmlLang = LANGUAGES.find((l) => l.code === activeLang)?.htmlLang ?? activeLang;
 
   return (
     <article
+      id={seo.anchorId}
+      itemScope
+      itemType="https://schema.org/NewsArticle"
+      data-meta-title={seo.metaTitle}
+      data-meta-description={seo.metaDescription}
       className={`pb-6 mb-2 border-b border-[#CBC4B6] lg:border-b-0 ${
         isFeature ? 'lg:col-span-2' : 'lg:col-span-1'
       }`}
     >
+      <meta itemProp="headline" content={seo.metaTitle} />
+      <meta itemProp="description" content={seo.metaDescription} />
+      <meta itemProp="articleSection" content={rubricTitle} />
+      <meta itemProp="inLanguage" content={htmlLang} />
+      <meta itemProp="datePublished" content={CURRENT_ISSUE_ISO_DATE} />
+      <meta itemProp="author" content={article.byline} />
+
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-sans text-[#6E665B] mb-1.5">
         <span className="font-semibold uppercase tracking-[0.12em] text-[#8B1E24]">{article.kicker}</span>
         <span aria-hidden="true">·</span>
@@ -59,6 +76,7 @@ function ArticleCard({
       </div>
 
       <h3
+        itemProp="name"
         className={`font-display font-bold text-[#161412] leading-[1.15] text-balance ${
           isFeature ? 'text-2xl sm:text-3xl lg:text-[2rem]' : 'text-xl sm:text-[1.35rem]'
         }`}
@@ -95,6 +113,7 @@ function ArticleCard({
       )}
 
       <div
+        itemProp="articleBody"
         className={`mt-3 font-serif text-[15px] leading-[1.68] text-[#1E1B18] space-y-3 text-justify hyphens-auto ${
           isFeature ? 'md:columns-2 md:gap-7 md:[column-rule:1px_solid_#D6D0C4]' : ''
         }`}
@@ -174,6 +193,7 @@ export function RubricSection({
           <div className="lg:col-span-2 lg:pr-7">
             <ArticleCard
               article={leadArticle}
+              rubricTitle={rubric.title}
               activeLang={activeLang}
               ui={ui}
               sharedImages={sharedImages}
@@ -189,6 +209,7 @@ export function RubricSection({
           {secondArticle && (
             <ArticleCard
               article={secondArticle}
+              rubricTitle={rubric.title}
               activeLang={activeLang}
               ui={ui}
               sharedImages={sharedImages}
@@ -217,6 +238,7 @@ export function RubricSection({
             >
               <ArticleCard
                 article={article}
+                rubricTitle={rubric.title}
                 activeLang={activeLang}
                 ui={ui}
                 sharedImages={sharedImages}

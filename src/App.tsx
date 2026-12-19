@@ -27,6 +27,7 @@ import { PrivacySection } from './components/PrivacySection';
 import { ImpressumFooter } from './components/ImpressumFooter';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
+import { OG_LOCALES, buildEditionJsonLd } from './utils/articleSeo';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
 import { downloadWebPackageZip } from './utils/zipExporter';
 
@@ -49,7 +50,7 @@ export default function App() {
   const [consent, setConsent] = useState<ConsentPreferences | null>(() => loadConsent());
   const [consentModalOpen, setConsentModalOpen] = useState<boolean>(false);
 
-  // Keep <title> and <html lang> synced with active language edition
+  // Keep <title>, <html lang>, meta description, OpenGraph/Twitter tags, and NewsArticle JSON-LD synced
   useEffect(() => {
     const langMeta = LANGUAGES.find((l) => l.code === activeLang);
     document.title = edition.metaTitle;
@@ -57,7 +58,37 @@ export default function App() {
       document.documentElement.lang = langMeta.htmlLang;
       document.documentElement.setAttribute('data-edition-lang', activeLang);
     }
-  }, [activeLang, edition.metaTitle]);
+
+    const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', value);
+    };
+
+    upsertMeta('name', 'description', edition.metaDescription);
+    upsertMeta('property', 'og:title', edition.metaTitle);
+    upsertMeta('property', 'og:description', edition.metaDescription);
+    upsertMeta('property', 'og:site_name', edition.ui.mastheadTitle);
+    upsertMeta('property', 'og:locale', OG_LOCALES[activeLang]);
+    upsertMeta('name', 'twitter:title', edition.metaTitle);
+    upsertMeta('name', 'twitter:description', edition.metaDescription);
+
+    let jsonLdScript = document.getElementById('thailand-aktuell-jsonld') as HTMLScriptElement | null;
+    if (!jsonLdScript) {
+      jsonLdScript = document.createElement('script');
+      jsonLdScript.id = 'thailand-aktuell-jsonld';
+      jsonLdScript.type = 'application/ld+json';
+      document.head.appendChild(jsonLdScript);
+    }
+    const pageUrl = `${window.location.origin}${window.location.pathname}`;
+    jsonLdScript.textContent = JSON.stringify(
+      buildEditionJsonLd(edition, sharedImages, { pageUrl })
+    );
+  }, [activeLang, edition, sharedImages]);
 
   function writeImagesToLocalStorage(nextImages: Partial<Record<MediaSlotId, string>>) {
     try {

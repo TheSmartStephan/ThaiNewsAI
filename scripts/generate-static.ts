@@ -12,13 +12,13 @@ function main() {
   const imgDir = path.join(ROOT_DIR, 'img');
   fs.mkdirSync(imgDir, { recursive: true });
 
-  // Ensure cartoon.jpg is present inside /img
+  // Sync the latest issue editorial cartoon into /img/cartoon.jpg
   const cartoonTarget = path.join(imgDir, 'cartoon.jpg');
   const cartoonSource = path.join(
     ROOT_DIR,
-    'src/assets/images/bangkok_winter_cartoon_1797495772191.jpg'
+    'src/assets/images/bangkok_skytrain_crush_cartoon_1797673577843.jpg'
   );
-  if (!fs.existsSync(cartoonTarget) && fs.existsSync(cartoonSource)) {
+  if (fs.existsSync(cartoonSource)) {
     fs.copyFileSync(cartoonSource, cartoonTarget);
   }
 

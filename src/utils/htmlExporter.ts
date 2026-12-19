@@ -24,6 +24,13 @@ import {
   normalizeEmbedVideoUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type NewspaperEdition } from '../data/types';
+import {
+  CURRENT_ISSUE_ISO_DATE,
+  OG_LOCALES,
+  buildEditionJsonLd,
+  getArticleSeo,
+  serializeJsonLd,
+} from './articleSeo';
 
 function escapeHtml(str: string): string {
   return str
@@ -267,17 +274,26 @@ export function buildStandaloneEditionHtml(
               `<p>${i === 0 ? `<strong class="dateline">${escapeHtml(art.location)} —</strong> ` : ''}${escapeHtml(p)}</p>`
           )
           .join('\n');
+        const seo = getArticleSeo(art, rubric.title, edition.lang);
 
         return `
-            <article class="article${art.spanTwoColumns ? ' span-2' : ''}">
+            <article id="${escapeHtml(seo.anchorId)}" class="article${art.spanTwoColumns ? ' span-2' : ''}" itemscope itemtype="https://schema.org/NewsArticle" data-meta-title="${escapeHtml(
+          seo.metaTitle
+        )}" data-meta-description="${escapeHtml(seo.metaDescription)}">
+              <meta itemprop="headline" content="${escapeHtml(seo.metaTitle)}" />
+              <meta itemprop="description" content="${escapeHtml(seo.metaDescription)}" />
+              <meta itemprop="articleSection" content="${escapeHtml(rubric.title)}" />
+              <meta itemprop="inLanguage" content="${langMeta.htmlLang}" />
+              <meta itemprop="datePublished" content="${CURRENT_ISSUE_ISO_DATE}" />
+              <meta itemprop="author" content="${escapeHtml(art.byline)}" />
               <div class="article-meta"><span class="kicker">${escapeHtml(art.kicker)}</span> · ${escapeHtml(
           art.location
         )} · ${escapeHtml(art.byline)}</div>
-              <h3>${escapeHtml(art.headline)}</h3>
+              <h3 itemprop="name">${escapeHtml(art.headline)}</h3>
               ${art.subheadline ? `<p class="subhead">${escapeHtml(art.subheadline)}</p>` : ''}
               ${photoHtml}
               ${art.pullQuote ? `<blockquote class="pullquote">${escapeHtml(art.pullQuote)}</blockquote>` : ''}
-              <div class="article-body${art.spanTwoColumns ? ' two-col-text' : ''}">${parasHtml}</div>
+              <div class="article-body${art.spanTwoColumns ? ' two-col-text' : ''}" itemprop="articleBody">${parasHtml}</div>
             </article>`;
       };
 
@@ -562,6 +578,24 @@ export function buildStandaloneEditionHtml(
     videoHeading: ui.videoHeading,
   }).replace(/</g, '\\u003c');
 
+  const hreflangLinksHtml = [
+    ...LANGUAGES.map(
+      (l) => `  <link rel="alternate" hreflang="${l.htmlLang}" href="thailand-aktuell-${l.code}.html" />`
+    ),
+    `  <link rel="alternate" hreflang="x-default" href="thailand-aktuell-de.html" />`,
+  ].join('\n');
+  const leadOgImage =
+    sharedImages.photo_nat_cremation ||
+    Object.values(sharedImages).find((v) => Boolean(v && v.trim())) ||
+    STATIC_CARTOON_IMAGE_PATH;
+  const serializedJsonLd = serializeJsonLd(
+    buildEditionJsonLd(edition, sharedImages, {
+      issueNumber: currentIssueNumber,
+      datePublished: CURRENT_ISSUE_ISO_DATE,
+      pageUrl: `thailand-aktuell-${edition.lang}.html`,
+    })
+  );
+
   return `<!doctype html>
 <html lang="${langMeta.htmlLang}" data-edition-lang="${edition.lang}">
 <head>
@@ -569,6 +603,17 @@ export function buildStandaloneEditionHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(edition.metaTitle)}</title>
   <meta name="description" content="${escapeHtml(edition.metaDescription)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="${escapeHtml(ui.mastheadTitle)}" />
+  <meta property="og:locale" content="${OG_LOCALES[edition.lang]}" />
+  <meta property="og:title" content="${escapeHtml(edition.metaTitle)}" />
+  <meta property="og:description" content="${escapeHtml(edition.metaDescription)}" />
+  <meta property="og:image" content="${escapeHtml(leadOgImage)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(edition.metaTitle)}" />
+  <meta name="twitter:description" content="${escapeHtml(edition.metaDescription)}" />
+${hreflangLinksHtml}
+  <script type="application/ld+json">${serializedJsonLd}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+Thai:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />

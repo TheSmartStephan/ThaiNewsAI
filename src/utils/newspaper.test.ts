@@ -29,6 +29,11 @@ import {
   saveSharedVideo,
 } from '../data/sharedMedia';
 import { LANGUAGES, type RubricId } from '../data/types';
+import {
+  buildArticleMetaDescription,
+  buildArticleMetaTitle,
+  buildEditionJsonLd,
+} from './articleSeo';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
 import { listArchivedIssues, syncCurrentIssueArchive } from './issueArchive';
 import { isValidImageMagicBytes, readDiskMediaState, syncMediaToDisk } from './mediaDiskStore';
@@ -73,14 +78,14 @@ test('all 7 language editions exist with strict 8-rubric structure and 5 article
       assert.equal(rubric.weather.days.length, 3, `${lang.code}/${rubric.id} should have 3-day weather`);
     }
     assert.equal(edition.rubrics[0].includeVideoPlaceholder, true);
-    assert.match(edition.ui.issueLine, /6/, `${lang.code} issueLine must reference Issue No. 6`);
+    assert.match(edition.ui.issueLine, /7/, `${lang.code} issueLine must reference Issue No. 7`);
     assert.match(
       edition.ui.editorInChiefLine,
       /Stephan Schmidt/,
       `${lang.code} editorInChiefLine must credit Stephan Schmidt`
     );
-    assert.match(edition.ui.dateLine, /17/, `${lang.code} dateLine must reference December 17`);
-    assert.match(edition.metaTitle, /17/, `${lang.code} metaTitle must reference December 17`);
+    assert.match(edition.ui.dateLine, /19/, `${lang.code} dateLine must reference December 19`);
+    assert.match(edition.metaTitle, /19/, `${lang.code} metaTitle must reference December 19`);
     assert.match(
       edition.ui.impressumAiNotice,
       /Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft\./
@@ -187,7 +192,7 @@ test('URL sanitizers accept safe media URLs and reject javascript: injection', (
 test('standalone HTML exporter outputs valid linked broadsheet HTML and strips all placeholders and Nano Banana prompts in live output', () => {
   const htmlLiveEmpty = buildStandaloneEditionHtml(EDITIONS.de, {}, '');
   assert.match(htmlLiveEmpty, /THAILAND AKTUELL/);
-  assert.match(htmlLiveEmpty, /Ausgabe Nr\. 6/);
+  assert.match(htmlLiveEmpty, /Ausgabe Nr\. 7/);
   assert.match(htmlLiveEmpty, /Chefredakteur: Stephan Schmidt/);
   assert.match(htmlLiveEmpty, /Stephan Schmidt<br>/);
   assert.match(htmlLiveEmpty, /Liebigstraße 29<br>/);
@@ -218,7 +223,7 @@ test('standalone HTML exporter outputs valid linked broadsheet HTML and strips a
     'https://www.youtube.com/watch?v=test123'
   );
   assert.match(htmlWithMedia, /data-active-lang="en"/);
-  assert.match(htmlWithMedia, /Issue No\. 6/);
+  assert.match(htmlWithMedia, /Issue No\. 7/);
   assert.match(htmlWithMedia, /Editor-in-Chief: Stephan Schmidt/);
   assert.match(htmlWithMedia, /src="\/images\/custom\.jpg"/);
   assert.match(htmlWithMedia, /https:\/\/www\.youtube-nocookie\.com\/embed\/test123/);
@@ -346,16 +351,21 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/archiv.html')), 'Missing /ausgaben/archiv.html');
   const realArchiveIndex = fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8');
-  assert.match(realArchiveIndex, /url=ausgabe-6\/thailand-aktuell-de\.html/);
-  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-6\/thailand-aktuell-de\.html"\)/);
+  assert.match(realArchiveIndex, /url=ausgabe-7\/thailand-aktuell-de\.html/);
+  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-7\/thailand-aktuell-de\.html"\)/);
   const realArchiveList = fs.readFileSync(path.join(rootDir, 'ausgaben/archiv.html'), 'utf8');
+  assert.match(realArchiveList, /Ausgabe Nr\. 7/);
   assert.match(realArchiveList, /Ausgabe Nr\. 6/);
   assert.match(realArchiveList, /Ausgabe Nr\. 5/);
+  assert.ok(realArchiveList.indexOf('Ausgabe Nr. 7') < realArchiveList.indexOf('Ausgabe Nr. 6'));
   assert.ok(realArchiveList.indexOf('Ausgabe Nr. 6') < realArchiveList.indexOf('Ausgabe Nr. 5'));
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/index.html')), 'Missing /ausgaben/ausgabe-6/index.html');
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/shared-media.js')), 'Missing /ausgaben/ausgabe-6/shared-media.js');
-  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-6/img/cartoon.jpg');
-  // Preserve Issue 5 archive completely untouched
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-7/index.html')), 'Missing /ausgaben/ausgabe-7/index.html');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-7/shared-media.js')), 'Missing /ausgaben/ausgabe-7/shared-media.js');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-7/img/cartoon.jpg')), 'Missing /ausgaben/ausgabe-7/img/cartoon.jpg');
+  // Preserve Issue 6 & Issue 5 archives completely untouched
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/issue-meta.json')), 'Missing preserved /ausgaben/ausgabe-6/issue-meta.json');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/shared-media.js')), 'Missing preserved /ausgaben/ausgabe-6/shared-media.js');
+  assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-6/img/cartoon.jpg')), 'Missing preserved /ausgaben/ausgabe-6/img/cartoon.jpg');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/issue-meta.json')), 'Missing preserved /ausgaben/ausgabe-5/issue-meta.json');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/shared-media.js')), 'Missing preserved /ausgaben/ausgabe-5/shared-media.js');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/ausgabe-5/img/cartoon.jpg')), 'Missing preserved /ausgaben/ausgabe-5/img/cartoon.jpg');
@@ -365,12 +375,16 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
   assert.equal(issue5Photos.length, 10, 'Issue 5 archived photos must remain untouched (10 files)');
   for (const lang of LANGUAGES) {
     assert.ok(
-      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-6/thailand-aktuell-${lang.code}.html`)),
-      `Missing Issue 6 archived HTML for ${lang.code}`
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`)),
+      `Missing Issue 7 archived HTML for ${lang.code}`
     );
     assert.ok(
-      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-6/img/flag-${lang.code}.svg`)),
-      `Missing Issue 6 archived flag for ${lang.code}`
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-7/img/flag-${lang.code}.svg`)),
+      `Missing Issue 7 archived flag for ${lang.code}`
+    );
+    assert.ok(
+      fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-6/thailand-aktuell-${lang.code}.html`)),
+      `Missing preserved Issue 6 HTML for ${lang.code}`
     );
     assert.ok(
       fs.existsSync(path.join(rootDir, `ausgaben/ausgabe-5/thailand-aktuell-${lang.code}.html`)),
@@ -434,23 +448,24 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
 });
 
 test('multilingual published issues archive links work across SPA, root static, and archived contexts', () => {
-  assert.equal(resolveIssueHref('ausgabe-5', 'en', 'archive-issue', 'ausgabe-6'), '../ausgabe-5/thailand-aktuell-en.html');
-  assert.equal(resolveIssueHref('ausgabe-6', 'en', 'archive-issue', 'ausgabe-6'), 'thailand-aktuell-en.html');
-  assert.equal(resolveIssueHref('ausgabe-5', 'th', 'root-static', 'ausgabe-6'), 'ausgaben/ausgabe-5/thailand-aktuell-th.html');
-  assert.equal(resolveIssueHref('ausgabe-6', 'th', 'root-static', 'ausgabe-6'), 'thailand-aktuell-th.html');
-  assert.equal(resolveIssueHref('ausgabe-5', 'ru', 'spa', 'ausgabe-6'), '/ausgaben/ausgabe-5/thailand-aktuell-ru.html');
-  assert.equal(resolveIssueHref('ausgabe-6', 'ru', 'spa', 'ausgabe-6'), '/ru.html');
+  assert.equal(resolveIssueHref('ausgabe-5', 'en', 'archive-issue', 'ausgabe-7'), '../ausgabe-5/thailand-aktuell-en.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'en', 'archive-issue', 'ausgabe-7'), '../ausgabe-6/thailand-aktuell-en.html');
+  assert.equal(resolveIssueHref('ausgabe-7', 'en', 'archive-issue', 'ausgabe-7'), 'thailand-aktuell-en.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'th', 'root-static', 'ausgabe-7'), 'ausgaben/ausgabe-6/thailand-aktuell-th.html');
+  assert.equal(resolveIssueHref('ausgabe-7', 'th', 'root-static', 'ausgabe-7'), 'thailand-aktuell-th.html');
+  assert.equal(resolveIssueHref('ausgabe-6', 'ru', 'spa', 'ausgabe-7'), '/ausgaben/ausgabe-6/thailand-aktuell-ru.html');
+  assert.equal(resolveIssueHref('ausgabe-7', 'ru', 'spa', 'ausgabe-7'), '/ru.html');
   assert.equal(resolveArchiveOverviewHref('archive-issue'), '../archiv.html');
   assert.equal(resolveArchiveOverviewHref('root-static'), 'ausgaben/archiv.html');
   assert.equal(resolveArchiveOverviewHref('spa'), '/ausgaben/archiv.html');
 
   const rootDir = path.resolve(import.meta.dirname, '../..');
   const discovered = listArchivedIssues(rootDir);
-  assert.ok(discovered.length >= 2, 'Expected at least Issue 6 and Issue 5 in ausgaben/');
+  assert.ok(discovered.length >= 3, 'Expected at least Issue 7, Issue 6, and Issue 5 in ausgaben/');
 
   for (const lang of LANGUAGES) {
     const html = fs.readFileSync(
-      path.join(rootDir, `ausgaben/ausgabe-6/thailand-aktuell-${lang.code}.html`),
+      path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`),
       'utf8'
     );
     const archivIdx = html.indexOf('<section id="archiv"');
@@ -464,10 +479,18 @@ test('multilingual published issues archive links work across SPA, root static, 
       `${lang.code}: Missing localized archive heading`
     );
     assert.ok(
+      html.includes(`href="../ausgabe-6/thailand-aktuell-${lang.code}.html"`),
+      `${lang.code}: Missing relative link to Issue 6 in matching language`
+    );
+    assert.ok(
       html.includes(`href="../ausgabe-5/thailand-aktuell-${lang.code}.html"`),
       `${lang.code}: Missing relative link to Issue 5 in matching language`
     );
     for (const targetLang of LANGUAGES) {
+      assert.ok(
+        html.includes(`href="../ausgabe-6/thailand-aktuell-${targetLang.code}.html"`),
+        `${lang.code}: Missing Issue 6 link for language ${targetLang.code}`
+      );
       assert.ok(
         html.includes(`href="../ausgabe-5/thailand-aktuell-${targetLang.code}.html"`),
         `${lang.code}: Missing Issue 5 link for language ${targetLang.code}`
@@ -480,13 +503,14 @@ test('multilingual published issues archive links work across SPA, root static, 
     assert.doesNotMatch(
       html,
       /photo-placeholder|video-placeholder|prompt-box|Nano Banana|Platzhalter/i,
-      `Live archived Issue 6 (${lang.code}) must have zero photo/video placeholders or Nano Banana prompts`
+      `Live archived Issue 7 (${lang.code}) must have zero photo/video placeholders or Nano Banana prompts`
     );
-    const livePhotoMatches = html.match(/src="img\/photo_[a-z0-9_]+\.jpg"/g) ?? [];
+    const expectedDiskPhotoCount = Object.keys(readDiskMediaState(rootDir).staticImages).length;
+    const livePhotoMatches = html.match(/src="img\/photo_[a-z0-9_]+\.(?:jpg|png|webp)"/g) ?? [];
     assert.equal(
       livePhotoMatches.length,
-      10,
-      `Live archived Issue 6 (${lang.code}) should embed all 10 live photos`
+      expectedDiskPhotoCount,
+      `Live archived Issue 7 (${lang.code}) should embed all ${expectedDiskPhotoCount} persisted disk photos`
     );
     const privacyIdx = html.indexOf('<section id="datenschutz"');
     assert.ok(
@@ -539,3 +563,110 @@ test('GDPR/TDDDG consent logic persists choices, rejects malformed entries, and 
   assert.match(htmlWithVideo, /data-video-embed-src="https:\/\/www\.youtube-nocookie\.com\/embed\/consentTest99"/);
   assert.doesNotMatch(htmlWithVideo, /<iframe\s+src="https:\/\/www\.youtube-nocookie\.com/);
 });
+
+test('per-article SEO meta titles, descriptions, NewsArticle microdata, JSON-LD, OpenGraph, and hreflang render across all 7 editions', () => {
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    for (const rubric of edition.rubrics) {
+      for (const article of rubric.articles) {
+        const metaTitle = buildArticleMetaTitle(article, lang.code);
+        const metaDesc = buildArticleMetaDescription(article, rubric.title, lang.code);
+        assert.ok(metaTitle.length >= 12, `${lang.code}/${article.id}: metaTitle too short (${metaTitle})`);
+        assert.ok(
+          metaTitle.length <= 68,
+          `${lang.code}/${article.id}: metaTitle too long (${metaTitle.length} chars): ${metaTitle}`
+        );
+        assert.ok(metaDesc.length >= 30, `${lang.code}/${article.id}: metaDesc too short (${metaDesc})`);
+        assert.ok(
+          metaDesc.length <= 162,
+          `${lang.code}/${article.id}: metaDesc too long (${metaDesc.length} chars): ${metaDesc}`
+        );
+      }
+    }
+  }
+
+  // Explicit per-article metaTitle / metaDescription overrides must take precedence
+  const sampleArticle = EDITIONS.de.rubrics[0].articles[0];
+  const overriddenArticle = {
+    ...sampleArticle,
+    metaTitle: 'Benutzerdefinierter SEO-Titel | Thailand Aktuell',
+    metaDescription: 'Eigene manuelle SEO-Beschreibung für diesen Artikel in Thailand Aktuell.',
+  };
+  assert.equal(
+    buildArticleMetaTitle(overriddenArticle, 'de'),
+    'Benutzerdefinierter SEO-Titel | Thailand Aktuell'
+  );
+  assert.equal(
+    buildArticleMetaDescription(overriddenArticle, 'THAILAND ÜBERREGIONAL', 'de'),
+    'Eigene manuelle SEO-Beschreibung für diesen Artikel in Thailand Aktuell.'
+  );
+
+  // Structured JSON-LD graph must include NewsMediaOrganization + CollectionPage + 40 NewsArticle items
+  const jsonLd = buildEditionJsonLd(EDITIONS.de) as {
+    '@context': string;
+    '@graph': Array<Record<string, unknown>>;
+  };
+  assert.equal(jsonLd['@context'], 'https://schema.org');
+  const orgNode = jsonLd['@graph'].find((n) => n['@type'] === 'NewsMediaOrganization');
+  const pageNode = jsonLd['@graph'].find((n) => n['@type'] === 'CollectionPage') as
+    | { mainEntity?: { numberOfItems?: number; itemListElement?: Array<{ item?: Record<string, unknown> }> } }
+    | undefined;
+  assert.ok(orgNode, 'JSON-LD missing NewsMediaOrganization');
+  assert.ok(pageNode?.mainEntity, 'JSON-LD missing CollectionPage.mainEntity');
+  assert.equal(pageNode.mainEntity.numberOfItems, 40);
+  assert.equal(pageNode.mainEntity.itemListElement?.length, 40);
+  const firstEntry = pageNode.mainEntity.itemListElement?.[0]?.item;
+  assert.equal(firstEntry?.['@type'], 'NewsArticle');
+  assert.ok(typeof firstEntry?.headline === 'string' && firstEntry.headline.length > 10);
+  assert.ok(typeof firstEntry?.description === 'string' && firstEntry.description.length > 30);
+
+  // Verify regenerated static HTML editions in ausgaben/ausgabe-7/ across all 7 languages
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  for (const lang of LANGUAGES) {
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-7/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.match(html, /<meta property="og:type" content="website"/);
+    assert.match(html, /<meta property="og:title" content="[^"]+"/);
+    assert.match(html, /<meta property="og:description" content="[^"]+"/);
+    assert.match(html, /<meta property="og:locale" content="[^"]+"/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+    assert.match(html, /<link rel="alternate" hreflang="x-default" href="thailand-aktuell-de\.html"/);
+    for (const altLang of LANGUAGES) {
+      assert.match(
+        html,
+        new RegExp(`<link rel="alternate" hreflang="${altLang.htmlLang}" href="thailand-aktuell-${altLang.code}\\.html"`),
+        `${lang.code}: Missing hreflang link for ${altLang.htmlLang}`
+      );
+    }
+
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(jsonLdMatch, `${lang.code}: Missing JSON-LD script block`);
+    const parsedLd = JSON.parse(jsonLdMatch[1]) as {
+      '@graph': Array<Record<string, unknown>>;
+    };
+    const ldPage = parsedLd['@graph'].find((n) => n['@type'] === 'CollectionPage') as
+      | { mainEntity?: { itemListElement?: unknown[] } }
+      | undefined;
+    assert.equal(
+      ldPage?.mainEntity?.itemListElement?.length,
+      40,
+      `${lang.code}: JSON-LD must list all 40 NewsArticle items`
+    );
+
+    const articleMicrodataMatches =
+      html.match(/<article id="article-[^"]+" class="[^"]+" itemscope itemtype="https:\/\/schema\.org\/NewsArticle"/g) ??
+      [];
+    assert.equal(
+      articleMicrodataMatches.length,
+      40,
+      `${lang.code}: Expected 40 <article> elements with NewsArticle itemscope`
+    );
+    const metaHeadlineMatches = html.match(/<meta itemprop="headline" content="[^"]+"/g) ?? [];
+    const metaDescMatches = html.match(/<meta itemprop="description" content="[^"]+"/g) ?? [];
+    assert.equal(metaHeadlineMatches.length, 40, `${lang.code}: Expected 40 meta itemprop="headline" tags`);
+    assert.equal(metaDescMatches.length, 40, `${lang.code}: Expected 40 meta itemprop="description" tags`);
+  }
+});
+

@@ -102,6 +102,52 @@ export const ARCHIVE_LABELS: Record<LangCode, ArchiveSectionLabels> = {
  */
 export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
+    issueNumber: 7,
+    slug: 'ausgabe-7',
+    dateLine: 'Samstag, 19. Dezember 2026',
+    title: 'THAILAND AKTUELL — Ausgabe Nr. 7 · Samstag, 19. Dezember 2026',
+    leadHeadline: 'Sanam Luang öffnet morgen das Königliche Krematorium – Kältefront drückt Temperaturen um sechs Grad',
+    photoCount: 0,
+    languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
+    localized: {
+      de: {
+        issueLabel: 'Ausgabe Nr. 7',
+        dateLine: 'Samstag, 19. Dezember 2026',
+        leadHeadline: 'Sanam Luang öffnet morgen das Königliche Krematorium – Kältefront drückt Temperaturen um sechs Grad',
+      },
+      th: {
+        issueLabel: 'ฉบับที่ 7',
+        dateLine: 'วันเสาร์ที่ 19 ธันวาคม 2569',
+        leadHeadline: 'ท้องสนามหลวงพร้อมเปิดให้ประชาชนเข้าชมพระเมรุมาศพรุ่งนี้ – มวลอากาศเย็นจ่อกดอุณหภูมิลดฮวบ 6 องศา',
+      },
+      en: {
+        issueLabel: 'Issue No. 7',
+        dateLine: 'Saturday, 19 December 2026',
+        leadHeadline: 'Sanam Luang Opens Royal Crematorium Tomorrow as Cold Front Prepares Six-Degree Plunge',
+      },
+      ru: {
+        issueLabel: 'Выпуск № 7',
+        dateLine: 'Суббота, 19 декабря 2026 г.',
+        leadHeadline: 'Королевский крематорий на Санам Луанг откроется завтра — на Таиланд надвигается похолодание на шесть градусов',
+      },
+      zh: {
+        issueLabel: '第 7 期',
+        dateLine: '2026年12月19日 星期六',
+        leadHeadline: '王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度',
+      },
+      fr: {
+        issueLabel: 'Édition n° 7',
+        dateLine: 'Samedi 19 décembre 2026',
+        leadHeadline: 'Le crématorium royal de Sanam Luang ouvre demain au public alors qu’un front froid annonce une chute de six degrés',
+      },
+      es: {
+        issueLabel: 'Edición n.º 7',
+        dateLine: 'Sábado, 19 de diciembre de 2026',
+        leadHeadline: 'Sanam Luang abre mañana el crematorio real mientras un frente frío prepara un desplome de seis grados',
+      },
+    },
+  },
+  {
     issueNumber: 6,
     slug: 'ausgabe-6',
     dateLine: 'Donnerstag, 17. Dezember 2026',

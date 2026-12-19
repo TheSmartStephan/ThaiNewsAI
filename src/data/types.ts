@@ -56,6 +56,10 @@ export interface ArticleData {
   photoCaption?: string;
   /** Pull quote inside featured 2-column articles */
   pullQuote?: string;
+  /** Optional explicit SEO meta title (50-65 chars); auto-derived from headline if omitted */
+  metaTitle?: string;
+  /** Optional explicit SEO meta description (130-160 chars); auto-derived from article if omitted */
+  metaDescription?: string;
 }
 
 export interface WeatherDay {
