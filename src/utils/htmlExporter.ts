@@ -20,8 +20,11 @@ import {
   NANO_BANANA_PROMPTS,
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
+  SITE_BASE_URL,
   STATIC_CARTOON_IMAGE_PATH,
   normalizeEmbedVideoUrl,
+  resolvePublicHttpsUrl,
+  upgradeToHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type NewspaperEdition } from '../data/types';
 import {
@@ -57,10 +60,11 @@ export function buildSharedMediaScript(
   const allSlotIds = Object.keys(NANO_BANANA_PROMPTS) as MediaSlotId[];
   const imageEntries = allSlotIds
     .map((slotId) => {
-      const value = sharedImages[slotId] ?? '';
+      const value = sharedImages[slotId] ? upgradeToHttpsUrl(sharedImages[slotId]!) : '';
       return `    ${slotId}: ${JSON.stringify(value)}, // z. B. "img/${slotId}.jpg"`;
     })
     .join('\n');
+  const safeSharedVideoUrl = sharedVideoUrl ? upgradeToHttpsUrl(sharedVideoUrl) : '';
 
   return `/**
  * Zentrale Medien-Konfiguration für alle 7 statischen HTML-Ausgaben von THAILAND AKTUELL.
@@ -76,7 +80,7 @@ window.THAILAND_AKTUELL_MEDIA = {
 ${imageEntries}
   },
   // Video-Link für die Rubrik THAILAND ÜBERREGIONAL (YouTube, Vimeo oder MP4-Datei)
-  videoUrl: ${JSON.stringify(sharedVideoUrl)},
+  videoUrl: ${JSON.stringify(safeSharedVideoUrl)},
 };
 `;
 }
@@ -122,8 +126,14 @@ export function buildStandaloneEditionHtml(
     options.archivedIssues && options.archivedIssues.length > 0
       ? options.archivedIssues
       : PUBLISHED_ISSUES_FALLBACK;
+  const httpsSharedImages: Partial<Record<MediaSlotId, string>> = {};
+  for (const [k, v] of Object.entries(sharedImages)) {
+    if (v && v.trim()) {
+      httpsSharedImages[k as MediaSlotId] = upgradeToHttpsUrl(v);
+    }
+  }
   const normalizedStaticVideoUrl = sharedVideoUrl
-    ? sharedVideoUrl.trim().replace(/^\/img\//i, 'img/').replace(/^\.\/img\//i, 'img/')
+    ? upgradeToHttpsUrl(sharedVideoUrl).replace(/^\/img\//i, 'img/').replace(/^\.\/img\//i, 'img/')
     : '';
   const normalizedVideo = normalizedStaticVideoUrl ? normalizeEmbedVideoUrl(normalizedStaticVideoUrl) : null;
   let hasDraftPhotoPlaceholder = false;
@@ -233,7 +243,7 @@ export function buildStandaloneEditionHtml(
 
       const renderArticleHtml = (art: NewspaperEdition['rubrics'][number]['articles'][number]) => {
         const slotId = art.photoSlotId;
-        const insertedUrl = slotId ? sharedImages[slotId]?.trim() : undefined;
+        const insertedUrl = slotId && sharedImages[slotId]?.trim() ? upgradeToHttpsUrl(sharedImages[slotId]!) : undefined;
         const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
 
         let photoHtml = '';
@@ -567,8 +577,8 @@ export function buildStandaloneEditionHtml(
     </div>
   </div>`;
 
-  const serializedImages = JSON.stringify(sharedImages).replace(/</g, '\\u003c');
-  const serializedVideo = JSON.stringify(sharedVideoUrl || '').replace(/</g, '\\u003c');
+  const serializedImages = JSON.stringify(httpsSharedImages).replace(/</g, '\\u003c');
+  const serializedVideo = JSON.stringify(normalizedStaticVideoUrl || '').replace(/</g, '\\u003c');
   const serializedConsentText = JSON.stringify({
     notSet: privacyCopy.statusNotSet,
     necessaryOnly: privacyCopy.statusNecessaryOnly,
@@ -581,21 +591,34 @@ export function buildStandaloneEditionHtml(
     videoHeading: ui.videoHeading,
   }).replace(/</g, '\\u003c');
 
+  const canonicalPageUrl = resolvePublicHttpsUrl(
+    `thailand-aktuell-${edition.lang}.html`,
+    currentIssueSlug,
+    SITE_BASE_URL
+  );
   const hreflangLinksHtml = [
     ...LANGUAGES.map(
-      (l) => `  <link rel="alternate" hreflang="${l.htmlLang}" href="thailand-aktuell-${l.code}.html" />`
+      (l) =>
+        `  <link rel="alternate" hreflang="${l.htmlLang}" href="${escapeHtml(
+          resolvePublicHttpsUrl(`thailand-aktuell-${l.code}.html`, currentIssueSlug, SITE_BASE_URL)
+        )}" />`
     ),
-    `  <link rel="alternate" hreflang="x-default" href="thailand-aktuell-de.html" />`,
+    `  <link rel="alternate" hreflang="x-default" href="${escapeHtml(
+      resolvePublicHttpsUrl('thailand-aktuell-de.html', currentIssueSlug, SITE_BASE_URL)
+    )}" />`,
   ].join('\n');
-  const leadOgImage =
+  const rawLeadOgImage =
     sharedImages.photo_nat_cremation ||
     Object.values(sharedImages).find((v) => Boolean(v && v.trim())) ||
     STATIC_CARTOON_IMAGE_PATH;
+  const leadOgImage = resolvePublicHttpsUrl(rawLeadOgImage, currentIssueSlug, SITE_BASE_URL);
   const serializedJsonLd = serializeJsonLd(
     buildEditionJsonLd(edition, sharedImages, {
       issueNumber: currentIssueNumber,
+      issueSlug: currentIssueSlug,
+      siteBaseUrl: SITE_BASE_URL,
       datePublished: CURRENT_ISSUE_ISO_DATE,
-      pageUrl: `thailand-aktuell-${edition.lang}.html`,
+      pageUrl: canonicalPageUrl,
     })
   );
 
@@ -604,17 +627,22 @@ export function buildStandaloneEditionHtml(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var h=location.hostname;var isLocal=!h||h==='localhost'||h==='127.0.0.1'||/^192\\.168\\.|^10\\./.test(h);if(!isLocal){if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}var m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='upgrade-insecure-requests';document.head.appendChild(m);}})();</script>
   <title>${escapeHtml(edition.metaTitle)}</title>
   <meta name="description" content="${escapeHtml(edition.metaDescription)}" />
+  <link rel="canonical" href="${escapeHtml(canonicalPageUrl)}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="${escapeHtml(ui.mastheadTitle)}" />
+  <meta property="og:url" content="${escapeHtml(canonicalPageUrl)}" />
   <meta property="og:locale" content="${OG_LOCALES[edition.lang]}" />
   <meta property="og:title" content="${escapeHtml(edition.metaTitle)}" />
   <meta property="og:description" content="${escapeHtml(edition.metaDescription)}" />
   <meta property="og:image" content="${escapeHtml(leadOgImage)}" />
+  <meta property="og:image:secure_url" content="${escapeHtml(leadOgImage)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(edition.metaTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(edition.metaDescription)}" />
+  <meta name="twitter:image" content="${escapeHtml(leadOgImage)}" />
 ${hreflangLinksHtml}
   <script type="application/ld+json">${serializedJsonLd}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -930,6 +958,13 @@ ${consentBannerAndModalHtml}
       var fileConfig = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.images) || {};
       var fileVideo = (window.THAILAND_AKTUELL_MEDIA && window.THAILAND_AKTUELL_MEDIA.videoUrl) || '';
 
+      function toHttpsUrl(src) {
+        if (!src || typeof src !== 'string') return '';
+        var s = src.trim();
+        if (/^http:\\/\\//i.test(s)) return 'https://' + s.slice(7);
+        return s;
+      }
+
       function isSafeImg(src) {
         if (!src || typeof src !== 'string') return false;
         var s = src.trim();
@@ -1013,7 +1048,7 @@ ${consentBannerAndModalHtml}
         document.querySelectorAll('[data-slot-id]').forEach(function (fig) {
           var id = fig.getAttribute('data-slot-id');
           var rawUrl = merged[id];
-          var url = isSafeImg(rawUrl) ? rawUrl.trim() : '';
+          var url = isSafeImg(rawUrl) ? toHttpsUrl(rawUrl) : '';
           var live = fig.querySelector('.photo-live');
           var img = live && live.querySelector('img');
           ${
@@ -1086,7 +1121,7 @@ ${consentBannerAndModalHtml}
         } else if (isLocalImgVideo) {
           targetSrc = raw.replace(/^\\/img\\//i, 'img/').replace(/^\\.\\/img\\//i, 'img/');
         } else if (isDirectVideo) {
-          targetSrc = raw;
+          targetSrc = toHttpsUrl(raw);
         } else {
           return;
         }

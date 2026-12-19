@@ -22,6 +22,42 @@ export const CURRENT_ISSUE_NUMBER = 7;
 export const CURRENT_ISSUE_SLUG = `ausgabe-${CURRENT_ISSUE_NUMBER}`;
 export const CURRENT_ISSUE_DATE_LABEL = 'Samstag, 19. Dezember 2026';
 export const ISSUES_ARCHIVE_DIR = 'ausgaben';
+export const SITE_BASE_URL = 'https://trindo.de';
+
+/**
+ * Upgrades insecure external `http://` URLs to `https://` while keeping
+ * relative asset paths (`img/...`, `/img/...`) and `data:image/...` URIs untouched.
+ */
+export function upgradeToHttpsUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  if (/^http:\/\//i.test(trimmed)) {
+    return `https://${trimmed.slice(7)}`;
+  }
+  return trimmed;
+}
+
+/**
+ * Resolves a page or media path into an absolute `https://trindo.de/...` URL
+ * for canonical links, OpenGraph/Twitter image metadata, hreflang, and JSON-LD.
+ */
+export function resolvePublicHttpsUrl(
+  rawPath: string,
+  issueSlug?: string,
+  baseUrl: string = SITE_BASE_URL
+): string {
+  const trimmed = upgradeToHttpsUrl(rawPath);
+  if (!trimmed) return baseUrl;
+  if (/^https:\/\//i.test(trimmed)) return trimmed;
+  if (/^data:/i.test(trimmed)) return trimmed;
+
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanRel = trimmed.replace(/^\.?\//, '');
+  if (issueSlug && !cleanRel.startsWith(`${issueSlug}/`)) {
+    return `${cleanBase}/${encodeURIComponent(issueSlug)}/${cleanRel}`;
+  }
+  return `${cleanBase}/${cleanRel}`;
+}
 
 export const SHARED_MEDIA_STORAGE_KEY = 'thailand_aktuell_issue7_media_v1';
 export const SHARED_VIDEO_STORAGE_KEY = 'thailand_aktuell_issue7_video_v1';
@@ -73,13 +109,13 @@ export function loadSharedMedia(storage?: Pick<Storage, 'getItem'>): SharedMedia
       const parsed = JSON.parse(rawImages) as Record<string, unknown>;
       for (const [key, val] of Object.entries(parsed)) {
         if (typeof val === 'string' && val.trim().length > 0) {
-          images[key as MediaSlotId] = val.trim();
+          images[key as MediaSlotId] = upgradeToHttpsUrl(val);
         }
       }
     }
     const rawVideo = store.getItem(SHARED_VIDEO_STORAGE_KEY);
     if (rawVideo && rawVideo.trim().length > 0) {
-      videoUrl = rawVideo.trim();
+      videoUrl = upgradeToHttpsUrl(rawVideo);
     }
   } catch {
     // Ignore corrupted storage entries and fall back to defaults
@@ -98,7 +134,7 @@ export function saveSharedImage(
   const next: Partial<Record<MediaSlotId, string>> = { ...current };
 
   if (imageUrl && imageUrl.trim().length > 0) {
-    next[slotId] = imageUrl.trim();
+    next[slotId] = upgradeToHttpsUrl(imageUrl);
   } else {
     delete next[slotId];
   }
@@ -118,7 +154,7 @@ export function saveSharedVideo(
   storage?: Pick<Storage, 'setItem' | 'removeItem'>
 ): string {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
-  const cleaned = videoUrl ? videoUrl.trim() : '';
+  const cleaned = videoUrl ? upgradeToHttpsUrl(videoUrl) : '';
 
   if (store) {
     try {
@@ -163,6 +199,11 @@ export function normalizeEmbedVideoUrl(rawUrl: string): { kind: 'iframe' | 'vide
 
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return null;
+  }
+
+  // Always upgrade external video/iframe embeds to HTTPS to prevent mixed content
+  if (parsed.protocol === 'http:') {
+    parsed.protocol = 'https:';
   }
 
   const host = parsed.hostname.toLowerCase();

@@ -22,11 +22,14 @@ import {
 } from '../data/privacyConsent';
 import {
   NANO_BANANA_PROMPTS,
+  SITE_BASE_URL,
   isSafeImageSource,
   loadSharedMedia,
   normalizeEmbedVideoUrl,
+  resolvePublicHttpsUrl,
   saveSharedImage,
   saveSharedVideo,
+  upgradeToHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type RubricId } from '../data/types';
 import {
@@ -262,12 +265,14 @@ test('generated static HTML editions, shared-media.js, and /img assets exist in 
       /photo-placeholder|video-placeholder|prompt-box|Nano Banana/i,
       `Live root HTML thailand-aktuell-${lang.code}.html must not contain placeholders or Nano Banana prompts`
     );
-    const inlineScriptMatch = content.match(/<script>([\s\S]*?)<\/script>/);
-    assert.ok(inlineScriptMatch, `Missing inline sync script in thailand-aktuell-${lang.code}.html`);
-    assert.doesNotThrow(
-      () => new vm.Script(inlineScriptMatch[1]),
-      `Inline script syntax error in thailand-aktuell-${lang.code}.html`
-    );
+    const inlineScriptMatches = [...content.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    assert.ok(inlineScriptMatches.length >= 2, `Missing inline HTTPS and sync scripts in thailand-aktuell-${lang.code}.html`);
+    for (const match of inlineScriptMatches) {
+      assert.doesNotThrow(
+        () => new vm.Script(match[1]),
+        `Inline script syntax error in thailand-aktuell-${lang.code}.html`
+      );
+    }
   }
 });
 
@@ -638,13 +643,18 @@ test('per-article SEO meta titles, descriptions, NewsArticle microdata, JSON-LD,
     assert.match(html, /<meta property="og:title" content="[^"]+"/);
     assert.match(html, /<meta property="og:description" content="[^"]+"/);
     assert.match(html, /<meta property="og:locale" content="[^"]+"/);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://trindo\\.de/ausgabe-7/thailand-aktuell-${lang.code}\\.html"`));
+    assert.match(html, new RegExp(`<meta property="og:url" content="https://trindo\\.de/ausgabe-7/thailand-aktuell-${lang.code}\\.html"`));
+    assert.match(html, /<meta property="og:image" content="https:\/\/trindo\.de\/ausgabe-7\/img\/[^"]+"/);
+    assert.match(html, /<meta property="og:image:secure_url" content="https:\/\/trindo\.de\/ausgabe-7\/img\/[^"]+"/);
+    assert.match(html, /<meta name="twitter:image" content="https:\/\/trindo\.de\/ausgabe-7\/img\/[^"]+"/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
-    assert.match(html, /<link rel="alternate" hreflang="x-default" href="thailand-aktuell-de\.html"/);
+    assert.match(html, /<link rel="alternate" hreflang="x-default" href="https:\/\/trindo\.de\/ausgabe-7\/thailand-aktuell-de\.html"/);
     for (const altLang of LANGUAGES) {
       assert.match(
         html,
-        new RegExp(`<link rel="alternate" hreflang="${altLang.htmlLang}" href="thailand-aktuell-${altLang.code}\\.html"`),
-        `${lang.code}: Missing hreflang link for ${altLang.htmlLang}`
+        new RegExp(`<link rel="alternate" hreflang="${altLang.htmlLang}" href="https://trindo\\.de/ausgabe-7/thailand-aktuell-${altLang.code}\\.html"`),
+        `${lang.code}: Missing HTTPS hreflang link for ${altLang.htmlLang}`
       );
     }
 
@@ -761,4 +771,52 @@ test('local video upload validates magic bytes, preserves existing photos, embed
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('HTTPS enforcement upgrades insecure http:// media URLs and enforces HTTPS across all static pages and images', () => {
+  assert.equal(SITE_BASE_URL, 'https://trindo.de');
+  assert.equal(upgradeToHttpsUrl('http://example.com/photo.jpg'), 'https://example.com/photo.jpg');
+  assert.equal(upgradeToHttpsUrl('https://example.com/photo.jpg'), 'https://example.com/photo.jpg');
+  assert.equal(upgradeToHttpsUrl('img/photo_nat_cremation.jpg'), 'img/photo_nat_cremation.jpg');
+  assert.equal(
+    resolvePublicHttpsUrl('img/photo_nat_cremation.jpg', 'ausgabe-7'),
+    'https://trindo.de/ausgabe-7/img/photo_nat_cremation.jpg'
+  );
+  assert.equal(
+    resolvePublicHttpsUrl('http://cdn.example.com/hero.jpg', 'ausgabe-7'),
+    'https://cdn.example.com/hero.jpg'
+  );
+
+  // External http:// videos are automatically upgraded to https://
+  assert.deepEqual(normalizeEmbedVideoUrl('http://cdn.example.com/report.mp4'), {
+    kind: 'video',
+    src: 'https://cdn.example.com/report.mp4',
+  });
+
+  // Static HTML upgrades http:// image sources to https:// and embeds HTTPS guard + CSP upgrade
+  const html = buildStandaloneEditionHtml(
+    EDITIONS.de,
+    { photo_nat_cremation: 'http://cdn.example.com/sanam-luang.jpg' },
+    'http://cdn.example.com/clip.mp4'
+  );
+  assert.match(html, /src="https:\/\/cdn\.example\.com\/sanam-luang\.jpg"/);
+  assert.match(html, /<video src="https:\/\/cdn\.example\.com\/clip\.mp4"/);
+  assert.match(html, /upgrade-insecure-requests/);
+  assert.doesNotMatch(html, /http:\/\/cdn\.example\.com/);
+
+  // Generated archive pages and all 7 Issue 7 HTML files enforce HTTPS and contain zero insecure http:// URLs
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  const pagesToCheck = [
+    'ausgaben/index.html',
+    'ausgaben/archiv.html',
+    'ausgaben/ausgabe-7/index.html',
+    ...LANGUAGES.map((l) => `ausgaben/ausgabe-7/thailand-aktuell-${l.code}.html`),
+  ];
+  for (const relPath of pagesToCheck) {
+    const content = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
+    assert.match(content, /upgrade-insecure-requests/, `${relPath}: Missing HTTPS CSP upgrade guard`);
+    assert.match(content, /<link rel="canonical" href="https:\/\/trindo\.de\//, `${relPath}: Missing HTTPS canonical link`);
+    assert.doesNotMatch(content, /http:\/\/(?!www\.w3\.org)/i, `${relPath}: Must not contain insecure http:// URLs`);
+  }
+});
+
 

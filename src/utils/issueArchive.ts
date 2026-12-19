@@ -11,6 +11,8 @@ import {
   CURRENT_ISSUE_NUMBER,
   CURRENT_ISSUE_SLUG,
   ISSUES_ARCHIVE_DIR,
+  SITE_BASE_URL,
+  resolvePublicHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
@@ -113,12 +115,16 @@ function assertSafeSlug(slug: string): string {
   return slug;
 }
 
+const HTTPS_ENFORCE_SCRIPT =
+  `<script>(function(){var h=location.hostname;var isLocal=!h||h==='localhost'||h==='127.0.0.1'||/^192\\.168\\.|^10\\./.test(h);if(!isLocal){if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}var m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='upgrade-insecure-requests';document.head.appendChild(m);}})();</script>`;
+
 /**
  * Generates an entry `index.html` inside `ausgaben/ausgabe-N/` that forwards straight to
  * `thailand-aktuell-de.html` while offering immediate language links as fallback.
  */
 export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
   const target = 'thailand-aktuell-de.html';
+  const canonicalUrl = resolvePublicHttpsUrl(target, meta.slug, SITE_BASE_URL);
   const links = LANGUAGES.map(
     (l) =>
       `<a class="lang-link" href="thailand-aktuell-${l.code}.html"><img src="img/flag-${l.code}.svg" alt="" width="18" height="12" />${escapeHtml(
@@ -131,8 +137,9 @@ export function buildIssueRedirectHtml(meta: ArchivedIssueMeta): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${HTTPS_ENFORCE_SCRIPT}
   <meta http-equiv="refresh" content="0; url=${target}" />
-  <link rel="canonical" href="${target}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   <title>${escapeHtml(meta.title)}</title>
   <script>window.location.replace(${JSON.stringify(target)});</script>
   <style>
@@ -168,14 +175,16 @@ export function buildLatestIssueRedirectHtml(issues: ArchivedIssueMeta[]): strin
     return buildArchiveIndexHtml(issues);
   }
   const target = `${encodeURIComponent(latest.slug)}/thailand-aktuell-de.html`;
+  const canonicalUrl = resolvePublicHttpsUrl(target, undefined, SITE_BASE_URL);
 
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${HTTPS_ENFORCE_SCRIPT}
   <meta http-equiv="refresh" content="0; url=${target}" />
-  <link rel="canonical" href="${target}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   <title>${escapeHtml(latest.title)}</title>
   <script>window.location.replace(${JSON.stringify(target)});</script>
   <style>
@@ -238,6 +247,8 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${HTTPS_ENFORCE_SCRIPT}
+  <link rel="canonical" href="${escapeHtml(resolvePublicHttpsUrl('archiv.html', undefined, SITE_BASE_URL))}" />
   <title>THAILAND AKTUELL — Ausgaben-Archiv</title>
   <style>
     * { box-sizing: border-box; }

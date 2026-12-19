@@ -1,4 +1,10 @@
-import { CURRENT_ISSUE_NUMBER, STATIC_CARTOON_IMAGE_PATH } from '../data/sharedMedia';
+import {
+  CURRENT_ISSUE_NUMBER,
+  CURRENT_ISSUE_SLUG,
+  SITE_BASE_URL,
+  STATIC_CARTOON_IMAGE_PATH,
+  resolvePublicHttpsUrl,
+} from '../data/sharedMedia';
 import {
   LANGUAGES,
   type ArticleData,
@@ -112,6 +118,8 @@ export function getArticleSeo(
 
 export interface EditionJsonLdOptions {
   issueNumber?: number;
+  issueSlug?: string;
+  siteBaseUrl?: string;
   datePublished?: string;
   pageUrl?: string;
   leadImageFallback?: string;
@@ -120,7 +128,7 @@ export interface EditionJsonLdOptions {
 /**
  * Builds a complete Schema.org JSON-LD graph containing the Publisher,
  * PublicationIssue/CollectionPage, and an ItemList of all NewsArticle entries
- * with per-article meta titles, descriptions, sections, locations, and authors.
+ * with per-article meta titles, descriptions, sections, locations, and HTTPS image URLs.
  */
 export function buildEditionJsonLd(
   edition: NewspaperEdition,
@@ -129,18 +137,26 @@ export function buildEditionJsonLd(
 ): Record<string, unknown> {
   const langMeta = LANGUAGES.find((l) => l.code === edition.lang) ?? LANGUAGES[0];
   const issueNumber = options.issueNumber ?? CURRENT_ISSUE_NUMBER;
+  const issueSlug = options.issueSlug ?? CURRENT_ISSUE_SLUG;
+  const siteBaseUrl = options.siteBaseUrl ?? SITE_BASE_URL;
   const datePublished = options.datePublished ?? CURRENT_ISSUE_ISO_DATE;
-  const pageUrl = options.pageUrl ?? `thailand-aktuell-${edition.lang}.html`;
-  const leadImage =
+  const pageUrl = resolvePublicHttpsUrl(
+    options.pageUrl ?? `thailand-aktuell-${edition.lang}.html`,
+    issueSlug,
+    siteBaseUrl
+  );
+  const rawLeadImage =
     sharedImages.photo_nat_cremation ||
     Object.values(sharedImages).find((v) => Boolean(v && v.trim())) ||
     options.leadImageFallback ||
     STATIC_CARTOON_IMAGE_PATH;
+  const leadImage = resolvePublicHttpsUrl(rawLeadImage, issueSlug, siteBaseUrl);
 
   const publisherRef = {
     '@type': 'NewsMediaOrganization',
-    '@id': '#publisher',
+    '@id': `${siteBaseUrl}/#publisher`,
     name: edition.ui.mastheadTitle,
+    url: siteBaseUrl,
     email: 'stephan@trindo.de',
     address: {
       '@type': 'PostalAddress',
@@ -157,11 +173,12 @@ export function buildEditionJsonLd(
   for (const rubric of edition.rubrics) {
     for (const article of rubric.articles) {
       const seo = getArticleSeo(article, rubric.title, edition.lang);
-      const imageUrl = article.photoSlotId ? sharedImages[article.photoSlotId]?.trim() : undefined;
+      const rawImageUrl = article.photoSlotId ? sharedImages[article.photoSlotId]?.trim() : undefined;
+      const imageUrl = rawImageUrl ? resolvePublicHttpsUrl(rawImageUrl, issueSlug, siteBaseUrl) : undefined;
 
       const articleNode: Record<string, unknown> = {
         '@type': 'NewsArticle',
-        '@id': `#${seo.anchorId}`,
+        '@id': `${pageUrl}#${seo.anchorId}`,
         url: `${pageUrl}#${seo.anchorId}`,
         headline: seo.metaTitle,
         description: seo.metaDescription,
@@ -178,7 +195,7 @@ export function buildEditionJsonLd(
           name: 'Stephan Schmidt',
         },
         publisher: {
-          '@id': '#publisher',
+          '@id': `${siteBaseUrl}/#publisher`,
         },
         contentLocation: {
           '@type': 'Place',
@@ -209,7 +226,7 @@ export function buildEditionJsonLd(
       publisherRef,
       {
         '@type': 'CollectionPage',
-        '@id': '#edition',
+        '@id': `${pageUrl}#edition`,
         url: pageUrl,
         name: edition.metaTitle,
         description: edition.metaDescription,
@@ -217,7 +234,7 @@ export function buildEditionJsonLd(
         datePublished,
         image: leadImage,
         publisher: {
-          '@id': '#publisher',
+          '@id': `${siteBaseUrl}/#publisher`,
         },
         isPartOf: {
           '@type': 'PublicationIssue',

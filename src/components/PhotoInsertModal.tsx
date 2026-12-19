@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Link2, Upload, X } from 'lucide-react';
-import { isSafeImageSource } from '../data/sharedMedia';
+import { isSafeImageSource, upgradeToHttpsUrl } from '../data/sharedMedia';
 import type { EditionUI, MediaSlotId } from '../data/types';
 
 interface PhotoInsertModalProps {
@@ -104,10 +104,10 @@ export function PhotoInsertModal({
       return;
     }
     if (!isSafeImageSource(candidate)) {
-      setErrorMsg('Ungültige Bildquelle. Erlaubt sind http(s)://, lokale Pfade (/...) oder Bilddateien.');
+      setErrorMsg('Ungültige Bildquelle. Erlaubt sind https://, lokale Pfade (/...) oder Bilddateien.');
       return;
     }
-    onSave(slotId!, candidate);
+    onSave(slotId!, upgradeToHttpsUrl(candidate));
     onClose();
   }
 
@@ -216,7 +216,7 @@ export function PhotoInsertModal({
           {previewUrl && isSafeImageSource(previewUrl) && (
             <div className="mt-3 border border-[#CBC4B6] bg-white p-1.5">
               <img
-                src={previewUrl}
+                src={upgradeToHttpsUrl(previewUrl)}
                 alt="Vorschau"
                 referrerPolicy="no-referrer"
                 className="w-full max-h-48 object-cover block"

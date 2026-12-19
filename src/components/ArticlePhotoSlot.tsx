@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Camera, Check, Copy, ImagePlus, Trash2 } from 'lucide-react';
-import { NANO_BANANA_PROMPTS } from '../data/sharedMedia';
+import { NANO_BANANA_PROMPTS, upgradeToHttpsUrl } from '../data/sharedMedia';
 import type { EditionUI, LangCode, MediaSlotId } from '../data/types';
 
 interface ArticlePhotoSlotProps {
@@ -29,7 +29,8 @@ export function ArticlePhotoSlot({
   const [copied, setCopied] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
-  const hasValidImage = Boolean(imageUrl && !imgFailed);
+  const safeImageUrl = imageUrl ? upgradeToHttpsUrl(imageUrl) : undefined;
+  const hasValidImage = Boolean(safeImageUrl && !imgFailed);
   const promptText = NANO_BANANA_PROMPTS[slotId];
 
   if (!hasValidImage && (isLiveReadOnly || !mediaHydrated)) {
@@ -51,7 +52,7 @@ export function ArticlePhotoSlot({
       {hasValidImage ? (
         <div className="relative group border border-[#161412] bg-[#EFECE3] overflow-hidden">
           <img
-            src={imageUrl}
+            src={safeImageUrl}
             alt={caption}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}

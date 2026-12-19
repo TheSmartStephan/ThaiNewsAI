@@ -33,22 +33,24 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Ensure latest German edition redirect
+      - name: Ensure latest German edition redirect and HTTPS config
         run: |
           LATEST=$(ls -d ausgaben/ausgabe-* 2>/dev/null | sed 's|ausgaben/||' | sort -V | tail -n 1)
           if [ -n "$LATEST" ] && [ -f "ausgaben/$LATEST/thailand-aktuell-de.html" ]; then
-            if ! grep -q "${LATEST}/thailand-aktuell-de.html" ausgaben/index.html 2>/dev/null; then
-              printf '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <meta http-equiv="refresh" content="0; url=%s/thailand-aktuell-de.html" />\n  <link rel="canonical" href="%s/thailand-aktuell-de.html" />\n  <title>THAILAND AKTUELL — Aktuelle Ausgabe (Deutsch)</title>\n  <script>window.location.replace("%s/thailand-aktuell-de.html");</script>\n</head>\n<body>\n  <p>Weiterleitung zur aktuellen deutschen Ausgabe: <a href="%s/thailand-aktuell-de.html">THAILAND AKTUELL öffnen</a> · <a href="archiv.html">Archiv</a></p>\n</body>\n</html>\n' "$LATEST" "$LATEST" "$LATEST" "$LATEST" > ausgaben/index.html
+            if ! grep -q "${LATEST}/thailand-aktuell-de.html" ausgaben/index.html 2>/dev/null || ! grep -q 'upgrade-insecure-requests' ausgaben/index.html 2>/dev/null; then
+              printf '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <script>(function(){var h=location.hostname;var isLocal=!h||h==="localhost"||h==="127.0.0.1"||/^192\\.168\\.|^10\\./.test(h);if(!isLocal){if(location.protocol==="http:"){location.replace("https://"+location.host+location.pathname+location.search+location.hash);return;}var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="upgrade-insecure-requests";document.head.appendChild(m);}})();</script>\n  <meta http-equiv="refresh" content="0; url=%s/thailand-aktuell-de.html" />\n  <link rel="canonical" href="https://trindo.de/%s/thailand-aktuell-de.html" />\n  <title>THAILAND AKTUELL — Aktuelle Ausgabe (Deutsch)</title>\n  <script>window.location.replace("%s/thailand-aktuell-de.html");</script>\n</head>\n<body>\n  <p>Weiterleitung zur aktuellen deutschen Ausgabe: <a href="%s/thailand-aktuell-de.html">THAILAND AKTUELL öffnen</a> · <a href="archiv.html">Archiv</a></p>\n</body>\n</html>\n' "$LATEST" "$LATEST" "$LATEST" "$LATEST" > ausgaben/index.html
             fi
           fi
           for dir in ausgaben/ausgabe-*; do
             if [ -d "$dir" ] && [ -f "$dir/thailand-aktuell-de.html" ] && [ ! -f "$dir/index.html" ]; then
-              printf '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <meta http-equiv="refresh" content="0; url=thailand-aktuell-de.html" />\n  <link rel="canonical" href="thailand-aktuell-de.html" />\n  <title>THAILAND AKTUELL — Deutsche Ausgabe</title>\n  <script>window.location.replace("thailand-aktuell-de.html");</script>\n</head>\n<body>\n  <p>Weiterleitung: <a href="thailand-aktuell-de.html">THAILAND AKTUELL (Deutsch) öffnen</a></p>\n</body>\n</html>\n' > "$dir/index.html"
+              SLUG=$(basename "$dir")
+              printf '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <script>(function(){var h=location.hostname;var isLocal=!h||h==="localhost"||h==="127.0.0.1"||/^192\\.168\\.|^10\\./.test(h);if(!isLocal){if(location.protocol==="http:"){location.replace("https://"+location.host+location.pathname+location.search+location.hash);return;}var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="upgrade-insecure-requests";document.head.appendChild(m);}})();</script>\n  <meta http-equiv="refresh" content="0; url=thailand-aktuell-de.html" />\n  <link rel="canonical" href="https://trindo.de/%s/thailand-aktuell-de.html" />\n  <title>THAILAND AKTUELL — Deutsche Ausgabe</title>\n  <script>window.location.replace("thailand-aktuell-de.html");</script>\n</head>\n<body>\n  <p>Weiterleitung: <a href="thailand-aktuell-de.html">THAILAND AKTUELL (Deutsch) öffnen</a></p>\n</body>\n</html>\n' "$SLUG" > "$dir/index.html"
             fi
           done
-          if [ -f "CNAME" ] && [ ! -f "ausgaben/CNAME" ]; then
+          if [ -f "CNAME" ]; then
             cp CNAME ausgaben/CNAME
           fi
+          touch ausgaben/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

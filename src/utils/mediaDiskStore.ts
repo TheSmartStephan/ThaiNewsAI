@@ -7,6 +7,7 @@ import {
   isLocalImgVideoPath,
   isSafeImageSource,
   normalizeEmbedVideoUrl,
+  upgradeToHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type MediaSlotId } from '../data/types';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
@@ -133,7 +134,7 @@ function toClientMediaPath(staticPath: string): string {
 }
 
 function toStaticMediaPath(rawPath: string): string {
-  const trimmed = rawPath.trim();
+  const trimmed = upgradeToHttpsUrl(rawPath);
   if (trimmed.startsWith('/img/')) return trimmed.slice(1);
   if (trimmed.startsWith('./img/')) return trimmed.slice(2);
   return trimmed;
@@ -173,7 +174,7 @@ export function readDiskMediaState(rootDir: string): DiskMediaState {
     }
     const videoMatch = content.match(/\bvideoUrl\s*:\s*"([^"]*)"/);
     if (videoMatch && videoMatch[1].trim()) {
-      const candidate = videoMatch[1].trim();
+      const candidate = upgradeToHttpsUrl(videoMatch[1]);
       const normalized = normalizeEmbedVideoUrl(candidate);
       if (normalized) {
         videoUrl = isLocalImgVideoPath(candidate) ? toStaticMediaPath(candidate) : candidate;
@@ -391,10 +392,10 @@ export function syncMediaToDisk(rootDir: string, patch: MediaSyncPatch): MediaSy
       removeExistingVideoFiles(imgDir);
       nextVideoUrl = '';
     } else if (typeof patch.videoUrl === 'string') {
-      const trimmedVideo = patch.videoUrl.trim();
+      const trimmedVideo = upgradeToHttpsUrl(patch.videoUrl);
       const normalized = normalizeEmbedVideoUrl(trimmedVideo);
       if (!normalized) {
-        throw new Error('Ungültige Video-URL. Erlaubt sind http(s)-Links oder lokale Videos aus /img/.');
+        throw new Error('Ungültige Video-URL. Erlaubt sind https://-Links oder lokale Videos aus /img/.');
       }
       if (isLocalImgVideoPath(trimmedVideo)) {
         nextVideoUrl = toStaticMediaPath(trimmedVideo);
