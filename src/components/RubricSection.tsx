@@ -18,6 +18,7 @@ interface RubricSectionProps {
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
   onSaveVideo: (url: string | null) => void;
+  onUploadLocalVideo?: (file: File) => Promise<{ ok: boolean; error?: string }>;
   /** Full-width 3-column markets banner (rendered between Row 1 and Row 2 on THAILAND ÜBERREGIONAL) */
   marketsBanner?: React.ReactNode;
   /** Editorial cartoon paired beside the 2-column video box in a balanced 3-column strip */
@@ -154,6 +155,7 @@ export function RubricSection({
   onOpenInsertPhoto,
   onRemovePhoto,
   onSaveVideo,
+  onUploadLocalVideo,
   marketsBanner,
   cartoonFeature,
 }: RubricSectionProps) {
@@ -272,6 +274,7 @@ export function RubricSection({
                 onAllowExternalMedia={onAllowExternalMedia}
                 onOpenCookieSettings={onOpenCookieSettings}
                 onSaveVideo={onSaveVideo}
+                onUploadLocalVideo={onUploadLocalVideo}
               />
             </div>
           )}

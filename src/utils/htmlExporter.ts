@@ -122,7 +122,10 @@ export function buildStandaloneEditionHtml(
     options.archivedIssues && options.archivedIssues.length > 0
       ? options.archivedIssues
       : PUBLISHED_ISSUES_FALLBACK;
-  const normalizedVideo = sharedVideoUrl ? normalizeEmbedVideoUrl(sharedVideoUrl) : null;
+  const normalizedStaticVideoUrl = sharedVideoUrl
+    ? sharedVideoUrl.trim().replace(/^\/img\//i, 'img/').replace(/^\.\/img\//i, 'img/')
+    : '';
+  const normalizedVideo = normalizedStaticVideoUrl ? normalizeEmbedVideoUrl(normalizedStaticVideoUrl) : null;
   let hasDraftPhotoPlaceholder = false;
   let hasDraftVideoPlaceholder = false;
 
@@ -304,7 +307,7 @@ export function buildStandaloneEditionHtml(
       if (rubric.includeVideoPlaceholder && normalizedVideo) {
         const mediaEmbedHtml =
           normalizedVideo.kind === 'video'
-            ? `<video src="${escapeHtml(normalizedVideo.src)}" controls></video>`
+            ? `<video src="${escapeHtml(normalizedVideo.src)}" controls playsinline preload="metadata"></video>`
             : `<div class="video-consent-gate" data-video-embed-src="${escapeHtml(
                 normalizedVideo.src
               )}" data-video-title="${escapeHtml(ui.videoHeading)}">
@@ -1063,20 +1066,25 @@ ${consentBannerAndModalHtml}
       function renderVideo() {
         var savedVideo = '';
         try { savedVideo = localStorage.getItem(VIDEO_KEY) || ''; } catch (e) {}
-        var raw = (savedVideo || EMBEDDED_VIDEO || fileVideo || '').trim();
+        var raw = (EMBEDDED_VIDEO || fileVideo || savedVideo || '').trim();
         var section = document.querySelector('[data-video-slot]');
-        if (!section || !raw || !/^https?:\\/\\//i.test(raw)) return;
+        if (!section || !raw) return;
+        var isHttp = /^https?:\\/\\//i.test(raw);
+        var isLocalImgVideo = !raw.includes('..') && /^(?:\\/|\\.?\\/)?img\\/[a-zA-Z0-9._-]+\\.(mp4|webm|ogg|mov)$/i.test(raw);
+        if (!isHttp && !isLocalImgVideo) return;
         var live = section.querySelector('.video-live');
         if (!live) return;
         ${hasDraftVideoPlaceholder ? `var ph = section.querySelector('.video-placeholder');` : ''}
-        var yt = raw.match(/(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/shorts\\/)([a-zA-Z0-9_-]+)/);
-        var vimeo = raw.match(/vimeo\\.com\\/(?:video\\/)?(\\d+)/);
+        var yt = isHttp ? raw.match(/(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/shorts\\/)([a-zA-Z0-9_-]+)/) : null;
+        var vimeo = isHttp ? raw.match(/vimeo\\.com\\/(?:video\\/)?(\\d+)/) : null;
         var targetSrc = '';
-        var isDirectVideo = /\\.(mp4|webm|ogg)(\\?.*)?$/i.test(raw);
+        var isDirectVideo = isLocalImgVideo || /\\.(mp4|webm|ogg|mov)(\\?.*)?$/i.test(raw);
         if (yt) {
           targetSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt[1]);
         } else if (vimeo) {
           targetSrc = 'https://player.vimeo.com/video/' + encodeURIComponent(vimeo[1]);
+        } else if (isLocalImgVideo) {
+          targetSrc = raw.replace(/^\\/img\\//i, 'img/').replace(/^\\.\\/img\\//i, 'img/');
         } else if (isDirectVideo) {
           targetSrc = raw;
         } else {
@@ -1098,6 +1106,8 @@ ${consentBannerAndModalHtml}
               var vid = document.createElement('video');
               vid.src = targetSrc;
               vid.controls = true;
+              vid.playsInline = true;
+              vid.preload = 'metadata';
               live.appendChild(vid);
             } else {
               var iframe = document.createElement('iframe');

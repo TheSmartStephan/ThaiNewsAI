@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Film, Play, ShieldCheck, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Film, Play, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { PRIVACY_COPY } from '../data/privacyConsent';
-import { normalizeEmbedVideoUrl } from '../data/sharedMedia';
+import { isLocalImgVideoPath, normalizeEmbedVideoUrl } from '../data/sharedMedia';
 import type { EditionUI, LangCode } from '../data/types';
+
+const MAX_CLIENT_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
 
 interface VideoPlaceholderProps {
   activeLang: LangCode;
@@ -13,6 +15,7 @@ interface VideoPlaceholderProps {
   onAllowExternalMedia?: () => void;
   onOpenCookieSettings?: () => void;
   onSaveVideo: (url: string | null) => void;
+  onUploadLocalVideo?: (file: File) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function VideoPlaceholder({
@@ -24,12 +27,17 @@ export function VideoPlaceholder({
   onAllowExternalMedia,
   onOpenCookieSettings,
   onSaveVideo,
+  onUploadLocalVideo,
 }: VideoPlaceholderProps) {
   const [draftUrl, setDraftUrl] = useState(videoUrl);
   const [errorMsg, setErrorMsg] = useState('');
   const [showEditor, setShowEditor] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [videoVersion, setVideoVersion] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const normalized = videoUrl ? normalizeEmbedVideoUrl(videoUrl) : null;
+  const isLocalFile = Boolean(videoUrl && isLocalImgVideoPath(videoUrl));
   const privacyCopy = PRIVACY_COPY[activeLang];
 
   if (isLiveReadOnly && !normalized) {
@@ -40,18 +48,54 @@ export function VideoPlaceholder({
     e.preventDefault();
     const trimmed = draftUrl.trim();
     if (!trimmed) {
-      setErrorMsg('Bitte eine gültige http(s):// Video-URL eingeben.');
+      setErrorMsg('Bitte eine gültige Video-URL eingeben oder eine lokale Videodatei auswählen.');
       return;
     }
     const check = normalizeEmbedVideoUrl(trimmed);
     if (!check) {
-      setErrorMsg('Ungültige URL. Unterstützt werden YouTube, Vimeo und direkte MP4/WebM-Links.');
+      setErrorMsg('Ungültige URL. Unterstützt werden YouTube, Vimeo, MP4/WebM-Links oder lokale Videos aus /img/.');
       return;
     }
     setErrorMsg('');
     onSaveVideo(trimmed);
     setShowEditor(false);
   }
+
+  async function handleLocalFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !onUploadLocalVideo) return;
+
+    const extOk = /\.(mp4|webm|ogg|mov)$/i.test(file.name);
+    const mimeOk = /^video\/(mp4|webm|ogg|quicktime)$/i.test(file.type);
+    if (!extOk && !mimeOk) {
+      setErrorMsg('Bitte eine gültige Videodatei auswählen (MP4, WebM, OGG oder MOV).');
+      return;
+    }
+    if (file.size > MAX_CLIENT_VIDEO_BYTES) {
+      setErrorMsg('Die Videodatei ist größer als 50 MB. Bitte eine kleinere Datei wählen.');
+      return;
+    }
+
+    setErrorMsg('');
+    setUploading(true);
+    try {
+      const result = await onUploadLocalVideo(file);
+      if (result.ok) {
+        setVideoVersion((v) => v + 1);
+        setShowEditor(false);
+      } else {
+        setErrorMsg(result.error || 'Hochladen der Videodatei fehlgeschlagen.');
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const videoRenderSrc =
+    normalized && normalized.kind === 'video' && isLocalFile && videoVersion > 0
+      ? `${normalized.src}?v=${videoVersion}`
+      : normalized?.src;
 
   return (
     <section
@@ -73,7 +117,8 @@ export function VideoPlaceholder({
                 <button
                   type="button"
                   onClick={() => {
-                    setDraftUrl(videoUrl);
+                    setDraftUrl(isLocalFile ? '' : videoUrl);
+                    setErrorMsg('');
                     setShowEditor((v) => !v);
                   }}
                   className="px-2.5 py-1 text-xs font-sans font-medium text-[#161412] border border-[#9A9184] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
@@ -85,6 +130,7 @@ export function VideoPlaceholder({
                   onClick={() => {
                     onSaveVideo(null);
                     setDraftUrl('');
+                    setErrorMsg('');
                     setShowEditor(false);
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-sans font-medium text-[#8B1E24] border border-[#C8A4A6] bg-[#F8F5EE] hover:bg-white transition-colors whitespace-nowrap"
@@ -96,7 +142,10 @@ export function VideoPlaceholder({
             ) : (
               <button
                 type="button"
-                onClick={() => setShowEditor((v) => !v)}
+                onClick={() => {
+                  setErrorMsg('');
+                  setShowEditor((v) => !v);
+                }}
                 className="px-3 py-1 text-xs font-sans font-medium text-[#F8F5EE] bg-[#161412] hover:bg-[#332E29] transition-colors whitespace-nowrap"
               >
                 {ui.videoInsertButton}
@@ -144,7 +193,15 @@ export function VideoPlaceholder({
           ) : (
             <div className="aspect-video w-full bg-[#161412] border border-[#161412] overflow-hidden">
               {normalized.kind === 'video' ? (
-                <video src={normalized.src} controls className="w-full h-full object-contain" />
+                <video
+                  key={videoRenderSrc}
+                  src={videoRenderSrc}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  data-testid="embedded-local-video"
+                  className="w-full h-full object-contain"
+                />
               ) : (
                 <iframe
                   src={normalized.src}
@@ -165,7 +222,7 @@ export function VideoPlaceholder({
               16:9 · Video-Platzhalter
             </span>
             <span className="font-mono text-[11px] text-[#6E665B] mt-1">
-              YouTube / Vimeo / MP4
+              YouTube / Vimeo / Lokales Video (MP4, WebM, MOV)
             </span>
           </div>
         )}
@@ -181,38 +238,85 @@ export function VideoPlaceholder({
           <p className="font-serif italic text-xs sm:text-sm text-[#3A352E] leading-relaxed">
             {ui.videoCaption}
           </p>
+          {isLocalFile && !isLiveReadOnly && (
+            <p className="font-mono text-[11px] text-[#524B42] mt-1.5 no-print">
+              Lokales Video aktiv: <span className="text-[#161412]">{videoUrl}</span>
+            </p>
+          )}
         </div>
 
-        {showEditor && (
-          <form onSubmit={handleSubmit} className="mt-3 pt-3 border-t border-[#CBC4B6] no-print">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <label htmlFor="national-video-url-input" className="sr-only">
-                {ui.videoInsertButton}
-              </label>
-              <input
-                id="national-video-url-input"
-                type="url"
-                value={draftUrl}
-                onChange={(e) => {
-                  setDraftUrl(e.target.value);
-                  if (errorMsg) setErrorMsg('');
-                }}
-                placeholder={ui.videoUrlPlaceholder}
-                className="flex-1 min-w-0 px-3 py-2 text-xs font-mono bg-[#F8F5EE] border border-[#9A9184] text-[#161412] focus:outline-none focus:border-[#8B1E24]"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 text-xs font-sans font-semibold bg-[#8B1E24] text-[#F8F5EE] hover:bg-[#6E161B] transition-colors whitespace-nowrap"
-              >
-                {ui.videoInsertButton}
-              </button>
-            </div>
+        {showEditor && !isLiveReadOnly && (
+          <div className="mt-3 pt-3 border-t border-[#CBC4B6] space-y-3 no-print" data-testid="video-editor-panel">
+            {onUploadLocalVideo && (
+              <div className="p-3 border border-dashed border-[#8A8275] bg-[#F8F5EE]">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogg,.mov"
+                  onChange={handleLocalFileChange}
+                  disabled={uploading}
+                  data-testid="local-video-file-input"
+                  className="sr-only"
+                />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <p className="font-sans text-xs font-semibold text-[#161412]">
+                      Lokale Videodatei direkt einbetten
+                    </p>
+                    <p className="font-sans text-[11px] text-[#524B42] mt-0.5">
+                      MP4, WebM, OGG oder MOV (max. 50 MB) · wird in <span className="font-mono">/img/</span> gespeichert &amp; in allen 7 Sprachen angezeigt.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    data-testid="upload-local-video-button"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-sans font-semibold bg-[#161412] text-[#F8F5EE] hover:bg-[#332E29] disabled:opacity-60 transition-colors whitespace-nowrap"
+                  >
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    {uploading ? 'Wird hochgeladen…' : 'Lokales Video wählen'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#524B42] mb-1.5">
+                Oder Video-URL einbinden (YouTube / Vimeo / MP4-Link)
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label htmlFor="national-video-url-input" className="sr-only">
+                  {ui.videoInsertButton}
+                </label>
+                <input
+                  id="national-video-url-input"
+                  type="text"
+                  value={draftUrl}
+                  onChange={(e) => {
+                    setDraftUrl(e.target.value);
+                    if (errorMsg) setErrorMsg('');
+                  }}
+                  placeholder={ui.videoUrlPlaceholder}
+                  disabled={uploading}
+                  className="flex-1 min-w-0 px-3 py-2 text-xs font-mono bg-[#F8F5EE] border border-[#9A9184] text-[#161412] focus:outline-none focus:border-[#8B1E24]"
+                />
+                <button
+                  type="submit"
+                  disabled={uploading}
+                  className="px-4 py-2 text-xs font-sans font-semibold bg-[#8B1E24] text-[#F8F5EE] hover:bg-[#6E161B] disabled:opacity-60 transition-colors whitespace-nowrap"
+                >
+                  {ui.videoInsertButton}
+                </button>
+              </div>
+            </form>
+
             {errorMsg && (
-              <p role="alert" className="text-xs font-sans text-[#8B1E24] mt-1.5">
+              <p role="alert" className="text-xs font-sans text-[#8B1E24]">
                 {errorMsg}
               </p>
             )}
-          </form>
+          </div>
         )}
       </div>
     </section>

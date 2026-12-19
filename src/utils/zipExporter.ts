@@ -23,6 +23,8 @@ export interface StaticZipAssets {
   readmeText?: string;
   /** Real image files already persisted in /img/ on disk (filename -> bytes) */
   diskPhotos?: Record<string, Uint8Array>;
+  /** Optional local uploaded video persisted in /img/ (e.g. video_ueberregional.mp4) */
+  localVideo?: { filename: string; bytes: Uint8Array } | null;
 }
 
 function decodeBase64ToBytes(base64: string): Uint8Array {
@@ -124,13 +126,20 @@ export function buildWebPackageZip(
       imgFolder.file(file.filename, file.bytes);
       includedPhotoNames.add(file.filename);
     }
+    if (staticAssets.localVideo && staticAssets.localVideo.bytes.byteLength > 0) {
+      imgFolder.file(staticAssets.localVideo.filename, staticAssets.localVideo.bytes);
+    }
   }
 
-  zip.file('shared-media.js', buildSharedMediaScript(htmlPaths, sharedVideoUrl));
+  const normalizedZipVideoUrl = sharedVideoUrl
+    ? sharedVideoUrl.trim().replace(/^\/img\//i, 'img/').replace(/^\.\/img\//i, 'img/')
+    : '';
+
+  zip.file('shared-media.js', buildSharedMediaScript(htmlPaths, normalizedZipVideoUrl));
 
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
-    const html = buildStandaloneEditionHtml(edition, htmlPaths, sharedVideoUrl, {
+    const html = buildStandaloneEditionHtml(edition, htmlPaths, normalizedZipVideoUrl, {
       archivedIssues,
       linkContext: 'archive-issue',
     });
@@ -141,12 +150,14 @@ export function buildWebPackageZip(
 }
 
 async function fetchStaticAssetsFromOrigin(
-  sharedImages: Partial<Record<MediaSlotId, string>>
+  sharedImages: Partial<Record<MediaSlotId, string>>,
+  sharedVideoUrl: string
 ): Promise<StaticZipAssets> {
   const flags: Partial<Record<LangCode, string>> = {};
   const diskPhotos: Record<string, Uint8Array> = {};
   let cartoonBytes: Uint8Array | null = null;
   let readmeText: string | undefined;
+  let localVideo: { filename: string; bytes: Uint8Array } | null = null;
 
   const photoPathsToFetch = new Set<string>();
   for (const rawVal of Object.values(sharedImages)) {
@@ -159,6 +170,13 @@ async function fetchStaticAssetsFromOrigin(
       }
     }
   }
+
+  const trimmedVideo = sharedVideoUrl.trim();
+  const localVideoFilename =
+    !trimmedVideo.includes('..') &&
+    /^\/?img\/[a-zA-Z0-9._-]+\.(mp4|webm|ogg|mov)$/i.test(trimmedVideo)
+      ? trimmedVideo.replace(/^\/?img\//i, '')
+      : '';
 
   const tasks: Promise<void>[] = [
     fetch('/img/cartoon.jpg')
@@ -189,10 +207,22 @@ async function fetchStaticAssetsFromOrigin(
         })
         .catch(() => {})
     ),
+    ...(localVideoFilename
+      ? [
+          fetch(`/img/${encodeURIComponent(localVideoFilename)}`)
+            .then((res) => (res.ok ? res.arrayBuffer() : null))
+            .then((buf) => {
+              if (buf) {
+                localVideo = { filename: localVideoFilename, bytes: new Uint8Array(buf) };
+              }
+            })
+            .catch(() => {}),
+        ]
+      : []),
   ];
 
   await Promise.all(tasks);
-  return { cartoonBytes, flags, readmeText, diskPhotos };
+  return { cartoonBytes, flags, readmeText, diskPhotos, localVideo };
 }
 
 export async function downloadWebPackageZip(
@@ -200,7 +230,7 @@ export async function downloadWebPackageZip(
   sharedVideoUrl: string,
   archivedIssues?: PublishedIssueEntry[]
 ): Promise<{ extractedPhotoCount: number; filename: string }> {
-  const staticAssets = await fetchStaticAssetsFromOrigin(sharedImages);
+  const staticAssets = await fetchStaticAssetsFromOrigin(sharedImages, sharedVideoUrl);
   const { zip, extractedPhotoCount } = buildWebPackageZip(
     sharedImages,
     sharedVideoUrl,

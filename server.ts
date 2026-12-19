@@ -3,7 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { listArchivedIssues } from './src/utils/issueArchive.ts';
-import { readDiskMediaState, syncMediaToDisk, type MediaSyncPatch } from './src/utils/mediaDiskStore.ts';
+import {
+  MAX_VIDEO_BYTES,
+  readDiskMediaState,
+  resolveVideoExtFromMeta,
+  saveLocalVideoToDisk,
+  syncMediaToDisk,
+  type MediaSyncPatch,
+} from './src/utils/mediaDiskStore.ts';
 
 const ROOT_DIR = path.resolve(import.meta.dirname);
 const PORT = Number(process.env.PORT) || 3000;
@@ -28,7 +35,7 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '25mb' }));
 
-  // Serve /img, /ausgaben, and /shared-media.js directly with no-cache so newly saved photos render immediately
+  // Serve /img, /ausgaben, and /shared-media.js directly with no-cache so newly saved photos & videos render immediately
   app.use(
     '/img',
     express.static(path.join(ROOT_DIR, 'img'), {
@@ -77,7 +84,7 @@ async function startServer() {
       res.setHeader('Cache-Control', 'no-store');
       res.json({
         images: state.clientImages,
-        videoUrl: state.videoUrl,
+        videoUrl: state.clientVideoUrl,
         writable: !IS_PROD,
       });
     } catch {
@@ -85,7 +92,7 @@ async function startServer() {
     }
   });
 
-  // Save uploaded photos directly into /img/, update shared-media.js & regenerate all 7 static HTML pages
+  // Save uploaded photos or video URLs directly into /img/, update shared-media.js & regenerate all 7 static HTML pages
   app.post('/api/media/sync', (req, res) => {
     if (IS_PROD) {
       res.status(403).json({ error: 'Schreibzugriff auf /img ist in der veröffentlichten Ansicht deaktiviert.' });
@@ -108,7 +115,7 @@ async function startServer() {
       res.json({
         ok: true,
         images: result.clientImages,
-        videoUrl: result.videoUrl,
+        videoUrl: result.clientVideoUrl,
         savedSlots: result.savedSlots,
         removedSlots: result.removedSlots,
       });
@@ -117,6 +124,50 @@ async function startServer() {
       res.status(400).json({ error: message });
     }
   });
+
+  // Save a locally uploaded video file directly into /img/video_ueberregional.<ext> (binary stream, up to 50 MB)
+  app.post(
+    '/api/media/video',
+    express.raw({
+      type: ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'application/octet-stream'],
+      limit: MAX_VIDEO_BYTES + 1024 * 1024,
+    }),
+    (req, res) => {
+      if (IS_PROD) {
+        res.status(403).json({ error: 'Schreibzugriff auf /img ist in der veröffentlichten Ansicht deaktiviert.' });
+        return;
+      }
+
+      if (req.headers['x-requested-with'] !== 'thailand-aktuell-editor' || !isSameOriginRequest(req)) {
+        res.status(403).json({ error: 'Ungültige Anfragequelle.' });
+        return;
+      }
+
+      if (!Buffer.isBuffer(req.body) || req.body.byteLength === 0) {
+        res.status(400).json({ error: 'Keine gültige Videodatei empfangen.' });
+        return;
+      }
+
+      const rawHint = typeof req.headers['x-video-ext'] === 'string' ? req.headers['x-video-ext'] : '';
+      const ext = resolveVideoExtFromMeta(req.headers['content-type'], rawHint);
+      if (!ext) {
+        res.status(400).json({ error: 'Nicht unterstütztes Videoformat. Erlaubt sind MP4, WebM, OGG und MOV.' });
+        return;
+      }
+
+      try {
+        const result = saveLocalVideoToDisk(ROOT_DIR, new Uint8Array(req.body), ext);
+        res.json({
+          ok: true,
+          images: result.clientImages,
+          videoUrl: result.clientVideoUrl,
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Speichern der Videodatei fehlgeschlagen.';
+        res.status(400).json({ error: message });
+      }
+    }
+  );
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

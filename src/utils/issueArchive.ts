@@ -383,9 +383,13 @@ export function syncCurrentIssueArchive(
       fs.copyFileSync(src, dest);
       copiedFiles.add(entry.name);
     }
-    // Remove stale photo_* files inside THIS issue's img folder if removed in root /img/
+    // Remove stale photo_* or video_* files inside THIS issue's img folder if removed in root /img/
     for (const existing of fs.readdirSync(issueImgDir, { withFileTypes: true })) {
-      if (existing.isFile() && existing.name.startsWith('photo_') && !copiedFiles.has(existing.name)) {
+      if (
+        existing.isFile() &&
+        (existing.name.startsWith('photo_') || existing.name.startsWith('video_')) &&
+        !copiedFiles.has(existing.name)
+      ) {
         fs.unlinkSync(path.join(issueImgDir, existing.name));
       }
     }

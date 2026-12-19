@@ -12,6 +12,7 @@ import {
 import {
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
+  isLocalImgVideoPath,
   loadSharedMedia,
   saveSharedImage,
   saveSharedVideo,
@@ -163,7 +164,10 @@ export default function App() {
             pendingUploads[slotId] = val;
           }
         }
-        const pendingVideo = local.videoUrl && !diskVideo ? local.videoUrl : undefined;
+        const pendingVideo =
+          local.videoUrl && !diskVideo && !isLocalImgVideoPath(local.videoUrl)
+            ? local.videoUrl
+            : undefined;
 
         if (writable && (Object.keys(pendingUploads).length > 0 || pendingVideo)) {
           const synced = await postMediaSync({
@@ -189,12 +193,14 @@ export default function App() {
         const mergedImages: Partial<Record<MediaSlotId, string>> = writable
           ? { ...local.images, ...diskImages }
           : diskImages;
-        const mergedVideo = writable ? diskVideo || local.videoUrl : diskVideo;
+        const safeLocalVideo = isLocalImgVideoPath(local.videoUrl) ? '' : local.videoUrl;
+        const mergedVideo = writable ? diskVideo || safeLocalVideo : diskVideo;
         if (!cancelled) {
           setSharedImages(mergedImages);
           setSharedVideoUrl(mergedVideo);
           if (writable) {
             writeImagesToLocalStorage(mergedImages);
+            saveSharedVideo(mergedVideo || null);
           }
           setMediaHydrated(true);
         }
@@ -306,8 +312,55 @@ export default function App() {
     const synced = await postMediaSync({ videoUrl: updated || null });
     if (synced) {
       setSharedVideoUrl(synced.videoUrl);
+      saveSharedVideo(synced.videoUrl || null);
     }
     flashStatus(updated ? 'Video eingebettet — in allen 7 Ausgaben aktiv.' : 'Video entfernt.');
+  }
+
+  async function handleUploadLocalVideo(file: File): Promise<{ ok: boolean; error?: string }> {
+    const extMatch = file.name.toLowerCase().match(/\.(mp4|webm|ogg|mov)$/);
+    const extHint = extMatch ? extMatch[1] : '';
+    const contentType =
+      file.type && /^video\/(mp4|webm|ogg|quicktime)$/i.test(file.type)
+        ? file.type
+        : 'application/octet-stream';
+
+    try {
+      const res = await fetch('/api/media/video', {
+        method: 'POST',
+        headers: {
+          'Content-Type': contentType,
+          'X-Requested-With': 'thailand-aktuell-editor',
+          ...(extHint ? { 'X-Video-Ext': extHint } : {}),
+        },
+        body: file,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        videoUrl?: string;
+        images?: Partial<Record<MediaSlotId, string>>;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.videoUrl) {
+        return {
+          ok: false,
+          error: data.error || 'Hochladen fehlgeschlagen. Bitte prüfen Sie Dateiformat und Größe (max. 50 MB).',
+        };
+      }
+      setSharedVideoUrl(data.videoUrl);
+      saveSharedVideo(data.videoUrl);
+      if (data.images) {
+        setSharedImages(data.images);
+        writeImagesToLocalStorage(data.images);
+      }
+      flashStatus(`Lokales Video direkt in ${data.videoUrl} gespeichert & in allen 7 HTML-Ausgaben aktiv.`);
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error: 'Verbindungsfehler beim Hochladen der Videodatei.',
+      };
+    }
   }
 
   function handlePrintPdf() {
@@ -395,6 +448,7 @@ export default function App() {
               onOpenInsertPhoto={(slotId, caption) => setModalSlot({ slotId, caption })}
               onRemovePhoto={handleRemovePhoto}
               onSaveVideo={handleSaveVideo}
+              onUploadLocalVideo={handleUploadLocalVideo}
               marketsBanner={idx === 0 ? <MarketsWidget ui={ui} activeLang={activeLang} /> : undefined}
               cartoonFeature={idx === 0 ? <EditorialCartoon ui={ui} /> : undefined}
             />

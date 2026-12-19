@@ -134,13 +134,25 @@ export function saveSharedVideo(
   return cleaned;
 }
 
+export const LOCAL_VIDEO_BASENAME = 'video_ueberregional';
+
+export function isLocalImgVideoPath(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.includes('..')) return false;
+  return /^(?:\/|\.?\/)?img\/[a-zA-Z0-9._-]+\.(mp4|webm|ogg|mov)$/i.test(trimmed);
+}
+
 /**
- * Converts standard YouTube or Vimeo watch links into safe embed URLs.
- * Returns null if the URL protocol is unsafe (blocks javascript:, data:, etc.).
+ * Converts standard YouTube, Vimeo, direct video URLs, or confined local `/img/` video files
+ * into safe embed descriptors. Blocks javascript:, data:, path traversal, and unsafe protocols.
  */
 export function normalizeEmbedVideoUrl(rawUrl: string): { kind: 'iframe' | 'video'; src: string } | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
+
+  if (isLocalImgVideoPath(trimmed)) {
+    return { kind: 'video', src: trimmed };
+  }
 
   let parsed: URL;
   try {
@@ -185,7 +197,7 @@ export function normalizeEmbedVideoUrl(rawUrl: string): { kind: 'iframe' | 'vide
     }
   }
 
-  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed.pathname)) {
+  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed.pathname)) {
     return { kind: 'video', src: parsed.toString() };
   }
 

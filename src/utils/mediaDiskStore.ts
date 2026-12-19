@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EDITIONS } from '../data/editions/index';
 import {
+  LOCAL_VIDEO_BASENAME,
   NANO_BANANA_PROMPTS,
+  isLocalImgVideoPath,
   isSafeImageSource,
   normalizeEmbedVideoUrl,
 } from '../data/sharedMedia';
@@ -13,14 +15,20 @@ import { dataUrlToBinary } from './zipExporter';
 
 export const VALID_SLOT_IDS = new Set<string>(Object.keys(NANO_BANANA_PROMPTS));
 export const ALLOWED_IMAGE_EXTS = ['jpg', 'png', 'webp', 'gif'] as const;
+export const ALLOWED_VIDEO_EXTS = ['mp4', 'webm', 'ogg', 'mov'] as const;
+export type AllowedVideoExt = (typeof ALLOWED_VIDEO_EXTS)[number];
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB per uploaded photo
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB per uploaded local video
 
 export interface DiskMediaState {
   /** Relative paths for static HTML & shared-media.js (e.g. 'img/photo_nat_cremation.jpg') */
   staticImages: Partial<Record<MediaSlotId, string>>;
   /** Root-relative paths for React SPA (e.g. '/img/photo_nat_cremation.jpg') */
   clientImages: Partial<Record<MediaSlotId, string>>;
+  /** Relative path or external URL for static HTML & shared-media.js (e.g. 'img/video_ueberregional.mp4') */
   videoUrl: string;
+  /** Root-relative path or external URL for React SPA (e.g. '/img/video_ueberregional.mp4') */
+  clientVideoUrl: string;
 }
 
 export interface MediaSyncPatch {
@@ -67,6 +75,47 @@ export function isValidImageMagicBytes(ext: string, bytes: Uint8Array): boolean 
   }
 }
 
+export function isValidVideoMagicBytes(ext: string, bytes: Uint8Array): boolean {
+  if (bytes.byteLength < 12) return false;
+  switch (ext) {
+    case 'mp4':
+    case 'mov':
+      // ISO Base Media File Format (MP4 / QuickTime MOV) 'ftyp' box at offset 4..7
+      // Some QuickTime files also start with 'moov', 'mdat', 'wide', or 'free'
+      return (
+        (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) ||
+        (ext === 'mov' &&
+          ((bytes[4] === 0x6d && bytes[5] === 0x6f && bytes[6] === 0x6f && bytes[7] === 0x76) ||
+            (bytes[4] === 0x6d && bytes[5] === 0x64 && bytes[6] === 0x61 && bytes[7] === 0x74) ||
+            (bytes[4] === 0x77 && bytes[5] === 0x69 && bytes[6] === 0x64 && bytes[7] === 0x65) ||
+            (bytes[4] === 0x66 && bytes[5] === 0x72 && bytes[6] === 0x65 && bytes[7] === 0x65)))
+      );
+    case 'webm':
+      // EBML header: 1A 45 DF A3
+      return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+    case 'ogg':
+      // OggS capture pattern: 4F 67 67 53
+      return bytes[0] === 0x4f && bytes[1] === 0x67 && bytes[2] === 0x67 && bytes[3] === 0x53;
+    default:
+      return false;
+  }
+}
+
+export function resolveVideoExtFromMeta(contentType?: string, filenameOrExt?: string): AllowedVideoExt | null {
+  const mime = (contentType ?? '').split(';')[0].trim().toLowerCase();
+  if (mime === 'video/mp4') return 'mp4';
+  if (mime === 'video/webm') return 'webm';
+  if (mime === 'video/ogg' || mime === 'application/ogg') return 'ogg';
+  if (mime === 'video/quicktime') return 'mov';
+
+  const rawHint = (filenameOrExt ?? '').trim().toLowerCase();
+  const extMatch = rawHint.match(/(?:^|\.)(mp4|webm|ogg|mov)$/);
+  if (extMatch) {
+    return extMatch[1] as AllowedVideoExt;
+  }
+  return null;
+}
+
 function assertConfinedPath(baseDir: string, targetPath: string): string {
   const resolvedBase = path.resolve(baseDir);
   const resolvedTarget = path.resolve(targetPath);
@@ -76,11 +125,28 @@ function assertConfinedPath(baseDir: string, targetPath: string): string {
   return resolvedTarget;
 }
 
-function toClientImagePath(staticPath: string): string {
+function toClientMediaPath(staticPath: string): string {
   if (/^img\//i.test(staticPath)) {
     return `/${staticPath}`;
   }
   return staticPath;
+}
+
+function toStaticMediaPath(rawPath: string): string {
+  const trimmed = rawPath.trim();
+  if (trimmed.startsWith('/img/')) return trimmed.slice(1);
+  if (trimmed.startsWith('./img/')) return trimmed.slice(2);
+  return trimmed;
+}
+
+function removeExistingVideoFiles(imgDir: string): void {
+  if (!fs.existsSync(imgDir)) return;
+  for (const ext of ALLOWED_VIDEO_EXTS) {
+    const filePath = assertConfinedPath(imgDir, path.join(imgDir, `${LOCAL_VIDEO_BASENAME}.${ext}`));
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  }
 }
 
 /**
@@ -101,22 +167,21 @@ export function readDiskMediaState(rootDir: string): DiskMediaState {
       if (match && match[1].trim()) {
         const candidate = match[1].trim();
         if (isSafeImageSource(candidate)) {
-          staticImages[slotId as MediaSlotId] = candidate.startsWith('/img/')
-            ? candidate.slice(1)
-            : candidate;
+          staticImages[slotId as MediaSlotId] = toStaticMediaPath(candidate);
         }
       }
     }
     const videoMatch = content.match(/\bvideoUrl\s*:\s*"([^"]*)"/);
     if (videoMatch && videoMatch[1].trim()) {
-      const normalized = normalizeEmbedVideoUrl(videoMatch[1].trim());
+      const candidate = videoMatch[1].trim();
+      const normalized = normalizeEmbedVideoUrl(candidate);
       if (normalized) {
-        videoUrl = videoMatch[1].trim();
+        videoUrl = isLocalImgVideoPath(candidate) ? toStaticMediaPath(candidate) : candidate;
       }
     }
   }
 
-  // 2. Also detect any real files placed directly inside /img/<slotId>.<ext>
+  // 2. Also detect any real files placed directly inside /img/<slotId>.<ext> and /img/video_ueberregional.<ext>
   if (fs.existsSync(imgDir)) {
     for (const slotId of VALID_SLOT_IDS) {
       const existing = staticImages[slotId as MediaSlotId];
@@ -136,16 +201,34 @@ export function readDiskMediaState(rootDir: string): DiskMediaState {
         }
       }
     }
+
+    if (videoUrl && videoUrl.startsWith('img/')) {
+      const resolved = path.resolve(rootDir, videoUrl);
+      if (resolved.startsWith(imgDir + path.sep) && !fs.existsSync(resolved)) {
+        videoUrl = '';
+      }
+    }
+    if (!videoUrl) {
+      for (const ext of ALLOWED_VIDEO_EXTS) {
+        const candidatePath = assertConfinedPath(imgDir, path.join(imgDir, `${LOCAL_VIDEO_BASENAME}.${ext}`));
+        if (fs.existsSync(candidatePath)) {
+          videoUrl = `img/${LOCAL_VIDEO_BASENAME}.${ext}`;
+          break;
+        }
+      }
+    }
   }
 
   const clientImages: Partial<Record<MediaSlotId, string>> = {};
   for (const [k, v] of Object.entries(staticImages)) {
     if (v) {
-      clientImages[k as MediaSlotId] = toClientImagePath(v);
+      clientImages[k as MediaSlotId] = toClientMediaPath(v);
     }
   }
 
-  return { staticImages, clientImages, videoUrl };
+  const clientVideoUrl = videoUrl ? toClientMediaPath(videoUrl) : '';
+
+  return { staticImages, clientImages, videoUrl, clientVideoUrl };
 }
 
 function removeExistingSlotFiles(imgDir: string, slotId: MediaSlotId): void {
@@ -156,6 +239,84 @@ function removeExistingSlotFiles(imgDir: string, slotId: MediaSlotId): void {
       fs.unlinkSync(filePath);
     }
   }
+}
+
+function persistMediaOutputs(
+  rootDir: string,
+  staticImages: Partial<Record<MediaSlotId, string>>,
+  staticVideoUrl: string,
+  savedSlots: MediaSlotId[],
+  removedSlots: MediaSlotId[]
+): MediaSyncResult {
+  // Persist central shared-media.js
+  const sharedMediaPath = path.resolve(rootDir, 'shared-media.js');
+  fs.writeFileSync(sharedMediaPath, buildSharedMediaScript(staticImages, staticVideoUrl), 'utf8');
+
+  // Mirror current issue into its dedicated archive subfolder (ausgaben/ausgabe-N/) without touching older issues
+  const archive = syncCurrentIssueArchive(rootDir, staticImages, staticVideoUrl);
+
+  // Regenerate all 7 static HTML editions so /img paths, hidden prompts & archive list are immediately up to date
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const html = buildStandaloneEditionHtml(edition, staticImages, staticVideoUrl, {
+      archivedIssues: archive.archivedIssues,
+      linkContext: 'root-static',
+    });
+    fs.writeFileSync(path.resolve(rootDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
+  }
+
+  const clientImages: Partial<Record<MediaSlotId, string>> = {};
+  for (const [k, v] of Object.entries(staticImages)) {
+    if (v) {
+      clientImages[k as MediaSlotId] = toClientMediaPath(v);
+    }
+  }
+
+  return {
+    staticImages,
+    clientImages,
+    videoUrl: staticVideoUrl,
+    clientVideoUrl: staticVideoUrl ? toClientMediaPath(staticVideoUrl) : '',
+    savedSlots,
+    removedSlots,
+  };
+}
+
+/**
+ * Validates and persists a locally uploaded video directly into `/img/video_ueberregional.<ext>`,
+ * preserves all existing photos in `/img/`, updates `shared-media.js`, mirrors into the current
+ * issue archive, and regenerates all 7 static `thailand-aktuell-*.html` files.
+ */
+export function saveLocalVideoToDisk(
+  rootDir: string,
+  bytes: Uint8Array,
+  ext: AllowedVideoExt
+): MediaSyncResult {
+  if (!(ALLOWED_VIDEO_EXTS as readonly string[]).includes(ext)) {
+    throw new Error(`Videoformat .${ext} wird nicht unterstützt. Erlaubt sind MP4, WebM, OGG und MOV.`);
+  }
+  if (bytes.byteLength < 12) {
+    throw new Error('Die hochgeladene Videodatei ist leer oder unvollständig.');
+  }
+  if (bytes.byteLength > MAX_VIDEO_BYTES) {
+    throw new Error('Die Videodatei überschreitet das Limit von 50 MB.');
+  }
+  if (!isValidVideoMagicBytes(ext, bytes)) {
+    throw new Error('Die Datei entspricht keiner gültigen MP4-, WebM-, OGG- oder MOV-Videodatei.');
+  }
+
+  const imgDir = path.resolve(rootDir, 'img');
+  fs.mkdirSync(imgDir, { recursive: true });
+
+  const current = readDiskMediaState(rootDir);
+  removeExistingVideoFiles(imgDir);
+
+  const filename = `${LOCAL_VIDEO_BASENAME}.${ext}`;
+  const destPath = assertConfinedPath(imgDir, path.join(imgDir, filename));
+  fs.writeFileSync(destPath, bytes);
+
+  const staticVideoPath = `img/${filename}`;
+  return persistMediaOutputs(rootDir, { ...current.staticImages }, staticVideoPath, [], []);
 }
 
 /**
@@ -220,55 +381,31 @@ export function syncMediaToDisk(rootDir: string, patch: MediaSyncPatch): MediaSy
         throw new Error(`Unsichere Bildquelle für Slot ${slotId}.`);
       }
 
-      const normalizedPath = trimmed.startsWith('/img/') ? trimmed.slice(1) : trimmed;
-      nextStaticImages[slotId] = normalizedPath;
+      nextStaticImages[slotId] = toStaticMediaPath(trimmed);
       savedSlots.push(slotId);
     }
   }
 
   if (patch.videoUrl !== undefined) {
     if (patch.videoUrl === null || patch.videoUrl.trim() === '') {
+      removeExistingVideoFiles(imgDir);
       nextVideoUrl = '';
     } else if (typeof patch.videoUrl === 'string') {
-      const normalized = normalizeEmbedVideoUrl(patch.videoUrl);
+      const trimmedVideo = patch.videoUrl.trim();
+      const normalized = normalizeEmbedVideoUrl(trimmedVideo);
       if (!normalized) {
-        throw new Error('Ungültige Video-URL. Erlaubt sind nur http(s)-Links.');
+        throw new Error('Ungültige Video-URL. Erlaubt sind http(s)-Links oder lokale Videos aus /img/.');
       }
-      nextVideoUrl = patch.videoUrl.trim();
+      if (isLocalImgVideoPath(trimmedVideo)) {
+        nextVideoUrl = toStaticMediaPath(trimmedVideo);
+      } else {
+        removeExistingVideoFiles(imgDir);
+        nextVideoUrl = trimmedVideo;
+      }
     } else {
       throw new Error('Ungültige Video-URL.');
     }
   }
 
-  // Persist central shared-media.js
-  const sharedMediaPath = path.resolve(rootDir, 'shared-media.js');
-  fs.writeFileSync(sharedMediaPath, buildSharedMediaScript(nextStaticImages, nextVideoUrl), 'utf8');
-
-  // Mirror current issue into its dedicated archive subfolder (ausgaben/ausgabe-N/) without touching older issues
-  const archive = syncCurrentIssueArchive(rootDir, nextStaticImages, nextVideoUrl);
-
-  // Regenerate all 7 static HTML editions so /img paths, hidden prompts & archive list are immediately up to date
-  for (const lang of LANGUAGES) {
-    const edition = EDITIONS[lang.code];
-    const html = buildStandaloneEditionHtml(edition, nextStaticImages, nextVideoUrl, {
-      archivedIssues: archive.archivedIssues,
-      linkContext: 'root-static',
-    });
-    fs.writeFileSync(path.resolve(rootDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
-  }
-
-  const clientImages: Partial<Record<MediaSlotId, string>> = {};
-  for (const [k, v] of Object.entries(nextStaticImages)) {
-    if (v) {
-      clientImages[k as MediaSlotId] = toClientImagePath(v);
-    }
-  }
-
-  return {
-    staticImages: nextStaticImages,
-    clientImages,
-    videoUrl: nextVideoUrl,
-    savedSlots,
-    removedSlots,
-  };
+  return persistMediaOutputs(rootDir, nextStaticImages, nextVideoUrl, savedSlots, removedSlots);
 }

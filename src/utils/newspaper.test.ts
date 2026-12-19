@@ -36,7 +36,14 @@ import {
 } from './articleSeo';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
 import { listArchivedIssues, syncCurrentIssueArchive } from './issueArchive';
-import { isValidImageMagicBytes, readDiskMediaState, syncMediaToDisk } from './mediaDiskStore';
+import {
+  isValidImageMagicBytes,
+  isValidVideoMagicBytes,
+  readDiskMediaState,
+  resolveVideoExtFromMeta,
+  saveLocalVideoToDisk,
+  syncMediaToDisk,
+} from './mediaDiskStore';
 import { buildWebPackageZip, dataUrlToBinary, prepareZipMediaMapping } from './zipExporter';
 
 function createMemoryStorage() {
@@ -667,6 +674,91 @@ test('per-article SEO meta titles, descriptions, NewsArticle microdata, JSON-LD,
     const metaDescMatches = html.match(/<meta itemprop="description" content="[^"]+"/g) ?? [];
     assert.equal(metaHeadlineMatches.length, 40, `${lang.code}: Expected 40 meta itemprop="headline" tags`);
     assert.equal(metaDescMatches.length, 40, `${lang.code}: Expected 40 meta itemprop="description" tags`);
+  }
+});
+
+test('local video upload validates magic bytes, preserves existing photos, embeds in all 7 HTMLs without consent gate, and bundles into ZIP', async () => {
+  // URL normalizer accepts confined /img/ local videos and rejects traversal
+  assert.deepEqual(normalizeEmbedVideoUrl('/img/video_ueberregional.mp4'), {
+    kind: 'video',
+    src: '/img/video_ueberregional.mp4',
+  });
+  assert.deepEqual(normalizeEmbedVideoUrl('img/video_ueberregional.webm'), {
+    kind: 'video',
+    src: 'img/video_ueberregional.webm',
+  });
+  assert.equal(normalizeEmbedVideoUrl('img/../secret.mp4'), null);
+  assert.equal(normalizeEmbedVideoUrl('javascript:alert(1)'), null);
+
+  // Magic-byte & metadata validation
+  const fakeMp4Header = new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0x00, 0x00, 0x02, 0x00]);
+  const fakeWebmHeader = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81]);
+  const fakeOggHeader = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+  const evilHtml = new Uint8Array(Buffer.from('<html><script>alert(1)</script></html>'));
+
+  assert.equal(isValidVideoMagicBytes('mp4', fakeMp4Header), true);
+  assert.equal(isValidVideoMagicBytes('webm', fakeWebmHeader), true);
+  assert.equal(isValidVideoMagicBytes('ogg', fakeOggHeader), true);
+  assert.equal(isValidVideoMagicBytes('mp4', evilHtml), false);
+  assert.equal(resolveVideoExtFromMeta('video/mp4', ''), 'mp4');
+  assert.equal(resolveVideoExtFromMeta('application/octet-stream', 'clip.mov'), 'mov');
+  assert.equal(resolveVideoExtFromMeta('text/html', 'evil.html'), null);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thailand-aktuell-video-'));
+  const validJpegDataUrl =
+    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==';
+
+  try {
+    // 1. Save an existing photo first
+    syncMediaToDisk(tmpDir, { images: { photo_nat_cremation: validJpegDataUrl } });
+    assert.ok(fs.existsSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg')));
+
+    // 2. Upload local MP4 video — must preserve existing photo & mirror to current archive
+    const saved = saveLocalVideoToDisk(tmpDir, fakeMp4Header, 'mp4');
+    assert.equal(saved.videoUrl, 'img/video_ueberregional.mp4');
+    assert.equal(saved.clientVideoUrl, '/img/video_ueberregional.mp4');
+    assert.equal(saved.clientImages.photo_nat_cremation, '/img/photo_nat_cremation.jpg');
+    assert.ok(fs.existsSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg')));
+    assert.ok(fs.existsSync(path.join(tmpDir, 'img/video_ueberregional.mp4')));
+    assert.ok(fs.existsSync(path.join(tmpDir, 'ausgaben/ausgabe-7/img/video_ueberregional.mp4')));
+
+    // Static HTML embeds <video src="img/video_ueberregional.mp4"> directly without third-party consent gate
+    const deHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/ausgabe-7/thailand-aktuell-de.html'), 'utf8');
+    assert.match(deHtml, /<video src="img\/video_ueberregional\.mp4" controls playsinline preload="metadata"><\/video>/);
+    assert.doesNotMatch(deHtml, /class="video-consent-gate"/);
+    assert.match(deHtml, /src="img\/photo_nat_cremation\.jpg"/);
+
+    // Inline script remains syntactically valid
+    const inlineScriptMatch = deHtml.match(/<script>([\s\S]*?)<\/script>/);
+    assert.ok(inlineScriptMatch);
+    assert.doesNotThrow(() => new vm.Script(inlineScriptMatch[1]));
+
+    // Invalid binary payload is rejected
+    assert.throws(() => saveLocalVideoToDisk(tmpDir, evilHtml, 'mp4'));
+
+    // ZIP bundles local video cleanly into /img/
+    const { zip } = buildWebPackageZip(
+      { photo_nat_cremation: '/img/photo_nat_cremation.jpg' },
+      '/img/video_ueberregional.mp4',
+      {
+        cartoonBytes: new Uint8Array([1, 2, 3]),
+        flags: { de: '<svg></svg>' },
+        localVideo: { filename: 'video_ueberregional.mp4', bytes: fakeMp4Header },
+      }
+    );
+    assert.ok(zip.file('img/video_ueberregional.mp4'), 'Missing local video in ZIP /img');
+    const zipDeHtml = await zip.file('thailand-aktuell-de.html')?.async('string');
+    assert.ok(zipDeHtml);
+    assert.match(zipDeHtml, /<video src="img\/video_ueberregional\.mp4"/);
+
+    // Removing video deletes the local file from root & current archive while preserving photos
+    const cleared = syncMediaToDisk(tmpDir, { videoUrl: null });
+    assert.equal(cleared.videoUrl, '');
+    assert.equal(fs.existsSync(path.join(tmpDir, 'img/video_ueberregional.mp4')), false);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'ausgaben/ausgabe-7/img/video_ueberregional.mp4')), false);
+    assert.ok(fs.existsSync(path.join(tmpDir, 'img/photo_nat_cremation.jpg')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
