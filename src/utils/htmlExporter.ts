@@ -38,6 +38,7 @@ import {
   getArticleSeo,
   serializeJsonLd,
 } from './articleSeo';
+import { BOOKMARKS_STORAGE_KEY, BOOKMARK_UI_LABELS } from './bookmarks';
 import {
   READER_UI_LABELS,
   buildArticleShareLinks,
@@ -139,6 +140,7 @@ export function buildStandaloneEditionHtml(
   const archiveLabels = ARCHIVE_LABELS[edition.lang];
   const privacyCopy = PRIVACY_COPY[edition.lang];
   const readerLabels = READER_UI_LABELS[edition.lang];
+  const bookmarkLabels = BOOKMARK_UI_LABELS[edition.lang];
   const speechLabels = SPEECH_UI_LABELS[edition.lang];
   const readingPrefsLabels = READING_PREFS_LABELS[edition.lang];
   const converterLabels = CONVERTER_UI_LABELS[edition.lang];
@@ -355,7 +357,11 @@ export function buildStandaloneEditionHtml(
         const shareLinks = buildArticleShareLinks(canonicalArticleUrl, art.headline, ui.mastheadTitle);
 
         return `
-            <article id="${escapeHtml(seo.anchorId)}" class="article${art.spanTwoColumns ? ' span-2' : ''}" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="${escapeHtml(
+            <article id="${escapeHtml(seo.anchorId)}" class="article${art.spanTwoColumns ? ' span-2' : ''}" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="${escapeHtml(
+          art.id
+        )}" data-reading-time-text="${escapeHtml(
+          readerLabels.readingTimeLabel(readingMinutes)
+        )}" data-rubric-title="${escapeHtml(
           rubric.title
         )}" data-meta-title="${escapeHtml(
           seo.metaTitle
@@ -378,7 +384,13 @@ export function buildStandaloneEditionHtml(
           art.id
         )}" aria-label="${escapeHtml(`${speechLabels.stopLabel}: ${art.headline}`)}" hidden>■ ${escapeHtml(
           speechLabels.stopLabel
-        )}</button></span></div>
+        )}</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="${escapeHtml(
+          art.id
+        )}" data-bookmarked="false" aria-pressed="false" aria-label="${escapeHtml(
+          bookmarkLabels.bookmarkArticleAria(art.headline, false)
+        )}"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">${escapeHtml(
+          bookmarkLabels.bookmarkLabel
+        )}</span></button></div>
               <h3 itemprop="name">${escapeHtml(art.headline)}</h3>
               ${art.subheadline ? `<p class="subhead">${escapeHtml(art.subheadline)}</p>` : ''}
               ${photoHtml}
@@ -762,7 +774,24 @@ export function buildStandaloneEditionHtml(
     totalLabel: readerLabels.matchCountLabel(totalArticlesCount, totalArticlesCount),
     filteredTemplate: readerLabels.matchCountLabel(0, totalArticlesCount).replace('0', '__V__'),
     totalCount: totalArticlesCount,
+    noMatchHeading: readerLabels.noMatchHeading,
+    noMatchBody: readerLabels.noMatchBody,
+    resetSearchLabel: readerLabels.resetSearchLabel,
     sectionIds: [...edition.rubrics.map((r) => r.id), 'archiv', 'impressum'],
+  }).replace(/</g, '\\u003c');
+  const serializedBookmarksUi = JSON.stringify({
+    storageKey: BOOKMARKS_STORAGE_KEY,
+    issueSlug: currentIssueSlug,
+    bookmarkLabel: bookmarkLabels.bookmarkLabel,
+    bookmarkedLabel: bookmarkLabels.bookmarkedLabel,
+    filterOnlyLabel: bookmarkLabels.filterOnlyLabel,
+    showAllLabel: bookmarkLabels.showAllLabel,
+    removeLabel: bookmarkLabels.removeLabel,
+    emptyFilterHeading: bookmarkLabels.emptyFilterHeading,
+    emptyFilterBody: bookmarkLabels.emptyFilterBody,
+    savedOneLabel: bookmarkLabels.savedCountLabel(1),
+    savedManyTemplate: bookmarkLabels.savedCountLabel(99).replace('99', '__N__'),
+    savedZeroLabel: bookmarkLabels.savedCountLabel(0),
   }).replace(/</g, '\\u003c');
   const serializedSpeechUi = JSON.stringify({
     langTag: SPEECH_LANG_TAGS[edition.lang],
@@ -918,6 +947,11 @@ ${hreflangLinksHtml}
     .speech-stop-btn { background:var(--paper); }
     .speech-stop-btn:hover { border-color:var(--ink); color:var(--ink); }
     .speech-stop-btn[hidden] { display:none !important; }
+    .bookmark-btn { display:inline-flex; align-items:center; gap:4px; margin-left:4px; padding:1px 7px; border:1px solid var(--rule); background:var(--tint); color:var(--ink); font-family:system-ui,sans-serif; font-size:10.5px; font-weight:600; line-height:1.4; cursor:pointer; transition:border-color .15s,color .15s,background .15s; }
+    .bookmark-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .bookmark-btn.is-bookmarked { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .bookmark-btn.is-bookmarked .bm-ico { fill:currentColor; }
+    .bm-ico { display:inline-block; vertical-align:-1px; flex-shrink:0; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
     .article h3 { font-family:'Playfair Display',serif; font-size:22px; line-height:1.18; margin:0 0 8px; }
     .article.span-2 h3 { font-size:30px; }
@@ -944,12 +978,36 @@ ${hreflangLinksHtml}
     .search-bar-sep { color:var(--rule); }
     .reading-prefs-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
     .prefs-group { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
-    .prefs-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; line-height:1.3; transition:background .15s,color .15s; }
+    .prefs-btn { display:inline-flex; align-items:center; gap:5px; border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; line-height:1.3; transition:background .15s,color .15s; }
     .prefs-btn:first-child { border-left:0; }
-    .prefs-btn:hover:not(:disabled) { background:var(--tint); }
+    .prefs-btn:hover:not(:disabled):not(.is-active):not(.is-drawer-open) { background:var(--tint); }
     .prefs-btn:disabled { opacity:.4; cursor:not-allowed; }
     .prefs-btn.is-active { background:var(--accent); color:var(--paper); }
+    .prefs-btn.is-drawer-open { background:var(--ink); color:var(--paper); }
     .prefs-font-btn { font-family:'Source Serif 4',Georgia,serif; font-size:12px; font-weight:700; }
+    .bm-count-badge { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; padding:1px 4px; border:1px solid var(--rule); color:var(--muted); line-height:1.1; }
+    .bm-count-badge.has-items { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .prefs-btn.is-drawer-open .bm-count-badge { border-color:var(--rule); background:transparent; color:var(--paper); }
+    .bookmarks-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:12px 16px; font-family:system-ui,sans-serif; }
+    .bookmarks-drawer[hidden] { display:none !important; }
+    .bookmarks-drawer-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--rule); }
+    .bookmarks-drawer-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+    .bookmarks-drawer-title h2 { font-family:'Playfair Display',serif; font-size:17px; margin:0; color:var(--ink); }
+    .bookmarks-drawer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .bookmarks-drawer-btn { border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 9px; cursor:pointer; }
+    .bookmarks-drawer-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .bookmarks-drawer-btn.is-active { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .bookmarks-drawer-empty { margin:10px 0 2px; font-family:'Source Serif 4',Georgia,serif; font-size:14px; color:var(--muted); }
+    .bookmarks-drawer-list { list-style:none; margin:8px 0 0; padding:0; max-height:260px; overflow-y:auto; }
+    .bookmarks-drawer-list[hidden] { display:none !important; }
+    .bookmarks-drawer-item { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--rule); }
+    .bookmarks-drawer-item:first-child { border-top:0; }
+    .bookmarks-drawer-meta { font-size:10.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .bookmarks-drawer-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+    .bookmarks-drawer-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .bookmarks-drawer-link:hover { color:var(--accent); text-decoration:underline; }
+    .bookmarks-drawer-remove { flex-shrink:0; border:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:13px; line-height:1; padding:3px 7px; cursor:pointer; }
+    .bookmarks-drawer-remove:hover { border-color:var(--accent); color:var(--accent); }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -1224,6 +1282,11 @@ ${
       <div class="search-bar-right">
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">${escapeHtml(readerLabels.matchCountLabel(totalArticlesCount, totalArticlesCount))}</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
+        <div class="prefs-group" role="group" aria-label="${escapeHtml(bookmarkLabels.drawerToggleLabel)}">
+          <button type="button" class="prefs-btn" data-bookmarks-drawer-toggle="true" aria-expanded="false" aria-controls="bookmarks-drawer-panel"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>${escapeHtml(bookmarkLabels.drawerToggleLabel)}</span><span class="bm-count-badge" data-bookmarks-count-badge="true">0</span></button>
+          <button type="button" class="prefs-btn" data-bookmarks-filter-toggle="true" aria-pressed="false">${escapeHtml(bookmarkLabels.filterOnlyLabel)}</button>
+        </div>
+        <span class="search-bar-sep" aria-hidden="true">|</span>
         <div class="reading-prefs-bar" role="group" aria-label="${escapeHtml(readingPrefsLabels.toolbarAriaLabel)}">
           <div class="prefs-group" role="group" aria-label="${escapeHtml(readingPrefsLabels.fontSizeGroupLabel)}">
             <button type="button" class="prefs-btn prefs-font-btn" data-reading-size-btn="-1" aria-label="${escapeHtml(readingPrefsLabels.decreaseFontLabel)}">A−</button>
@@ -1241,6 +1304,22 @@ ${
       </div>
     </div>
 
+    <section id="bookmarks-drawer-panel" class="bookmarks-drawer no-print" data-bookmarks-drawer="true" aria-label="${escapeHtml(bookmarkLabels.drawerHeading)}" hidden>
+      <div class="bookmarks-drawer-head">
+        <div class="bookmarks-drawer-title">
+          <h2>${escapeHtml(bookmarkLabels.drawerHeading)}</h2>
+          <span class="meta-mono" data-bookmarks-drawer-count="true">(${escapeHtml(bookmarkLabels.savedCountLabel(0))})</span>
+        </div>
+        <div class="bookmarks-drawer-actions">
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-drawer-filter="true" hidden>${escapeHtml(bookmarkLabels.filterOnlyLabel)}</button>
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-clear-all="true" hidden>${escapeHtml(bookmarkLabels.clearAllLabel)}</button>
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-drawer-close="true" aria-label="${escapeHtml(bookmarkLabels.closeDrawerLabel)}">×</button>
+        </div>
+      </div>
+      <p class="bookmarks-drawer-empty" data-bookmarks-drawer-empty="true">${escapeHtml(bookmarkLabels.emptyDrawerText)}</p>
+      <ul class="bookmarks-drawer-list" data-bookmarks-drawer-list="true" hidden></ul>
+    </section>
+
     <section class="front-weather" aria-label="${escapeHtml(ui.frontWeatherHeading)}">
       <div class="front-weather-head">
         <h2>${escapeHtml(ui.frontWeatherHeading)}</h2>
@@ -1251,8 +1330,8 @@ ${
 
     <main>
       <div class="edition-search-empty no-print" data-edition-search-empty="true" style="display:none">
-        <h3>${escapeHtml(readerLabels.noMatchHeading)}</h3>
-        <p>${escapeHtml(readerLabels.noMatchBody)}</p>
+        <h3 data-edition-empty-heading="true">${escapeHtml(readerLabels.noMatchHeading)}</h3>
+        <p data-edition-empty-body="true">${escapeHtml(readerLabels.noMatchBody)}</p>
         <button type="button" class="edition-search-reset-btn" data-edition-search-reset="true">${escapeHtml(readerLabels.resetSearchLabel)}</button>
       </div>
       ${rubricsHtml}
@@ -1342,6 +1421,7 @@ ${consentBannerAndModalHtml}
       var ARCHIVE_RUBRICS = ${serializedArchiveRubrics};
       var ARCHIVE_UI = ${serializedArchiveUi};
       var READER_UI = ${serializedReaderUi};
+      var BOOKMARKS_UI = ${serializedBookmarksUi};
       var SPEECH_UI = ${serializedSpeechUi};
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
@@ -1754,26 +1834,212 @@ ${consentBannerAndModalHtml}
         var resetBtn = document.querySelector('[data-edition-search-reset]');
         var countEl = document.querySelector('[data-edition-search-count]');
         var emptyEl = document.querySelector('[data-edition-search-empty]');
+        var emptyHeadingEl = document.querySelector('[data-edition-empty-heading]');
+        var emptyBodyEl = document.querySelector('[data-edition-empty-body]');
+        var drawerEl = document.querySelector('[data-bookmarks-drawer]');
+        var drawerToggleBtn = document.querySelector('[data-bookmarks-drawer-toggle]');
+        var filterToggleBtn = document.querySelector('[data-bookmarks-filter-toggle]');
+        var countBadgeEl = document.querySelector('[data-bookmarks-count-badge]');
+        var drawerCountEl = document.querySelector('[data-bookmarks-drawer-count]');
+        var drawerFilterBtn = document.querySelector('[data-bookmarks-drawer-filter]');
+        var drawerClearBtn = document.querySelector('[data-bookmarks-clear-all]');
+        var drawerCloseBtn = document.querySelector('[data-bookmarks-drawer-close]');
+        var drawerEmptyEl = document.querySelector('[data-bookmarks-drawer-empty]');
+        var drawerListEl = document.querySelector('[data-bookmarks-drawer-list]');
         if (!input) return;
 
         var articles = Array.prototype.slice.call(document.querySelectorAll('[data-searchable-article]'));
         var rubrics = Array.prototype.slice.call(document.querySelectorAll('main > section.rubric'));
+        var articleMetaById = {};
         var corpusMap = articles.map(function (el) {
+          var id = el.getAttribute('data-article-id') || '';
           var rTitle = el.getAttribute('data-rubric-title') || '';
+          var h3 = el.querySelector('h3');
+          var readingTime = el.getAttribute('data-reading-time-text') || '';
+          if (id) {
+            articleMetaById[id] = {
+              id: id,
+              anchorId: el.id || ('article-' + id),
+              rubricTitle: rTitle,
+              headline: h3 && h3.textContent ? h3.textContent.trim() : id,
+              readingTime: readingTime
+            };
+          }
           return (rTitle + ' ' + (el.textContent || '')).toLowerCase();
         });
+
+        var bookmarksOnly = false;
+        var drawerOpen = false;
+        var bookmarkedIds = [];
+
+        function readBookmarks() {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [];
+            var list = parsed[BOOKMARKS_UI.issueSlug];
+            if (!Array.isArray(list)) return [];
+            var out = [];
+            for (var i = 0; i < list.length; i++) {
+              var id = typeof list[i] === 'string' ? list[i].trim() : '';
+              if (id && out.indexOf(id) === -1 && articleMetaById[id]) out.push(id);
+            }
+            return out;
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function writeBookmarks(ids) {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            var map = {};
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) map = parsed;
+            }
+            if (ids.length === 0) {
+              delete map[BOOKMARKS_UI.issueSlug];
+            } else {
+              map[BOOKMARKS_UI.issueSlug] = ids;
+            }
+            localStorage.setItem(BOOKMARKS_UI.storageKey, JSON.stringify(map));
+          } catch (e) {}
+        }
+
+        function formatSavedCount(n) {
+          if (n === 0) return BOOKMARKS_UI.savedZeroLabel;
+          if (n === 1) return BOOKMARKS_UI.savedOneLabel;
+          return BOOKMARKS_UI.savedManyTemplate.replace('__N__', String(n));
+        }
+
+        function setDrawerOpen(nextOpen) {
+          drawerOpen = Boolean(nextOpen);
+          if (drawerEl) {
+            if (drawerOpen) drawerEl.removeAttribute('hidden');
+            else drawerEl.setAttribute('hidden', '');
+          }
+          if (drawerToggleBtn) {
+            drawerToggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+            drawerToggleBtn.classList.toggle('is-drawer-open', drawerOpen);
+          }
+        }
+
+        function renderBookmarksUi() {
+          var savedSet = {};
+          for (var i = 0; i < bookmarkedIds.length; i++) savedSet[bookmarkedIds[i]] = true;
+          var count = bookmarkedIds.length;
+
+          if (countBadgeEl) {
+            countBadgeEl.textContent = String(count);
+            countBadgeEl.classList.toggle('has-items', count > 0);
+          }
+          if (drawerCountEl) {
+            drawerCountEl.textContent = '(' + formatSavedCount(count) + ')';
+          }
+          if (filterToggleBtn) {
+            filterToggleBtn.classList.toggle('is-active', bookmarksOnly);
+            filterToggleBtn.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+          }
+          if (drawerFilterBtn) {
+            if (count > 0) drawerFilterBtn.removeAttribute('hidden');
+            else drawerFilterBtn.setAttribute('hidden', '');
+            drawerFilterBtn.classList.toggle('is-active', bookmarksOnly);
+            drawerFilterBtn.textContent = bookmarksOnly ? BOOKMARKS_UI.showAllLabel : BOOKMARKS_UI.filterOnlyLabel;
+          }
+          if (drawerClearBtn) {
+            if (count > 0) drawerClearBtn.removeAttribute('hidden');
+            else drawerClearBtn.setAttribute('hidden', '');
+          }
+
+          document.querySelectorAll('[data-bookmark-toggle]').forEach(function (btn) {
+            var id = btn.getAttribute('data-bookmark-toggle') || '';
+            var saved = Boolean(savedSet[id]);
+            btn.classList.toggle('is-bookmarked', saved);
+            btn.setAttribute('data-bookmarked', saved ? 'true' : 'false');
+            btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+            var lbl = btn.querySelector('[data-bookmark-label]');
+            if (lbl) lbl.textContent = saved ? BOOKMARKS_UI.bookmarkedLabel : BOOKMARKS_UI.bookmarkLabel;
+          });
+
+          if (drawerEmptyEl && drawerListEl) {
+            if (count === 0) {
+              drawerEmptyEl.style.display = 'block';
+              drawerListEl.setAttribute('hidden', '');
+              drawerListEl.innerHTML = '';
+            } else {
+              drawerEmptyEl.style.display = 'none';
+              drawerListEl.removeAttribute('hidden');
+              drawerListEl.innerHTML = '';
+              bookmarkedIds.forEach(function (id) {
+                var meta = articleMetaById[id];
+                if (!meta) return;
+                var li = document.createElement('li');
+                li.className = 'bookmarks-drawer-item';
+                li.setAttribute('data-bookmark-drawer-item', id);
+
+                var info = document.createElement('div');
+                info.style.minWidth = '0';
+
+                var metaRow = document.createElement('div');
+                metaRow.className = 'bookmarks-drawer-meta';
+                var rubSpan = document.createElement('span');
+                rubSpan.className = 'bookmarks-drawer-rubric';
+                rubSpan.textContent = meta.rubricTitle;
+                metaRow.appendChild(rubSpan);
+                if (meta.readingTime) {
+                  var sep = document.createElement('span');
+                  sep.setAttribute('aria-hidden', 'true');
+                  sep.textContent = '·';
+                  var rtSpan = document.createElement('span');
+                  rtSpan.className = 'meta-mono';
+                  rtSpan.textContent = meta.readingTime;
+                  metaRow.appendChild(sep);
+                  metaRow.appendChild(rtSpan);
+                }
+
+                var link = document.createElement('a');
+                link.className = 'bookmarks-drawer-link';
+                link.href = '#' + meta.anchorId;
+                link.textContent = meta.headline;
+                link.addEventListener('click', function () {
+                  setDrawerOpen(false);
+                });
+
+                info.appendChild(metaRow);
+                info.appendChild(link);
+
+                var rmBtn = document.createElement('button');
+                rmBtn.type = 'button';
+                rmBtn.className = 'bookmarks-drawer-remove';
+                rmBtn.setAttribute('data-bookmark-remove', id);
+                rmBtn.setAttribute('aria-label', BOOKMARKS_UI.removeLabel + ': ' + meta.headline);
+                rmBtn.textContent = '×';
+
+                li.appendChild(info);
+                li.appendChild(rmBtn);
+                drawerListEl.appendChild(li);
+              });
+            }
+          }
+        }
 
         function applyEditionSearch() {
           var raw = (input.value || '').trim().toLowerCase();
           var tokens = raw ? raw.split(/\\s+/).filter(Boolean) : [];
-          var isFiltering = tokens.length > 0;
+          var isSearching = tokens.length > 0;
+          var isFiltering = isSearching || bookmarksOnly;
           var visibleCount = 0;
 
           document.body.classList.toggle('is-edition-searching', isFiltering);
-          if (clearBtn) clearBtn.style.display = isFiltering ? 'inline-block' : 'none';
+          if (clearBtn) clearBtn.style.display = isSearching ? 'inline-block' : 'none';
 
           articles.forEach(function (el, idx) {
-            var match = !isFiltering || tokens.every(function (t) { return corpusMap[idx].indexOf(t) !== -1; });
+            var id = el.getAttribute('data-article-id') || '';
+            var matchBookmark = !bookmarksOnly || bookmarkedIds.indexOf(id) !== -1;
+            var matchSearch = !isSearching || tokens.every(function (t) { return corpusMap[idx].indexOf(t) !== -1; });
+            var match = matchBookmark && matchSearch;
             el.style.display = match ? '' : 'none';
             if (match) visibleCount += 1;
           });
@@ -1799,25 +2065,120 @@ ${consentBannerAndModalHtml}
             countEl.classList.toggle('is-filtered', isFiltering);
           }
           if (emptyEl) {
+            if (emptyHeadingEl) {
+              emptyHeadingEl.textContent = bookmarksOnly ? BOOKMARKS_UI.emptyFilterHeading : READER_UI.noMatchHeading;
+            }
+            if (emptyBodyEl) {
+              emptyBodyEl.textContent = bookmarksOnly ? BOOKMARKS_UI.emptyFilterBody : READER_UI.noMatchBody;
+            }
+            if (resetBtn) {
+              resetBtn.textContent = bookmarksOnly ? BOOKMARKS_UI.showAllLabel : READER_UI.resetSearchLabel;
+            }
             emptyEl.style.display = (isFiltering && visibleCount === 0) ? 'block' : 'none';
           }
         }
 
-        function clearEditionSearch() {
-          input.value = '';
+        function toggleBookmark(id) {
+          if (!id || !articleMetaById[id]) return;
+          var idx = bookmarkedIds.indexOf(id);
+          if (idx !== -1) {
+            bookmarkedIds.splice(idx, 1);
+          } else {
+            bookmarkedIds.unshift(id);
+          }
+          writeBookmarks(bookmarkedIds);
+          renderBookmarksUi();
           applyEditionSearch();
-          input.focus();
+        }
+
+        function clearEditionFilters() {
+          input.value = '';
+          bookmarksOnly = false;
+          renderBookmarksUi();
+          applyEditionSearch();
         }
 
         input.addEventListener('input', applyEditionSearch);
         input.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && input.value) {
             e.preventDefault();
-            clearEditionSearch();
+            input.value = '';
+            applyEditionSearch();
+            input.focus();
           }
         });
-        if (clearBtn) clearBtn.addEventListener('click', clearEditionSearch);
-        if (resetBtn) resetBtn.addEventListener('click', clearEditionSearch);
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            input.value = '';
+            applyEditionSearch();
+            input.focus();
+          });
+        }
+        if (resetBtn) resetBtn.addEventListener('click', clearEditionFilters);
+        if (drawerToggleBtn) {
+          drawerToggleBtn.addEventListener('click', function () {
+            setDrawerOpen(!drawerOpen);
+          });
+        }
+        if (drawerCloseBtn) {
+          drawerCloseBtn.addEventListener('click', function () {
+            setDrawerOpen(false);
+          });
+        }
+        if (filterToggleBtn) {
+          filterToggleBtn.addEventListener('click', function () {
+            bookmarksOnly = !bookmarksOnly;
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+        if (drawerFilterBtn) {
+          drawerFilterBtn.addEventListener('click', function () {
+            bookmarksOnly = !bookmarksOnly;
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+        if (drawerClearBtn) {
+          drawerClearBtn.addEventListener('click', function () {
+            bookmarkedIds = [];
+            bookmarksOnly = false;
+            writeBookmarks(bookmarkedIds);
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          var toggleBtn = e.target && e.target.closest ? e.target.closest('[data-bookmark-toggle]') : null;
+          if (toggleBtn) {
+            toggleBookmark(toggleBtn.getAttribute('data-bookmark-toggle') || '');
+            return;
+          }
+          var removeBtn = e.target && e.target.closest ? e.target.closest('[data-bookmark-remove]') : null;
+          if (removeBtn) {
+            var rmId = removeBtn.getAttribute('data-bookmark-remove') || '';
+            var pos = bookmarkedIds.indexOf(rmId);
+            if (pos !== -1) {
+              bookmarkedIds.splice(pos, 1);
+              writeBookmarks(bookmarkedIds);
+              renderBookmarksUi();
+              applyEditionSearch();
+            }
+          }
+        });
+
+        window.addEventListener('storage', function (e) {
+          if (!e || e.key === BOOKMARKS_UI.storageKey || e.key === null) {
+            bookmarkedIds = readBookmarks();
+            renderBookmarksUi();
+            applyEditionSearch();
+          }
+        });
+
+        bookmarkedIds = readBookmarks();
+        renderBookmarksUi();
+        applyEditionSearch();
       }
 
       function initArticleShareCopy() {

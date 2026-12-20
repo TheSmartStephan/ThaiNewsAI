@@ -10,6 +10,7 @@ import {
   type ConsentPreferences,
 } from './data/privacyConsent';
 import {
+  CURRENT_ISSUE_SLUG,
   SHARED_MEDIA_STORAGE_KEY,
   SHARED_VIDEO_STORAGE_KEY,
   isLocalImgVideoPath,
@@ -19,7 +20,7 @@ import {
 } from './data/sharedMedia';
 import { LANGUAGES, type MediaSlotId } from './data/types';
 import { Masthead } from './components/Masthead';
-import { EditionSearchBar } from './components/EditionSearchBar';
+import { EditionSearchBar, type BookmarkedArticleItem } from './components/EditionSearchBar';
 import { FloatingQuickNav } from './components/FloatingQuickNav';
 import { FrontPageWeatherStrip } from './components/WeatherWidgets';
 import { MarketsWidget } from './components/MarketsWidget';
@@ -30,9 +31,16 @@ import { PrivacySection } from './components/PrivacySection';
 import { ImpressumFooter } from './components/ImpressumFooter';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
-import { OG_LOCALES, buildEditionJsonLd } from './utils/articleSeo';
+import { OG_LOCALES, buildEditionJsonLd, getArticleSeo } from './utils/articleSeo';
+import {
+  BOOKMARKS_STORAGE_KEY,
+  BOOKMARK_UI_LABELS,
+  loadBookmarksForIssue,
+  saveBookmarksForIssue,
+  toggleBookmarkId,
+} from './utils/bookmarks';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
-import { READER_UI_LABELS, matchesArticleSearch } from './utils/readerTools';
+import { READER_UI_LABELS, estimateReadingMinutes, matchesArticleSearch } from './utils/readerTools';
 import {
   applyReadingPrefsToDocument,
   loadReadingPrefs,
@@ -67,6 +75,10 @@ export default function App() {
   const [consent, setConsent] = useState<ConsentPreferences | null>(() => loadConsent());
   const [consentModalOpen, setConsentModalOpen] = useState<boolean>(false);
   const [editionSearchQuery, setEditionSearchQuery] = useState<string>('');
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() =>
+    loadBookmarksForIssue(CURRENT_ISSUE_SLUG)
+  );
+  const [bookmarksOnly, setBookmarksOnly] = useState<boolean>(false);
   const [readingPrefs, setReadingPrefs] = useState<ReadingPreferences>(() => loadReadingPrefs());
   const speechControllerRef = useRef<ArticleSpeechController | null>(null);
   const [speechState, setSpeechState] = useState<ArticleSpeechState>(() => ({
@@ -113,27 +125,71 @@ export default function App() {
     setReadingPrefs((prev) => saveReadingPrefs({ ...prev, theme }));
   }
 
+  function handleToggleBookmark(articleId: string) {
+    setBookmarkedIds((prev) => saveBookmarksForIssue(CURRENT_ISSUE_SLUG, toggleBookmarkId(prev, articleId)));
+  }
+
+  function handleRemoveBookmark(articleId: string) {
+    setBookmarkedIds((prev) =>
+      saveBookmarksForIssue(
+        CURRENT_ISSUE_SLUG,
+        prev.filter((id) => id !== articleId)
+      )
+    );
+  }
+
+  function handleClearBookmarks() {
+    setBookmarkedIds(saveBookmarksForIssue(CURRENT_ISSUE_SLUG, []));
+    setBookmarksOnly(false);
+  }
+
   const readerLabels = READER_UI_LABELS[activeLang];
+  const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const archiveLabels = ARCHIVE_LABELS[activeLang];
+
+  const bookmarkedIdSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
+
+  const bookmarkedArticles = useMemo<BookmarkedArticleItem[]>(() => {
+    const byId = new Map<string, BookmarkedArticleItem>();
+    for (const rubric of edition.rubrics) {
+      for (const article of rubric.articles) {
+        if (!bookmarkedIdSet.has(article.id)) continue;
+        const seo = getArticleSeo(article, rubric.title, activeLang);
+        byId.set(article.id, {
+          id: article.id,
+          anchorId: seo.anchorId,
+          headline: article.headline,
+          rubricTitle: rubric.title,
+          readingMinutes: estimateReadingMinutes(article, activeLang),
+        });
+      }
+    }
+    const ordered: BookmarkedArticleItem[] = [];
+    for (const id of bookmarkedIds) {
+      const item = byId.get(id);
+      if (item) ordered.push(item);
+    }
+    return ordered;
+  }, [activeLang, bookmarkedIds, bookmarkedIdSet, edition.rubrics]);
 
   const { totalArticlesCount, visibleArticlesCount } = useMemo(() => {
     let total = 0;
     let visible = 0;
-    const isFiltering = editionSearchQuery.trim().length > 0;
+    const isSearching = editionSearchQuery.trim().length > 0;
     for (const rubric of edition.rubrics) {
       total += rubric.articles.length;
-      if (!isFiltering) {
+      if (!isSearching && !bookmarksOnly) {
         visible += rubric.articles.length;
       } else {
         for (const article of rubric.articles) {
-          if (matchesArticleSearch(article, rubric.title, editionSearchQuery)) {
-            visible += 1;
-          }
+          if (bookmarksOnly && !bookmarkedIdSet.has(article.id)) continue;
+          if (isSearching && !matchesArticleSearch(article, rubric.title, editionSearchQuery)) continue;
+          visible += 1;
         }
       }
     }
     return { totalArticlesCount: total, visibleArticlesCount: visible };
-  }, [edition.rubrics, editionSearchQuery]);
+  }, [edition.rubrics, editionSearchQuery, bookmarksOnly, bookmarkedIdSet]);
 
   // Keep <title>, <html lang>, meta description, OpenGraph/Twitter tags, and NewsArticle JSON-LD synced
   useEffect(() => {
@@ -344,6 +400,9 @@ export default function App() {
       if (e.key === CONSENT_STORAGE_KEY || e.key === null) {
         setConsent(loadConsent());
       }
+      if (e.key === BOOKMARKS_STORAGE_KEY || e.key === null) {
+        setBookmarkedIds(loadBookmarksForIssue(CURRENT_ISSUE_SLUG));
+      }
     }
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
@@ -522,7 +581,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Full-Text Live Search & Reading Comfort Controls */}
+        {/* Full-Text Live Search, Reading List (Bookmarks) & Reading Comfort Controls */}
         <EditionSearchBar
           activeLang={activeLang}
           query={editionSearchQuery}
@@ -532,33 +591,41 @@ export default function App() {
           readingPrefs={readingPrefs}
           onStepFontSize={handleStepFontSize}
           onChangeTheme={handleChangeTheme}
+          bookmarkedArticles={bookmarkedArticles}
+          bookmarksOnly={bookmarksOnly}
+          onToggleBookmarksOnly={() => setBookmarksOnly((prev) => !prev)}
+          onRemoveBookmark={handleRemoveBookmark}
+          onClearBookmarks={handleClearBookmarks}
         />
 
         {/* Front-Page Classic Regions Weather Overview */}
-        {!editionSearchQuery.trim() && (
+        {!editionSearchQuery.trim() && !bookmarksOnly && (
           <FrontPageWeatherStrip ui={ui} cities={edition.frontWeatherCities} />
         )}
 
         {/* Main Broadsheet Content: All 8 Strictly Structured Rubrics */}
         <main>
-          {editionSearchQuery.trim() && visibleArticlesCount === 0 ? (
+          {(editionSearchQuery.trim() || bookmarksOnly) && visibleArticlesCount === 0 ? (
             <div
               data-testid="edition-search-empty"
               className="my-8 p-6 sm:p-8 border border-[#CBC4B6] bg-[#EFECE3]/80 text-center"
             >
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#161412]">
-                {readerLabels.noMatchHeading}
+                {bookmarksOnly ? bookmarkLabels.emptyFilterHeading : readerLabels.noMatchHeading}
               </h2>
               <p className="font-serif text-sm text-[#524B42] mt-2 max-w-lg mx-auto">
-                {readerLabels.noMatchBody}
+                {bookmarksOnly ? bookmarkLabels.emptyFilterBody : readerLabels.noMatchBody}
               </p>
               <button
                 type="button"
-                onClick={() => setEditionSearchQuery('')}
+                onClick={() => {
+                  setEditionSearchQuery('');
+                  setBookmarksOnly(false);
+                }}
                 data-testid="edition-search-reset"
                 className="mt-4 inline-flex items-center px-4 py-2 bg-[#161412] text-[#F8F5EE] hover:bg-[#8B1E24] font-sans text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
               >
-                {readerLabels.resetSearchLabel}
+                {bookmarksOnly ? bookmarkLabels.showAllLabel : readerLabels.resetSearchLabel}
               </button>
             </div>
           ) : (
@@ -571,6 +638,9 @@ export default function App() {
                 sharedImages={sharedImages}
                 sharedVideoUrl={sharedVideoUrl}
                 searchQuery={editionSearchQuery}
+                bookmarkedIds={bookmarkedIdSet}
+                bookmarksOnly={bookmarksOnly}
+                onToggleBookmark={handleToggleBookmark}
                 speechState={speechState}
                 onToggleArticleSpeech={handleToggleArticleSpeech}
                 onStopArticleSpeech={handleStopArticleSpeech}

@@ -114,6 +114,11 @@
     .speech-stop-btn { background:var(--paper); }
     .speech-stop-btn:hover { border-color:var(--ink); color:var(--ink); }
     .speech-stop-btn[hidden] { display:none !important; }
+    .bookmark-btn { display:inline-flex; align-items:center; gap:4px; margin-left:4px; padding:1px 7px; border:1px solid var(--rule); background:var(--tint); color:var(--ink); font-family:system-ui,sans-serif; font-size:10.5px; font-weight:600; line-height:1.4; cursor:pointer; transition:border-color .15s,color .15s,background .15s; }
+    .bookmark-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .bookmark-btn.is-bookmarked { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .bookmark-btn.is-bookmarked .bm-ico { fill:currentColor; }
+    .bm-ico { display:inline-block; vertical-align:-1px; flex-shrink:0; }
     .kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
     .article h3 { font-family:'Playfair Display',serif; font-size:22px; line-height:1.18; margin:0 0 8px; }
     .article.span-2 h3 { font-size:30px; }
@@ -140,12 +145,36 @@
     .search-bar-sep { color:var(--rule); }
     .reading-prefs-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
     .prefs-group { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
-    .prefs-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; line-height:1.3; transition:background .15s,color .15s; }
+    .prefs-btn { display:inline-flex; align-items:center; gap:5px; border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; line-height:1.3; transition:background .15s,color .15s; }
     .prefs-btn:first-child { border-left:0; }
-    .prefs-btn:hover:not(:disabled) { background:var(--tint); }
+    .prefs-btn:hover:not(:disabled):not(.is-active):not(.is-drawer-open) { background:var(--tint); }
     .prefs-btn:disabled { opacity:.4; cursor:not-allowed; }
     .prefs-btn.is-active { background:var(--accent); color:var(--paper); }
+    .prefs-btn.is-drawer-open { background:var(--ink); color:var(--paper); }
     .prefs-font-btn { font-family:'Source Serif 4',Georgia,serif; font-size:12px; font-weight:700; }
+    .bm-count-badge { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; padding:1px 4px; border:1px solid var(--rule); color:var(--muted); line-height:1.1; }
+    .bm-count-badge.has-items { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .prefs-btn.is-drawer-open .bm-count-badge { border-color:var(--rule); background:transparent; color:var(--paper); }
+    .bookmarks-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:12px 16px; font-family:system-ui,sans-serif; }
+    .bookmarks-drawer[hidden] { display:none !important; }
+    .bookmarks-drawer-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--rule); }
+    .bookmarks-drawer-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+    .bookmarks-drawer-title h2 { font-family:'Playfair Display',serif; font-size:17px; margin:0; color:var(--ink); }
+    .bookmarks-drawer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .bookmarks-drawer-btn { border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 9px; cursor:pointer; }
+    .bookmarks-drawer-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .bookmarks-drawer-btn.is-active { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .bookmarks-drawer-empty { margin:10px 0 2px; font-family:'Source Serif 4',Georgia,serif; font-size:14px; color:var(--muted); }
+    .bookmarks-drawer-list { list-style:none; margin:8px 0 0; padding:0; max-height:260px; overflow-y:auto; }
+    .bookmarks-drawer-list[hidden] { display:none !important; }
+    .bookmarks-drawer-item { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--rule); }
+    .bookmarks-drawer-item:first-child { border-top:0; }
+    .bookmarks-drawer-meta { font-size:10.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .bookmarks-drawer-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+    .bookmarks-drawer-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .bookmarks-drawer-link:hover { color:var(--accent); text-decoration:underline; }
+    .bookmarks-drawer-remove { flex-shrink:0; border:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:13px; line-height:1; padding:3px 7px; cursor:pointer; }
+    .bookmarks-drawer-remove:hover { border-color:var(--accent); color:var(--accent); }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -349,6 +378,22 @@
       article, figure, aside { break-inside:avoid; }
     }
   </style>
+<!-- THAILAND-AKTUELL-ARCHIVE-NAV-STYLE:START -->
+<style data-archive-return-style="true">
+    .archive-return-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:10px 14px; margin:12px 0 0; background:#EFECE3; border:1px solid #CBC4B6; border-left:4px solid #8B1E24; font-family:system-ui,-apple-system,sans-serif; font-size:12px; color:#161412; }
+    .archive-return-bar[hidden] { display:none !important; }
+    .archive-return-bar.is-footer-return { margin:28px 0 0; }
+    .archive-return-info { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .archive-return-badge { display:inline-block; padding:2px 7px; background:#8B1E24; color:#F8F5EE; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
+    .archive-return-meta { font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:#524B42; }
+    .archive-return-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .archive-return-primary { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; background:#8B1E24; color:#F8F5EE; text-decoration:none; font-weight:700; font-size:12px; border:1px solid #8B1E24; transition:background .15s; }
+    .archive-return-primary:hover { background:#6E161B; color:#F8F5EE; }
+    .archive-return-secondary { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; background:#F8F5EE; color:#161412; text-decoration:none; font-weight:600; font-size:12px; border:1px solid #161412; transition:background .15s,color .15s; }
+    .archive-return-secondary:hover { background:#161412; color:#F8F5EE; }
+    @media print { .archive-return-bar { display:none !important; } }
+  </style>
+<!-- THAILAND-AKTUELL-ARCHIVE-NAV-STYLE:END -->
 </head>
 <body id="top" data-active-lang="zh">
   <div class="page">
@@ -370,17 +415,17 @@
     </nav>
 
     <!-- THAILAND-AKTUELL-ARCHIVE-NAV-BAR:START -->
-    <div class="archive-return-bar no-print" data-archive-return-bar="top" data-issue-slug="ausgabe-7" data-issue-number="7" data-lang="zh" role="region" aria-label="往期存档" hidden>
+<div class="archive-return-bar no-print" data-archive-return-bar="top" data-issue-slug="ausgabe-7" data-issue-number="7" data-lang="zh" role="region" aria-label="往期存档">
       <div class="archive-return-info">
         <span class="archive-return-badge" data-archive-return-badge="true">往期存档</span>
-        <span class="archive-return-meta" data-archive-return-meta="true">第 7 期 · 创刊第 1 年 · 2026年12月19日 星期六 · 曼谷 / 汉诺威</span>
+        <span class="archive-return-meta" data-archive-return-meta="true">第 7 期 · 2026年12月19日 星期六</span>
       </div>
       <div class="archive-return-actions">
-        <a class="archive-return-primary" data-archive-return-current="true" href="../ausgabe-7/thailand-aktuell-zh.html">← 返回最新一期（第 7 期）</a>
+        <a class="archive-return-primary" data-archive-return-current="true" href="../ausgabe-8/thailand-aktuell-zh.html">← 返回最新一期（第 8 期）</a>
         <a class="archive-return-secondary" data-archive-return-overview="true" href="../archiv.html?lang=zh">全部期号</a>
       </div>
     </div>
-    <!-- THAILAND-AKTUELL-ARCHIVE-NAV-BAR:END -->
+<!-- THAILAND-AKTUELL-ARCHIVE-NAV-BAR:END -->
 
     <header class="masthead">
       <div class="masthead-meta">
@@ -411,6 +456,11 @@
       <div class="search-bar-right">
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">共 40 篇报道</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
+        <div class="prefs-group" role="group" aria-label="收藏夹">
+          <button type="button" class="prefs-btn" data-bookmarks-drawer-toggle="true" aria-expanded="false" aria-controls="bookmarks-drawer-panel"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>收藏夹</span><span class="bm-count-badge" data-bookmarks-count-badge="true">0</span></button>
+          <button type="button" class="prefs-btn" data-bookmarks-filter-toggle="true" aria-pressed="false">仅看收藏</button>
+        </div>
+        <span class="search-bar-sep" aria-hidden="true">|</span>
         <div class="reading-prefs-bar" role="group" aria-label="阅读显示设置">
           <div class="prefs-group" role="group" aria-label="字体大小">
             <button type="button" class="prefs-btn prefs-font-btn" data-reading-size-btn="-1" aria-label="缩小字体">A−</button>
@@ -422,6 +472,22 @@
         </div>
       </div>
     </div>
+
+    <section id="bookmarks-drawer-panel" class="bookmarks-drawer no-print" data-bookmarks-drawer="true" aria-label="本期已收藏文章" hidden>
+      <div class="bookmarks-drawer-head">
+        <div class="bookmarks-drawer-title">
+          <h2>本期已收藏文章</h2>
+          <span class="meta-mono" data-bookmarks-drawer-count="true">(已收藏 0 篇)</span>
+        </div>
+        <div class="bookmarks-drawer-actions">
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-drawer-filter="true" hidden>仅看收藏</button>
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-clear-all="true" hidden>清空</button>
+          <button type="button" class="bookmarks-drawer-btn" data-bookmarks-drawer-close="true" aria-label="关闭收藏夹">×</button>
+        </div>
+      </div>
+      <p class="bookmarks-drawer-empty" data-bookmarks-drawer-empty="true">您尚未收藏任何文章。点击任意文章旁的“收藏”，即可快速集中阅读。</p>
+      <ul class="bookmarks-drawer-list" data-bookmarks-drawer-list="true" hidden></ul>
+    </section>
 
     <section class="front-weather" aria-label="泰国主要地区天气">
       <div class="front-weather-head">
@@ -493,8 +559,8 @@
 
     <main>
       <div class="edition-search-empty no-print" data-edition-search-empty="true" style="display:none">
-        <h3>本期未找到匹配报道</h3>
-        <p>本期 40 篇报道中没有与当前关键词相符的内容。</p>
+        <h3 data-edition-empty-heading="true">本期未找到匹配报道</h3>
+        <p data-edition-empty-body="true">本期 40 篇报道中没有与当前关键词相符的内容。</p>
         <button type="button" class="edition-search-reset-btn" data-edition-search-reset="true">显示全部报道</button>
       </div>
       
@@ -527,14 +593,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-nat-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="泰国全国" data-meta-title="王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度" data-meta-description="周日起民众可分批瞻仰诗丽吉王太后金色火化亭建筑群，泰国气象局同步预告今冬最强降温过程即将抵达">
+            <article id="article-nat-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="nat-1" data-reading-time-text="约 2 分钟阅读" data-rubric-title="泰国全国" data-meta-title="王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度" data-meta-description="周日起民众可分批瞻仰诗丽吉王太后金色火化亭建筑群，泰国气象局同步预告今冬最强降温过程即将抵达">
               <meta itemprop="headline" content="王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度" />
               <meta itemprop="description" content="周日起民众可分批瞻仰诗丽吉王太后金色火化亭建筑群，泰国气象局同步预告今冬最强降温过程即将抵达" />
               <meta itemprop="articleSection" content="泰国全国" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报政治组" />
-              <div class="article-meta"><span class="kicker">王室与天气转折</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-1" aria-label="停止: 王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">王室与天气转折</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-1" aria-label="停止: 王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="nat-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度</h3>
               <p class="subhead">周日起民众可分批瞻仰诗丽吉王太后金色火化亭建筑群，泰国气象局同步预告今冬最强降温过程即将抵达</p>
               
@@ -560,14 +626,14 @@
               </div>
             </article>
 
-            <article id="article-nat-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="泰国全国" data-meta-title="证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境" data-meta-description="签证与边检延误令投资泰国高科技工厂的跨国企业忧心忡忡，商界呼吁为合格工程师设立快速通道 — 泰国正满怀热情地在全球招揽数十亿美元半导体、印刷电路板与高端电子制造投资，眼下却可能被自家机场的…">
+            <article id="article-nat-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="nat-2" data-reading-time-text="约 2 分钟阅读" data-rubric-title="泰国全国" data-meta-title="证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境" data-meta-description="签证与边检延误令投资泰国高科技工厂的跨国企业忧心忡忡，商界呼吁为合格工程师设立快速通道 — 泰国正满怀热情地在全球招揽数十亿美元半导体、印刷电路板与高端电子制造投资，眼下却可能被自家机场的…">
               <meta itemprop="headline" content="证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境" />
               <meta itemprop="description" content="签证与边检延误令投资泰国高科技工厂的跨国企业忧心忡忡，商界呼吁为合格工程师设立快速通道 — 泰国正满怀热情地在全球招揽数十亿美元半导体、印刷电路板与高端电子制造投资，眼下却可能被自家机场的…" />
               <meta itemprop="articleSection" content="泰国全国" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报财经组" />
-              <div class="article-meta"><span class="kicker">经济与就业市场</span> <span aria-hidden="true">·</span> <span>曼谷 / 东部经济走廊</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-2" aria-label="停止: 证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">经济与就业市场</span> <span aria-hidden="true">·</span> <span>曼谷 / 东部经济走廊</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-2" aria-label="停止: 证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="nat-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境</h3>
               <p class="subhead">签证与边检延误令投资泰国高科技工厂的跨国企业忧心忡忡，商界呼吁为合格工程师设立快速通道</p>
               
@@ -698,14 +764,14 @@
     </aside>
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-nat-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="泰国全国" data-meta-title="尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨…" data-meta-description="吸引约15万乐迷的超级音乐节落幕后，财政补贴透明度引发热议，旅局强调尾款须凭完整履约凭证核拨">
+            <article id="article-nat-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="nat-3" data-reading-time-text="约 2 分钟阅读" data-rubric-title="泰国全国" data-meta-title="尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨…" data-meta-description="吸引约15万乐迷的超级音乐节落幕后，财政补贴透明度引发热议，旅局强调尾款须凭完整履约凭证核拨">
               <meta itemprop="headline" content="尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨…" />
               <meta itemprop="description" content="吸引约15万乐迷的超级音乐节落幕后，财政补贴透明度引发热议，旅局强调尾款须凭完整履约凭证核拨" />
               <meta itemprop="articleSection" content="泰国全国" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报国内组" />
-              <div class="article-meta"><span class="kicker">旅游与公共财政</span> <span aria-hidden="true">·</span> <span>曼谷 / 春武里</span> <span aria-hidden="true">·</span> <span>本报国内组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-3" aria-label="停止: 尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">旅游与公共财政</span> <span aria-hidden="true">·</span> <span>曼谷 / 春武里</span> <span aria-hidden="true">·</span> <span>本报国内组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-3" aria-label="停止: 尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="nat-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑</h3>
               <p class="subhead">吸引约15万乐迷的超级音乐节落幕后，财政补贴透明度引发热议，旅局强调尾款须凭完整履约凭证核拨</p>
               
@@ -725,14 +791,14 @@
               </div>
             </article>
 
-            <article id="article-nat-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="泰国全国" data-meta-title="欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算" data-meta-description="坚挺泰铢压缩欧洲游客购买力，国际油价跳涨增添成本隐忧，线上驾照续期则带来实用便利 — 走过素坤逸路或芭东海滩的换汇柜台，不少欧洲冬日游客和长居外籍人士近来都忍不住微微皱眉。临近周末，欧元兑…">
+            <article id="article-nat-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="nat-4" data-reading-time-text="约 2 分钟阅读" data-rubric-title="泰国全国" data-meta-title="欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算" data-meta-description="坚挺泰铢压缩欧洲游客购买力，国际油价跳涨增添成本隐忧，线上驾照续期则带来实用便利 — 走过素坤逸路或芭东海滩的换汇柜台，不少欧洲冬日游客和长居外籍人士近来都忍不住微微皱眉。临近周末，欧元兑…">
               <meta itemprop="headline" content="欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算" />
               <meta itemprop="description" content="坚挺泰铢压缩欧洲游客购买力，国际油价跳涨增添成本隐忧，线上驾照续期则带来实用便利 — 走过素坤逸路或芭东海滩的换汇柜台，不少欧洲冬日游客和长居外籍人士近来都忍不住微微皱眉。临近周末，欧元兑…" />
               <meta itemprop="articleSection" content="泰国全国" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报金融组" />
-              <div class="article-meta"><span class="kicker">金融与民生</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报金融组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-4" aria-label="停止: 欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">金融与民生</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报金融组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-4" aria-label="停止: 欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="nat-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算</h3>
               <p class="subhead">坚挺泰铢压缩欧洲游客购买力，国际油价跳涨增添成本隐忧，线上驾照续期则带来实用便利</p>
               
@@ -752,14 +818,14 @@
               </div>
             </article>
 
-            <article id="article-nat-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="泰国全国" data-meta-title="泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地" data-meta-description="针对跨境采矿带来的重金属污染风险，专家在清迈与清莱探索低成本土壤修复方案以护航食品安全 — 过去数月间，泰北河谷农户与环境学者的呼声一度难以停留在曼谷舆论中心，如今该议题终于正式提上国家日…">
+            <article id="article-nat-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="nat-5" data-reading-time-text="约 2 分钟阅读" data-rubric-title="泰国全国" data-meta-title="泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地" data-meta-description="针对跨境采矿带来的重金属污染风险，专家在清迈与清莱探索低成本土壤修复方案以护航食品安全 — 过去数月间，泰北河谷农户与环境学者的呼声一度难以停留在曼谷舆论中心，如今该议题终于正式提上国家日…">
               <meta itemprop="headline" content="泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地" />
               <meta itemprop="description" content="针对跨境采矿带来的重金属污染风险，专家在清迈与清莱探索低成本土壤修复方案以护航食品安全 — 过去数月间，泰北河谷农户与环境学者的呼声一度难以停留在曼谷舆论中心，如今该议题终于正式提上国家日…" />
               <meta itemprop="articleSection" content="泰国全国" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报环境组" />
-              <div class="article-meta"><span class="kicker">环境与农业</span> <span aria-hidden="true">·</span> <span>曼谷 / 泰北地区</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-5" aria-label="停止: 泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">环境与农业</span> <span aria-hidden="true">·</span> <span>曼谷 / 泰北地区</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="nat-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="nat-5" aria-label="停止: 泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="nat-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地</h3>
               <p class="subhead">针对跨境采矿带来的重金属污染风险，专家在清迈与清莱探索低成本土壤修复方案以护航食品安全</p>
               
@@ -835,14 +901,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-bkk-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="曼谷" data-meta-title="BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机" data-meta-description="国会交通小组主席担忧新年后首个工作日站台爆满，呼吁先补足车厢运力再全面压低票价 — 降低公共交通票价在政治舞台上几乎总能轻松赢得掌声，但在临近跨年的曼谷，务实的担忧正迅速冲淡乐观情绪。据《…">
+            <article id="article-bkk-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="bkk-1" data-reading-time-text="约 2 分钟阅读" data-rubric-title="曼谷" data-meta-title="BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机" data-meta-description="国会交通小组主席担忧新年后首个工作日站台爆满，呼吁先补足车厢运力再全面压低票价 — 降低公共交通票价在政治舞台上几乎总能轻松赢得掌声，但在临近跨年的曼谷，务实的担忧正迅速冲淡乐观情绪。据《…">
               <meta itemprop="headline" content="BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机" />
               <meta itemprop="description" content="国会交通小组主席担忧新年后首个工作日站台爆满，呼吁先补足车厢运力再全面压低票价 — 降低公共交通票价在政治舞台上几乎总能轻松赢得掌声，但在临近跨年的曼谷，务实的担忧正迅速冲淡乐观情绪。据《…" />
               <meta itemprop="articleSection" content="曼谷" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报曼谷组" />
-              <div class="article-meta"><span class="kicker">城市交通与政治</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报曼谷组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-1" aria-label="停止: BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">城市交通与政治</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报曼谷组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-1" aria-label="停止: BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="bkk-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机</h3>
               <p class="subhead">国会交通小组主席担忧新年后首个工作日站台爆满，呼吁先补足车厢运力再全面压低票价</p>
               
@@ -868,14 +934,14 @@
               </div>
             </article>
 
-            <article id="article-bkk-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="曼谷" data-meta-title="湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘" data-meta-description="静稳逆温层将尾气与尘埃锁在城区，市政府建议敏感人群佩戴口罩并静候东北风解围 — 今天上午站在阳台望向湄南河或伦披尼公园的曼谷居民，根本无需打开手机监测软件就能得出结论：摩天大楼再次隐入熟悉…">
+            <article id="article-bkk-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="bkk-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="曼谷" data-meta-title="湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘" data-meta-description="静稳逆温层将尾气与尘埃锁在城区，市政府建议敏感人群佩戴口罩并静候东北风解围 — 今天上午站在阳台望向湄南河或伦披尼公园的曼谷居民，根本无需打开手机监测软件就能得出结论：摩天大楼再次隐入熟悉…">
               <meta itemprop="headline" content="湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘" />
               <meta itemprop="description" content="静稳逆温层将尾气与尘埃锁在城区，市政府建议敏感人群佩戴口罩并静候东北风解围 — 今天上午站在阳台望向湄南河或伦披尼公园的曼谷居民，根本无需打开手机监测软件就能得出结论：摩天大楼再次隐入熟悉…" />
               <meta itemprop="articleSection" content="曼谷" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报都市组" />
-              <div class="article-meta"><span class="kicker">空气质量与健康</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报都市组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-2" aria-label="停止: 湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">空气质量与健康</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报都市组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-2" aria-label="停止: 湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="bkk-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘</h3>
               <p class="subhead">静稳逆温层将尾气与尘埃锁在城区，市政府建议敏感人群佩戴口罩并静候东北风解围</p>
               
@@ -904,14 +970,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-bkk-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="曼谷" data-meta-title="大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙" data-meta-description="两名越南籍嫌犯在首都落网，警方查获66.5公斤干花及大批仿真巧克力走私包裹 — 再花哨的包装创意也很难经得起专业搜查的考验：据《The Thaiger》报道，曼谷大都会警方近日端掉一个将浓…">
+            <article id="article-bkk-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="bkk-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="曼谷" data-meta-title="大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙" data-meta-description="两名越南籍嫌犯在首都落网，警方查获66.5公斤干花及大批仿真巧克力走私包裹 — 再花哨的包装创意也很难经得起专业搜查的考验：据《The Thaiger》报道，曼谷大都会警方近日端掉一个将浓…">
               <meta itemprop="headline" content="大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙" />
               <meta itemprop="description" content="两名越南籍嫌犯在首都落网，警方查获66.5公斤干花及大批仿真巧克力走私包裹 — 再花哨的包装创意也很难经得起专业搜查的考验：据《The Thaiger》报道，曼谷大都会警方近日端掉一个将浓…" />
               <meta itemprop="articleSection" content="曼谷" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报警务组" />
-              <div class="article-meta"><span class="kicker">治安与海关</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报警务组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-3" aria-label="停止: 大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">治安与海关</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报警务组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-3" aria-label="停止: 大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="bkk-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙</h3>
               <p class="subhead">两名越南籍嫌犯在首都落网，警方查获66.5公斤干花及大批仿真巧克力走私包裹</p>
               
@@ -931,14 +997,14 @@
               </div>
             </article>
 
-            <article id="article-bkk-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="曼谷" data-meta-title="邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母" data-meta-description="宿舍住户听见微弱哭声及时报警，案件引发外界关注工业郊区外籍女工困境 — 曼谷邦坤天区（Bang Khun Thian）今日传出一则令人揪心又深感欣慰的消息。据《The Thaiger》报道…">
+            <article id="article-bkk-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="bkk-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="曼谷" data-meta-title="邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母" data-meta-description="宿舍住户听见微弱哭声及时报警，案件引发外界关注工业郊区外籍女工困境 — 曼谷邦坤天区（Bang Khun Thian）今日传出一则令人揪心又深感欣慰的消息。据《The Thaiger》报道…">
               <meta itemprop="headline" content="邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母" />
               <meta itemprop="description" content="宿舍住户听见微弱哭声及时报警，案件引发外界关注工业郊区外籍女工困境 — 曼谷邦坤天区（Bang Khun Thian）今日传出一则令人揪心又深感欣慰的消息。据《The Thaiger》报道…" />
               <meta itemprop="articleSection" content="曼谷" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报本地组" />
-              <div class="article-meta"><span class="kicker">城市社会与警方</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-4" aria-label="停止: 邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">城市社会与警方</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-4" aria-label="停止: 邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="bkk-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母</h3>
               <p class="subhead">宿舍住户听见微弱哭声及时报警，案件引发外界关注工业郊区外籍女工困境</p>
               
@@ -958,14 +1024,14 @@
               </div>
             </article>
 
-            <article id="article-bkk-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="曼谷" data-meta-title="王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日" data-meta-description="曼谷市政府与BMTA启动老城专线、饮水站与分流通道，全力保障皇家火化亭公众参观顺畅 — 当明日早晨七点整首批公众步入王家田皇家火化亭展区时，曼谷老城的每一个运转环节都必须丝丝入扣。为此，曼…">
+            <article id="article-bkk-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="bkk-5" data-reading-time-text="约 2 分钟阅读" data-rubric-title="曼谷" data-meta-title="王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日" data-meta-description="曼谷市政府与BMTA启动老城专线、饮水站与分流通道，全力保障皇家火化亭公众参观顺畅 — 当明日早晨七点整首批公众步入王家田皇家火化亭展区时，曼谷老城的每一个运转环节都必须丝丝入扣。为此，曼…">
               <meta itemprop="headline" content="王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日" />
               <meta itemprop="description" content="曼谷市政府与BMTA启动老城专线、饮水站与分流通道，全力保障皇家火化亭公众参观顺畅 — 当明日早晨七点整首批公众步入王家田皇家火化亭展区时，曼谷老城的每一个运转环节都必须丝丝入扣。为此，曼…" />
               <meta itemprop="articleSection" content="曼谷" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报都市组" />
-              <div class="article-meta"><span class="kicker">拉达那哥欣与交通保障</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报都市组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-5" aria-label="停止: 王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">拉达那哥欣与交通保障</span> <span aria-hidden="true">·</span> <span>曼谷</span> <span aria-hidden="true">·</span> <span>本报都市组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="bkk-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="bkk-5" aria-label="停止: 王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="bkk-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日</h3>
               <p class="subhead">曼谷市政府与BMTA启动老城专线、饮水站与分流通道，全力保障皇家火化亭公众参观顺畅</p>
               
@@ -1017,14 +1083,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-pty-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="芭堤雅" data-meta-title="送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流…" data-meta-description="市政府把大型音乐节疏导经验复制到海滩路，全面部署医疗点、照明与联合巡逻迎接圣诞和跨年倒计时">
+            <article id="article-pty-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="pty-1" data-reading-time-text="约 2 分钟阅读" data-rubric-title="芭堤雅" data-meta-title="送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流…" data-meta-description="市政府把大型音乐节疏导经验复制到海滩路，全面部署医疗点、照明与联合巡逻迎接圣诞和跨年倒计时">
               <meta itemprop="headline" content="送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流…" />
               <meta itemprop="description" content="市政府把大型音乐节疏导经验复制到海滩路，全面部署医疗点、照明与联合巡逻迎接圣诞和跨年倒计时" />
               <meta itemprop="articleSection" content="芭堤雅" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报东海岸组" />
-              <div class="article-meta"><span class="kicker">节庆与城市规划</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报东海岸组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-1" aria-label="停止: 送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">节庆与城市规划</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报东海岸组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-1" aria-label="停止: 送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="pty-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰</h3>
               <p class="subhead">市政府把大型音乐节疏导经验复制到海滩路，全面部署医疗点、照明与联合巡逻迎接圣诞和跨年倒计时</p>
               
@@ -1050,14 +1116,14 @@
               </div>
             </article>
 
-            <article id="article-pty-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="芭堤雅" data-meta-title="不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉" data-meta-description="短途天价车费视频在网络疯传，芭堤雅警方凭车牌锁定司机并就逆行超载等违法行为提起指控 — 在人手一部智能手机的时代，某些“发财妙招”的保质期短得惊人。芭堤雅一名摩的司机本周就付出了惨痛代价…">
+            <article id="article-pty-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="pty-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="芭堤雅" data-meta-title="不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉" data-meta-description="短途天价车费视频在网络疯传，芭堤雅警方凭车牌锁定司机并就逆行超载等违法行为提起指控 — 在人手一部智能手机的时代，某些“发财妙招”的保质期短得惊人。芭堤雅一名摩的司机本周就付出了惨痛代价…">
               <meta itemprop="headline" content="不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉" />
               <meta itemprop="description" content="短途天价车费视频在网络疯传，芭堤雅警方凭车牌锁定司机并就逆行超载等违法行为提起指控 — 在人手一部智能手机的时代，某些“发财妙招”的保质期短得惊人。芭堤雅一名摩的司机本周就付出了惨痛代价…" />
               <meta itemprop="articleSection" content="芭堤雅" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报本地组" />
-              <div class="article-meta"><span class="kicker">交通与消费维权</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-2" aria-label="停止: 不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">交通与消费维权</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-2" aria-label="停止: 不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="pty-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉</h3>
               <p class="subhead">短途天价车费视频在网络疯传，芭堤雅警方凭车牌锁定司机并就逆行超载等违法行为提起指控</p>
               
@@ -1080,14 +1146,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-pty-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="芭堤雅" data-meta-title="直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序" data-meta-description="恶劣暴力画面在网上传播引发公愤，泰国当局撤销其居留许可并实施长期入境禁令 — 少数自封“网红”把挑衅当娱乐的戏码，在泰国如今越来越稳定地收场于移民局拘留柜台。据《The Thaiger》与…">
+            <article id="article-pty-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="pty-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="芭堤雅" data-meta-title="直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序" data-meta-description="恶劣暴力画面在网上传播引发公愤，泰国当局撤销其居留许可并实施长期入境禁令 — 少数自封“网红”把挑衅当娱乐的戏码，在泰国如今越来越稳定地收场于移民局拘留柜台。据《The Thaiger》与…">
               <meta itemprop="headline" content="直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序" />
               <meta itemprop="description" content="恶劣暴力画面在网上传播引发公愤，泰国当局撤销其居留许可并实施长期入境禁令 — 少数自封“网红”把挑衅当娱乐的戏码，在泰国如今越来越稳定地收场于移民局拘留柜台。据《The Thaiger》与…" />
               <meta itemprop="articleSection" content="芭堤雅" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报东海岸组" />
-              <div class="article-meta"><span class="kicker">移民执法与治安</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报东海岸组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-3" aria-label="停止: 直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">移民执法与治安</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报东海岸组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-3" aria-label="停止: 直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="pty-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序</h3>
               <p class="subhead">恶劣暴力画面在网上传播引发公愤，泰国当局撤销其居留许可并实施长期入境禁令</p>
               
@@ -1107,14 +1173,14 @@
               </div>
             </article>
 
-            <article id="article-pty-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="芭堤雅" data-meta-title="突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管" data-meta-description="联合执法队抽查Lion World Café等热门场所，旅游警察迅速抓获两名涉嫌盗窃俄籍游客现金的嫌犯">
+            <article id="article-pty-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="pty-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="芭堤雅" data-meta-title="突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管" data-meta-description="联合执法队抽查Lion World Café等热门场所，旅游警察迅速抓获两名涉嫌盗窃俄籍游客现金的嫌犯">
               <meta itemprop="headline" content="突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管" />
               <meta itemprop="description" content="联合执法队抽查Lion World Café等热门场所，旅游警察迅速抓获两名涉嫌盗窃俄籍游客现金的嫌犯" />
               <meta itemprop="articleSection" content="芭堤雅" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报本地组" />
-              <div class="article-meta"><span class="kicker">行业稽查与夜生活</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-4" aria-label="停止: 突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">行业稽查与夜生活</span> <span aria-hidden="true">·</span> <span>芭堤雅</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-4" aria-label="停止: 突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="pty-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管</h3>
               <p class="subhead">联合执法队抽查Lion World Café等热门场所，旅游警察迅速抓获两名涉嫌盗窃俄籍游客现金的嫌犯</p>
               
@@ -1134,14 +1200,14 @@
               </div>
             </article>
 
-            <article id="article-pty-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="芭堤雅" data-meta-title="为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统" data-meta-description="喧嚣节庆新闻之外，本地国际志愿者默默行动，帮助东部工薪社区孩子告别含糖饮料与塑料瓶 — 只通过夜生活、堵车或音乐节头条认识芭堤雅的人，往往会忽略这座海滨城市背后扎实温暖的公益网络。据《Pa…">
+            <article id="article-pty-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="pty-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="芭堤雅" data-meta-title="为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统" data-meta-description="喧嚣节庆新闻之外，本地国际志愿者默默行动，帮助东部工薪社区孩子告别含糖饮料与塑料瓶 — 只通过夜生活、堵车或音乐节头条认识芭堤雅的人，往往会忽略这座海滨城市背后扎实温暖的公益网络。据《Pa…">
               <meta itemprop="headline" content="为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统" />
               <meta itemprop="description" content="喧嚣节庆新闻之外，本地国际志愿者默默行动，帮助东部工薪社区孩子告别含糖饮料与塑料瓶 — 只通过夜生活、堵车或音乐节头条认识芭堤雅的人，往往会忽略这座海滨城市背后扎实温暖的公益网络。据《Pa…" />
               <meta itemprop="articleSection" content="芭堤雅" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报本地组" />
-              <div class="article-meta"><span class="kicker">社区公益</span> <span aria-hidden="true">·</span> <span>芭堤雅 / 农普鲁</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-5" aria-label="停止: 为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">社区公益</span> <span aria-hidden="true">·</span> <span>芭堤雅 / 农普鲁</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="pty-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="pty-5" aria-label="停止: 为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="pty-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统</h3>
               <p class="subhead">喧嚣节庆新闻之外，本地国际志愿者默默行动，帮助东部工薪社区孩子告别含糖饮料与塑料瓶</p>
               
@@ -1193,14 +1259,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-samui-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="苏梅岛" data-meta-title="苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕" data-meta-description="移民与劳工部门在旺季前加大突击清查力度，重点整治无证外籍服务及代持空壳公司 — 对于企图在法律边缘打擦边球的外籍务工者来说，苏梅岛与邻近的帕岸岛眼下正吹起一阵严厉的监管强风。据《The T…">
+            <article id="article-samui-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="samui-1" data-reading-time-text="约 2 分钟阅读" data-rubric-title="苏梅岛" data-meta-title="苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕" data-meta-description="移民与劳工部门在旺季前加大突击清查力度，重点整治无证外籍服务及代持空壳公司 — 对于企图在法律边缘打擦边球的外籍务工者来说，苏梅岛与邻近的帕岸岛眼下正吹起一阵严厉的监管强风。据《The T…">
               <meta itemprop="headline" content="苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕" />
               <meta itemprop="description" content="移民与劳工部门在旺季前加大突击清查力度，重点整治无证外籍服务及代持空壳公司 — 对于企图在法律边缘打擦边球的外籍务工者来说，苏梅岛与邻近的帕岸岛眼下正吹起一阵严厉的监管强风。据《The T…" />
               <meta itemprop="articleSection" content="苏梅岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报海岛组" />
-              <div class="article-meta"><span class="kicker">劳工法与执法整治</span> <span aria-hidden="true">·</span> <span>苏梅岛 / 帕岸岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-1" aria-label="停止: 苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">劳工法与执法整治</span> <span aria-hidden="true">·</span> <span>苏梅岛 / 帕岸岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-1" aria-label="停止: 苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="samui-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕</h3>
               <p class="subhead">移民与劳工部门在旺季前加大突击清查力度，重点整治无证外籍服务及代持空壳公司</p>
               
@@ -1226,14 +1292,14 @@
               </div>
             </article>
 
-            <article id="article-samui-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="苏梅岛" data-meta-title="泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪" data-meta-description="北方冷空气助推南部东北季风增强，海事部门呼吁小型游船与长尾船留在避风港 — 就在泰北民众喜迎干爽凉意的同时，泰国湾南部的海岛却迎来同一套天气系统的海上考验。泰国气象局（TMD）发布南部海区…">
+            <article id="article-samui-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="samui-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="苏梅岛" data-meta-title="泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪" data-meta-description="北方冷空气助推南部东北季风增强，海事部门呼吁小型游船与长尾船留在避风港 — 就在泰北民众喜迎干爽凉意的同时，泰国湾南部的海岛却迎来同一套天气系统的海上考验。泰国气象局（TMD）发布南部海区…">
               <meta itemprop="headline" content="泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪" />
               <meta itemprop="description" content="北方冷空气助推南部东北季风增强，海事部门呼吁小型游船与长尾船留在避风港 — 就在泰北民众喜迎干爽凉意的同时，泰国湾南部的海岛却迎来同一套天气系统的海上考验。泰国气象局（TMD）发布南部海区…" />
               <meta itemprop="articleSection" content="苏梅岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报海岛组" />
-              <div class="article-meta"><span class="kicker">海况预警与渡轮</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-2" aria-label="停止: 泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">海况预警与渡轮</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-2" aria-label="停止: 泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="samui-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪</h3>
               <p class="subhead">北方冷空气助推南部东北季风增强，海事部门呼吁小型游船与长尾船留在避风港</p>
               
@@ -1256,14 +1322,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-samui-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="苏梅岛" data-meta-title="数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡" data-meta-description="深水泊位可行性研究持续细化，酒店业看好高消费邮轮客源，海洋学者与居民关注生态与环岛交通承载力">
+            <article id="article-samui-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="samui-3" data-reading-time-text="约 2 分钟阅读" data-rubric-title="苏梅岛" data-meta-title="数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡" data-meta-description="深水泊位可行性研究持续细化，酒店业看好高消费邮轮客源，海洋学者与居民关注生态与环岛交通承载力">
               <meta itemprop="headline" content="数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡" />
               <meta itemprop="description" content="深水泊位可行性研究持续细化，酒店业看好高消费邮轮客源，海洋学者与居民关注生态与环岛交通承载力" />
               <meta itemprop="articleSection" content="苏梅岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报财经组" />
-              <div class="article-meta"><span class="kicker">基建与高端旅游</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-3" aria-label="停止: 数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">基建与高端旅游</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-3" aria-label="停止: 数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="samui-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡</h3>
               <p class="subhead">深水泊位可行性研究持续细化，酒店业看好高消费邮轮客源，海洋学者与居民关注生态与环岛交通承载力</p>
               
@@ -1283,14 +1349,14 @@
               </div>
             </article>
 
-            <article id="article-samui-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="苏梅岛" data-meta-title="航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮" data-meta-description="曼谷航空加密花园机场班次，查汶、拉迈与波普度假村假日两周几近满房 — 尽管天边偶有季风云团掠过，苏梅岛的酒店与交通预订簿却闪烁着近年来少见的亮色。据行业动态及《Khaosod Englis…">
+            <article id="article-samui-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="samui-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="苏梅岛" data-meta-title="航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮" data-meta-description="曼谷航空加密花园机场班次，查汶、拉迈与波普度假村假日两周几近满房 — 尽管天边偶有季风云团掠过，苏梅岛的酒店与交通预订簿却闪烁着近年来少见的亮色。据行业动态及《Khaosod Englis…">
               <meta itemprop="headline" content="航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮" />
               <meta itemprop="description" content="曼谷航空加密花园机场班次，查汶、拉迈与波普度假村假日两周几近满房 — 尽管天边偶有季风云团掠过，苏梅岛的酒店与交通预订簿却闪烁着近年来少见的亮色。据行业动态及《Khaosod Englis…" />
               <meta itemprop="articleSection" content="苏梅岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报海岛组" />
-              <div class="article-meta"><span class="kicker">航空与旅游旺季</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-4" aria-label="停止: 航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">航空与旅游旺季</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报海岛组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-4" aria-label="停止: 航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="samui-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮</h3>
               <p class="subhead">曼谷航空加密花园机场班次，查汶、拉迈与波普度假村假日两周几近满房</p>
               
@@ -1310,14 +1376,14 @@
               </div>
             </article>
 
-            <article id="article-samui-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="苏梅岛" data-meta-title="汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027" data-meta-description="2026年年中限水记忆犹新，度假村与市政工程师联手升级地下蓄水池、中水回用及管网检漏 — 即便窗外十二月的暖雨正拍打着椰林，苏梅岛的工程师和酒店经营者已在为明年春天的旱季未雨绸缪。据《曼谷…">
+            <article id="article-samui-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="samui-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="苏梅岛" data-meta-title="汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027" data-meta-description="2026年年中限水记忆犹新，度假村与市政工程师联手升级地下蓄水池、中水回用及管网检漏 — 即便窗外十二月的暖雨正拍打着椰林，苏梅岛的工程师和酒店经营者已在为明年春天的旱季未雨绸缪。据《曼谷…">
               <meta itemprop="headline" content="汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027" />
               <meta itemprop="description" content="2026年年中限水记忆犹新，度假村与市政工程师联手升级地下蓄水池、中水回用及管网检漏 — 即便窗外十二月的暖雨正拍打着椰林，苏梅岛的工程师和酒店经营者已在为明年春天的旱季未雨绸缪。据《曼谷…" />
               <meta itemprop="articleSection" content="苏梅岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报环境组" />
-              <div class="article-meta"><span class="kicker">环境与公用事业</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-5" aria-label="停止: 汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">环境与公用事业</span> <span aria-hidden="true">·</span> <span>苏梅岛</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="samui-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="samui-5" aria-label="停止: 汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="samui-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027</h3>
               <p class="subhead">2026年年中限水记忆犹新，度假村与市政工程师联手升级地下蓄水池、中水回用及管网检漏</p>
               
@@ -1369,14 +1435,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-chang-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="象岛" data-meta-title="象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？" data-meta-description="连接达叻府陆地与象岛的跨海通道设想再度将商界支持者与生态保护派分为两大阵营 — 在象岛，很少有话题比修建通往达叻陆地的跨海公路大桥更能激起热烈辩论。据《曼谷邮报》报道，这项酝酿数十年的大型…">
+            <article id="article-chang-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="chang-1" data-reading-time-text="约 1 分钟阅读" data-rubric-title="象岛" data-meta-title="象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？" data-meta-description="连接达叻府陆地与象岛的跨海通道设想再度将商界支持者与生态保护派分为两大阵营 — 在象岛，很少有话题比修建通往达叻陆地的跨海公路大桥更能激起热烈辩论。据《曼谷邮报》报道，这项酝酿数十年的大型…">
               <meta itemprop="headline" content="象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？" />
               <meta itemprop="description" content="连接达叻府陆地与象岛的跨海通道设想再度将商界支持者与生态保护派分为两大阵营 — 在象岛，很少有话题比修建通往达叻陆地的跨海公路大桥更能激起热烈辩论。据《曼谷邮报》报道，这项酝酿数十年的大型…" />
               <meta itemprop="articleSection" content="象岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报东部组" />
-              <div class="article-meta"><span class="kicker">基建与社会争论</span> <span aria-hidden="true">·</span> <span>象岛 / 达叻府</span> <span aria-hidden="true">·</span> <span>本报东部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-1" aria-label="停止: 象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">基建与社会争论</span> <span aria-hidden="true">·</span> <span>象岛 / 达叻府</span> <span aria-hidden="true">·</span> <span>本报东部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-1" aria-label="停止: 象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="chang-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？</h3>
               <p class="subhead">连接达叻府陆地与象岛的跨海通道设想再度将商界支持者与生态保护派分为两大阵营</p>
               
@@ -1402,14 +1468,14 @@
               </div>
             </article>
 
-            <article id="article-chang-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="象岛" data-meta-title="总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议" data-meta-description="泰方指责跨境水工结构改变海流致数千平方米海岸流失，克龙艾县外交与技术施压升温 — 达叻府东南端一处看似纯属工程范畴的海岸构筑物，近日上升为牵动曼谷高层的敏感议题。据《民族报》（The Na…">
+            <article id="article-chang-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="chang-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="象岛" data-meta-title="总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议" data-meta-description="泰方指责跨境水工结构改变海流致数千平方米海岸流失，克龙艾县外交与技术施压升温 — 达叻府东南端一处看似纯属工程范畴的海岸构筑物，近日上升为牵动曼谷高层的敏感议题。据《民族报》（The Na…">
               <meta itemprop="headline" content="总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议" />
               <meta itemprop="description" content="泰方指责跨境水工结构改变海流致数千平方米海岸流失，克龙艾县外交与技术施压升温 — 达叻府东南端一处看似纯属工程范畴的海岸构筑物，近日上升为牵动曼谷高层的敏感议题。据《民族报》（The Na…" />
               <meta itemprop="articleSection" content="象岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报政治组" />
-              <div class="article-meta"><span class="kicker">边境政治与海岸保护</span> <span aria-hidden="true">·</span> <span>达叻府 / 克龙艾</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-2" aria-label="停止: 总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">边境政治与海岸保护</span> <span aria-hidden="true">·</span> <span>达叻府 / 克龙艾</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-2" aria-label="停止: 总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="chang-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议</h3>
               <p class="subhead">泰方指责跨境水工结构改变海流致数千平方米海岸流失，克龙艾县外交与技术施压升温</p>
               
@@ -1432,14 +1498,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-chang-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="象岛" data-meta-title="泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进" data-meta-description="继联合国海洋法公约调解委员会访问后，两国正为2027年初的新一轮技术与外交会谈做准备 — 在象岛和阁骨岛（Koh Kood）如画海湾以南仅数海里处，泰国湾海底深藏着东南亚最微妙的地缘议题之…">
+            <article id="article-chang-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="chang-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="象岛" data-meta-title="泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进" data-meta-description="继联合国海洋法公约调解委员会访问后，两国正为2027年初的新一轮技术与外交会谈做准备 — 在象岛和阁骨岛（Koh Kood）如画海湾以南仅数海里处，泰国湾海底深藏着东南亚最微妙的地缘议题之…">
               <meta itemprop="headline" content="泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进" />
               <meta itemprop="description" content="继联合国海洋法公约调解委员会访问后，两国正为2027年初的新一轮技术与外交会谈做准备 — 在象岛和阁骨岛（Koh Kood）如画海湾以南仅数海里处，泰国湾海底深藏着东南亚最微妙的地缘议题之…" />
               <meta itemprop="articleSection" content="象岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报政治组" />
-              <div class="article-meta"><span class="kicker">外交与能源</span> <span aria-hidden="true">·</span> <span>达叻府 / 阁骨岛</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-3" aria-label="停止: 泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">外交与能源</span> <span aria-hidden="true">·</span> <span>达叻府 / 阁骨岛</span> <span aria-hidden="true">·</span> <span>本报政治组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-3" aria-label="停止: 泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="chang-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进</h3>
               <p class="subhead">继联合国海洋法公约调解委员会访问后，两国正为2027年初的新一轮技术与外交会谈做准备</p>
               
@@ -1459,14 +1525,14 @@
               </div>
             </article>
 
-            <article id="article-chang-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="象岛" data-meta-title="DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准" data-meta-description="泰国可持续旅游指定区域管理局持续投入垃圾分类、污水处理与海洋公园规范管理 — 在舆论热议跨海大桥之际，泰国可持续旅游指定区域管理局（DASTA）正扎实推进覆盖整个象岛群岛的绿色升级。据《曼…">
+            <article id="article-chang-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="chang-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="象岛" data-meta-title="DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准" data-meta-description="泰国可持续旅游指定区域管理局持续投入垃圾分类、污水处理与海洋公园规范管理 — 在舆论热议跨海大桥之际，泰国可持续旅游指定区域管理局（DASTA）正扎实推进覆盖整个象岛群岛的绿色升级。据《曼…">
               <meta itemprop="headline" content="DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准" />
               <meta itemprop="description" content="泰国可持续旅游指定区域管理局持续投入垃圾分类、污水处理与海洋公园规范管理 — 在舆论热议跨海大桥之际，泰国可持续旅游指定区域管理局（DASTA）正扎实推进覆盖整个象岛群岛的绿色升级。据《曼…" />
               <meta itemprop="articleSection" content="象岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报环境组" />
-              <div class="article-meta"><span class="kicker">可持续旅游</span> <span aria-hidden="true">·</span> <span>象岛</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-4" aria-label="停止: DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">可持续旅游</span> <span aria-hidden="true">·</span> <span>象岛</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-4" aria-label="停止: DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="chang-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准</h3>
               <p class="subhead">泰国可持续旅游指定区域管理局持续投入垃圾分类、污水处理与海洋公园规范管理</p>
               
@@ -1486,14 +1552,14 @@
               </div>
             </article>
 
-            <article id="article-chang-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="象岛" data-meta-title="周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰" data-meta-description="奥塔玛差码头至象岛航线预计节前排队拉长，航道风浪也将较周末略有加大 — 站在达叻府大陆一侧的奥塔玛差（Ao Thammachat）渡轮码头，圣诞节有多近几乎可以直接用待渡车龙的长度来丈量…">
+            <article id="article-chang-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="chang-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="象岛" data-meta-title="周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰" data-meta-description="奥塔玛差码头至象岛航线预计节前排队拉长，航道风浪也将较周末略有加大 — 站在达叻府大陆一侧的奥塔玛差（Ao Thammachat）渡轮码头，圣诞节有多近几乎可以直接用待渡车龙的长度来丈量…">
               <meta itemprop="headline" content="周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰" />
               <meta itemprop="description" content="奥塔玛差码头至象岛航线预计节前排队拉长，航道风浪也将较周末略有加大 — 站在达叻府大陆一侧的奥塔玛差（Ao Thammachat）渡轮码头，圣诞节有多近几乎可以直接用待渡车龙的长度来丈量…" />
               <meta itemprop="articleSection" content="象岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报东部组" />
-              <div class="article-meta"><span class="kicker">渡轮与旺季出行</span> <span aria-hidden="true">·</span> <span>达叻府 / 象岛</span> <span aria-hidden="true">·</span> <span>本报东部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-5" aria-label="停止: 周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">渡轮与旺季出行</span> <span aria-hidden="true">·</span> <span>达叻府 / 象岛</span> <span aria-hidden="true">·</span> <span>本报东部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="chang-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="chang-5" aria-label="停止: 周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="chang-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰</h3>
               <p class="subhead">奥塔玛差码头至象岛航线预计节前排队拉长，航道风浪也将较周末略有加大</p>
               
@@ -1545,14 +1611,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-phuket-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="普吉岛" data-meta-title="捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网" data-meta-description="监控画面赢得全国点赞，同期摩托冲入芭东海滩与努伊海滩裸泳事件引爆当地不满 — 普吉岛一位果敢的酒店女老板本周在六十秒内办成了无数文明宣传册没能做到的事：给一群随手乱扔垃圾的游客上了一堂终生…">
+            <article id="article-phuket-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="phuket-1" data-reading-time-text="约 2 分钟阅读" data-rubric-title="普吉岛" data-meta-title="捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网" data-meta-description="监控画面赢得全国点赞，同期摩托冲入芭东海滩与努伊海滩裸泳事件引爆当地不满 — 普吉岛一位果敢的酒店女老板本周在六十秒内办成了无数文明宣传册没能做到的事：给一群随手乱扔垃圾的游客上了一堂终生…">
               <meta itemprop="headline" content="捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网" />
               <meta itemprop="description" content="监控画面赢得全国点赞，同期摩托冲入芭东海滩与努伊海滩裸泳事件引爆当地不满 — 普吉岛一位果敢的酒店女老板本周在六十秒内办成了无数文明宣传册没能做到的事：给一群随手乱扔垃圾的游客上了一堂终生…" />
               <meta itemprop="articleSection" content="普吉岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报南部组" />
-              <div class="article-meta"><span class="kicker">旅游与文明礼仪</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-1" aria-label="停止: 捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">旅游与文明礼仪</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-1" aria-label="停止: 捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="phuket-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网</h3>
               <p class="subhead">监控画面赢得全国点赞，同期摩托冲入芭东海滩与努伊海滩裸泳事件引爆当地不满</p>
               
@@ -1578,14 +1644,14 @@
               </div>
             </article>
 
-            <article id="article-phuket-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="普吉岛" data-meta-title="预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务" data-meta-description="泰国机场公司增派边检人手与航站楼交通引导，全力应对安达曼门户假日起降高峰 — 从这个周末起，普吉国际机场的运行节拍正式切换至全年最高档。据《The Thaiger》报道，运营方泰国机场公司…">
+            <article id="article-phuket-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="phuket-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="普吉岛" data-meta-title="预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务" data-meta-description="泰国机场公司增派边检人手与航站楼交通引导，全力应对安达曼门户假日起降高峰 — 从这个周末起，普吉国际机场的运行节拍正式切换至全年最高档。据《The Thaiger》报道，运营方泰国机场公司…">
               <meta itemprop="headline" content="预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务" />
               <meta itemprop="description" content="泰国机场公司增派边检人手与航站楼交通引导，全力应对安达曼门户假日起降高峰 — 从这个周末起，普吉国际机场的运行节拍正式切换至全年最高档。据《The Thaiger》报道，运营方泰国机场公司…" />
               <meta itemprop="articleSection" content="普吉岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报南部组" />
-              <div class="article-meta"><span class="kicker">航空与交通枢纽</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-2" aria-label="停止: 预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">航空与交通枢纽</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-2" aria-label="停止: 预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="phuket-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务</h3>
               <p class="subhead">泰国机场公司增派边检人手与航站楼交通引导，全力应对安达曼门户假日起降高峰</p>
               
@@ -1608,14 +1674,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-phuket-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="普吉岛" data-meta-title="旺季登革热预警：疾控厅通报普吉感染率位居全泰之首" data-meta-description="卫生部门呼吁居民、酒店及游客彻底清除积水容器，并在日间户外活动时规范使用驱蚊剂 — 在洋溢阳光的圣诞备战期里，泰国疾病控制厅向普吉居民与游客发出冷静提醒：在最新年末统计周期中，普吉府录得了…">
+            <article id="article-phuket-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="phuket-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="普吉岛" data-meta-title="旺季登革热预警：疾控厅通报普吉感染率位居全泰之首" data-meta-description="卫生部门呼吁居民、酒店及游客彻底清除积水容器，并在日间户外活动时规范使用驱蚊剂 — 在洋溢阳光的圣诞备战期里，泰国疾病控制厅向普吉居民与游客发出冷静提醒：在最新年末统计周期中，普吉府录得了…">
               <meta itemprop="headline" content="旺季登革热预警：疾控厅通报普吉感染率位居全泰之首" />
               <meta itemprop="description" content="卫生部门呼吁居民、酒店及游客彻底清除积水容器，并在日间户外活动时规范使用驱蚊剂 — 在洋溢阳光的圣诞备战期里，泰国疾病控制厅向普吉居民与游客发出冷静提醒：在最新年末统计周期中，普吉府录得了…" />
               <meta itemprop="articleSection" content="普吉岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报健康组" />
-              <div class="article-meta"><span class="kicker">健康与防疫</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报健康组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：旺季登革热预警：疾控厅通报普吉感染率位居全泰之首">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-3" aria-label="停止: 旺季登革热预警：疾控厅通报普吉感染率位居全泰之首" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">健康与防疫</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报健康组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：旺季登革热预警：疾控厅通报普吉感染率位居全泰之首">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-3" aria-label="停止: 旺季登革热预警：疾控厅通报普吉感染率位居全泰之首" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="phuket-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：旺季登革热预警：疾控厅通报普吉感染率位居全泰之首"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">旺季登革热预警：疾控厅通报普吉感染率位居全泰之首</h3>
               <p class="subhead">卫生部门呼吁居民、酒店及游客彻底清除积水容器，并在日间户外活动时规范使用驱蚊剂</p>
               
@@ -1635,14 +1701,14 @@
               </div>
             </article>
 
-            <article id="article-phuket-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="普吉岛" data-meta-title="迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁" data-meta-description="环保机构与海洋生物学家移除数十只啃食珊瑚的海星，守护普吉西北海域珍贵水下生态 — 在普吉迈考海滩（Mai Khao）波光粼粼的水面之下，一场安静却紧迫的生态保卫战本周悄然打响。据《The…">
+            <article id="article-phuket-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="phuket-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="普吉岛" data-meta-title="迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁" data-meta-description="环保机构与海洋生物学家移除数十只啃食珊瑚的海星，守护普吉西北海域珍贵水下生态 — 在普吉迈考海滩（Mai Khao）波光粼粼的水面之下，一场安静却紧迫的生态保卫战本周悄然打响。据《The…">
               <meta itemprop="headline" content="迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁" />
               <meta itemprop="description" content="环保机构与海洋生物学家移除数十只啃食珊瑚的海星，守护普吉西北海域珍贵水下生态 — 在普吉迈考海滩（Mai Khao）波光粼粼的水面之下，一场安静却紧迫的生态保卫战本周悄然打响。据《The…" />
               <meta itemprop="articleSection" content="普吉岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报环境组" />
-              <div class="article-meta"><span class="kicker">海洋生态保护</span> <span aria-hidden="true">·</span> <span>普吉岛 / 迈考</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-4" aria-label="停止: 迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">海洋生态保护</span> <span aria-hidden="true">·</span> <span>普吉岛 / 迈考</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-4" aria-label="停止: 迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="phuket-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁</h3>
               <p class="subhead">环保机构与海洋生物学家移除数十只啃食珊瑚的海星，守护普吉西北海域珍贵水下生态</p>
               
@@ -1662,14 +1728,14 @@
               </div>
             </article>
 
-            <article id="article-phuket-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="普吉岛" data-meta-title="拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁" data-meta-description="府尹乔蒂纳林会晤印尼总领事拓展区域联动，曼谷传奇泰拳品牌筹划进驻提振全年体育旅游 — 普吉岛的目光早已超越下一场海滩日落，正着力打造全年无休的体育、文化与区域经贸合作枢纽。据《The Th…">
+            <article id="article-phuket-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="phuket-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="普吉岛" data-meta-title="拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁" data-meta-description="府尹乔蒂纳林会晤印尼总领事拓展区域联动，曼谷传奇泰拳品牌筹划进驻提振全年体育旅游 — 普吉岛的目光早已超越下一场海滩日落，正着力打造全年无休的体育、文化与区域经贸合作枢纽。据《The Th…">
               <meta itemprop="headline" content="拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁" />
               <meta itemprop="description" content="府尹乔蒂纳林会晤印尼总领事拓展区域联动，曼谷传奇泰拳品牌筹划进驻提振全年体育旅游 — 普吉岛的目光早已超越下一场海滩日落，正着力打造全年无休的体育、文化与区域经贸合作枢纽。据《The Th…" />
               <meta itemprop="articleSection" content="普吉岛" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报南部组" />
-              <div class="article-meta"><span class="kicker">体育旅游与外交</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-5" aria-label="停止: 拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">体育旅游与外交</span> <span aria-hidden="true">·</span> <span>普吉岛</span> <span aria-hidden="true">·</span> <span>本报南部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="phuket-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="phuket-5" aria-label="停止: 拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="phuket-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁</h3>
               <p class="subhead">府尹乔蒂纳林会晤印尼总领事拓展区域联动，曼谷传奇泰拳品牌筹划进驻提振全年体育旅游</p>
               
@@ -1721,14 +1787,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-cm-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="清迈" data-meta-title="免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green…" data-meta-description="安静零排放公交车穿梭古城与主干道并免费乘坐至明年3月31日，力促缓堵减排压制PM2.5 — 喜爱清迈的人对这座泰北玫瑰的一个小短板都不陌生：若没有私家车、摩托或与红色双条车讨价还价的兴致…">
+            <article id="article-cm-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="cm-1" data-reading-time-text="约 1 分钟阅读" data-rubric-title="清迈" data-meta-title="免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green…" data-meta-description="安静零排放公交车穿梭古城与主干道并免费乘坐至明年3月31日，力促缓堵减排压制PM2.5 — 喜爱清迈的人对这座泰北玫瑰的一个小短板都不陌生：若没有私家车、摩托或与红色双条车讨价还价的兴致…">
               <meta itemprop="headline" content="免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green…" />
               <meta itemprop="description" content="安静零排放公交车穿梭古城与主干道并免费乘坐至明年3月31日，力促缓堵减排压制PM2.5 — 喜爱清迈的人对这座泰北玫瑰的一个小短板都不陌生：若没有私家车、摩托或与红色双条车讨价还价的兴致…" />
               <meta itemprop="articleSection" content="清迈" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报北部组" />
-              <div class="article-meta"><span class="kicker">绿色交通与净空</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-1" aria-label="停止: 免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">绿色交通与净空</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-1" aria-label="停止: 免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="cm-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队</h3>
               <p class="subhead">安静零排放公交车穿梭古城与主干道并免费乘坐至明年3月31日，力促缓堵减排压制PM2.5</p>
               
@@ -1754,14 +1820,14 @@
               </div>
             </article>
 
-            <article id="article-cm-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="清迈" data-meta-title="花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季" data-meta-description="15至17度舒爽晨温吸引大批游人涌向清迈魅力花卉节与国家天文研究所（NARIT）暗夜观星派对">
+            <article id="article-cm-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="cm-2" data-reading-time-text="约 2 分钟阅读" data-rubric-title="清迈" data-meta-title="花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季" data-meta-description="15至17度舒爽晨温吸引大批游人涌向清迈魅力花卉节与国家天文研究所（NARIT）暗夜观星派对">
               <meta itemprop="headline" content="花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季" />
               <meta itemprop="description" content="15至17度舒爽晨温吸引大批游人涌向清迈魅力花卉节与国家天文研究所（NARIT）暗夜观星派对" />
               <meta itemprop="articleSection" content="清迈" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报北部组" />
-              <div class="article-meta"><span class="kicker">文化节庆与凉季旅游</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-2" aria-label="停止: 花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">文化节庆与凉季旅游</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 2 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-2" aria-label="停止: 花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="cm-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季</h3>
               <p class="subhead">15至17度舒爽晨温吸引大批游人涌向清迈魅力花卉节与国家天文研究所（NARIT）暗夜观星派对</p>
               
@@ -1784,14 +1850,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-cm-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="清迈" data-meta-title="郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理" data-meta-description="针对缅甸掸邦上游采矿排污隐患，曼谷寻求北京外交与技术协作以追溯矿产供应链责任 — 泰北如明信片般的冬日宁静背后，潜伏着一场严峻的跨境水环境危机，曼谷正将其推上高层外交案头。据《民族报》报道…">
+            <article id="article-cm-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="cm-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="清迈" data-meta-title="郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理" data-meta-description="针对缅甸掸邦上游采矿排污隐患，曼谷寻求北京外交与技术协作以追溯矿产供应链责任 — 泰北如明信片般的冬日宁静背后，潜伏着一场严峻的跨境水环境危机，曼谷正将其推上高层外交案头。据《民族报》报道…">
               <meta itemprop="headline" content="郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理" />
               <meta itemprop="description" content="针对缅甸掸邦上游采矿排污隐患，曼谷寻求北京外交与技术协作以追溯矿产供应链责任 — 泰北如明信片般的冬日宁静背后，潜伏着一场严峻的跨境水环境危机，曼谷正将其推上高层外交案头。据《民族报》报道…" />
               <meta itemprop="articleSection" content="清迈" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报环境组" />
-              <div class="article-meta"><span class="kicker">环境与区域外交</span> <span aria-hidden="true">·</span> <span>清迈 / 曼谷</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-3" aria-label="停止: 郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">环境与区域外交</span> <span aria-hidden="true">·</span> <span>清迈 / 曼谷</span> <span aria-hidden="true">·</span> <span>本报环境组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-3" aria-label="停止: 郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="cm-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理</h3>
               <p class="subhead">针对缅甸掸邦上游采矿排污隐患，曼谷寻求北京外交与技术协作以追溯矿产供应链责任</p>
               
@@ -1811,14 +1877,14 @@
               </div>
             </article>
 
-            <article id="article-cm-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="清迈" data-meta-title="清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络" data-meta-description="学生、工程师与邻里志愿搭建高密度开源监测点，实时捕捉烟羽飘向与火情热点 — 面对年初将至的旱季烧荒期，许多清迈市民已不愿只被动等待为数不多的官方监测站播报。据《Daily Chiang M…">
+            <article id="article-cm-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="cm-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="清迈" data-meta-title="清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络" data-meta-description="学生、工程师与邻里志愿搭建高密度开源监测点，实时捕捉烟羽飘向与火情热点 — 面对年初将至的旱季烧荒期，许多清迈市民已不愿只被动等待为数不多的官方监测站播报。据《Daily Chiang M…">
               <meta itemprop="headline" content="清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络" />
               <meta itemprop="description" content="学生、工程师与邻里志愿搭建高密度开源监测点，实时捕捉烟羽飘向与火情热点 — 面对年初将至的旱季烧荒期，许多清迈市民已不愿只被动等待为数不多的官方监测站播报。据《Daily Chiang M…" />
               <meta itemprop="articleSection" content="清迈" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报本地组" />
-              <div class="article-meta"><span class="kicker">公民科技与社区行动</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-4" aria-label="停止: 清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">公民科技与社区行动</span> <span aria-hidden="true">·</span> <span>清迈</span> <span aria-hidden="true">·</span> <span>本报本地组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-4" aria-label="停止: 清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="cm-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络</h3>
               <p class="subhead">学生、工程师与邻里志愿搭建高密度开源监测点，实时捕捉烟羽飘向与火情热点</p>
               
@@ -1838,14 +1904,14 @@
               </div>
             </article>
 
-            <article id="article-cm-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="清迈" data-meta-title="因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度" data-meta-description="泰国最高峰清晨气温料跌入个位数并有望现白霜，山间民宿与高原咖啡庄园人气高涨 — 钟爱清冽山风的旅行者自明日起将步入泰北冬季最迷人的时节。据泰国气象局（TMD）预报，12月20日抵境的中国强…">
+            <article id="article-cm-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="cm-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="清迈" data-meta-title="因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度" data-meta-description="泰国最高峰清晨气温料跌入个位数并有望现白霜，山间民宿与高原咖啡庄园人气高涨 — 钟爱清冽山风的旅行者自明日起将步入泰北冬季最迷人的时节。据泰国气象局（TMD）预报，12月20日抵境的中国强…">
               <meta itemprop="headline" content="因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度" />
               <meta itemprop="description" content="泰国最高峰清晨气温料跌入个位数并有望现白霜，山间民宿与高原咖啡庄园人气高涨 — 钟爱清冽山风的旅行者自明日起将步入泰北冬季最迷人的时节。据泰国气象局（TMD）预报，12月20日抵境的中国强…" />
               <meta itemprop="articleSection" content="清迈" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报北部组" />
-              <div class="article-meta"><span class="kicker">天气与高山旅游</span> <span aria-hidden="true">·</span> <span>清迈 / 因他暖山</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-5" aria-label="停止: 因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">天气与高山旅游</span> <span aria-hidden="true">·</span> <span>清迈 / 因他暖山</span> <span aria-hidden="true">·</span> <span>本报北部组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="cm-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="cm-5" aria-label="停止: 因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="cm-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度</h3>
               <p class="subhead">泰国最高峰清晨气温料跌入个位数并有望现白霜，山间民宿与高原咖啡庄园人气高涨</p>
               
@@ -1897,14 +1963,14 @@
           </div>
           <div class="broadsheet-grid broadsheet-top">
             
-            <article id="article-isaan-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="依善地区" data-meta-title="强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度" data-meta-description="气象局预报呵叻高原风干物冷、黎府高山低于十度，当地市集毛衣厚毯迎来全年最旺销季 — 在泰国各大区域中，没有哪里比辽阔的东北部更直接地接住来自中国的寒冬问候。据泰国气象局（TMD）与《民族报…">
+            <article id="article-isaan-1" class="article span-2" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="isaan-1" data-reading-time-text="约 1 分钟阅读" data-rubric-title="依善地区" data-meta-title="强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度" data-meta-description="气象局预报呵叻高原风干物冷、黎府高山低于十度，当地市集毛衣厚毯迎来全年最旺销季 — 在泰国各大区域中，没有哪里比辽阔的东北部更直接地接住来自中国的寒冬问候。据泰国气象局（TMD）与《民族报…">
               <meta itemprop="headline" content="强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度" />
               <meta itemprop="description" content="气象局预报呵叻高原风干物冷、黎府高山低于十度，当地市集毛衣厚毯迎来全年最旺销季 — 在泰国各大区域中，没有哪里比辽阔的东北部更直接地接住来自中国的寒冬问候。据泰国气象局（TMD）与《民族报…" />
               <meta itemprop="articleSection" content="依善地区" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报依善组" />
-              <div class="article-meta"><span class="kicker">天气与民生</span> <span aria-hidden="true">·</span> <span>呵叻 / 孔敬</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-1" aria-label="停止: 强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">天气与民生</span> <span aria-hidden="true">·</span> <span>呵叻 / 孔敬</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-1" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-1" aria-label="停止: 强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="isaan-1" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度</h3>
               <p class="subhead">气象局预报呵叻高原风干物冷、黎府高山低于十度，当地市集毛衣厚毯迎来全年最旺销季</p>
               
@@ -1930,14 +1996,14 @@
               </div>
             </article>
 
-            <article id="article-isaan-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="依善地区" data-meta-title="25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业" data-meta-description="泰国国家旅游局联手地方加强冬日推广，借势把上依善塑造成高附加值农业与康养旅游枢纽 — 十二月的凉爽天气，正把总投资约25亿泰铢的“2026乌隆他尼国际园艺博览会”推向全年最舒适的黄金游览期…">
+            <article id="article-isaan-2" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="isaan-2" data-reading-time-text="约 1 分钟阅读" data-rubric-title="依善地区" data-meta-title="25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业" data-meta-description="泰国国家旅游局联手地方加强冬日推广，借势把上依善塑造成高附加值农业与康养旅游枢纽 — 十二月的凉爽天气，正把总投资约25亿泰铢的“2026乌隆他尼国际园艺博览会”推向全年最舒适的黄金游览期…">
               <meta itemprop="headline" content="25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业" />
               <meta itemprop="description" content="泰国国家旅游局联手地方加强冬日推广，借势把上依善塑造成高附加值农业与康养旅游枢纽 — 十二月的凉爽天气，正把总投资约25亿泰铢的“2026乌隆他尼国际园艺博览会”推向全年最舒适的黄金游览期…" />
               <meta itemprop="articleSection" content="依善地区" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报依善组" />
-              <div class="article-meta"><span class="kicker">经济与大型展会</span> <span aria-hidden="true">·</span> <span>乌隆他尼</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-2" aria-label="停止: 25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">经济与大型展会</span> <span aria-hidden="true">·</span> <span>乌隆他尼</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-2" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-2" aria-label="停止: 25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="isaan-2" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业</h3>
               <p class="subhead">泰国国家旅游局联手地方加强冬日推广，借势把上依善塑造成高附加值农业与康养旅游枢纽</p>
               
@@ -1960,14 +2026,14 @@
           
           <div class="broadsheet-grid broadsheet-bottom">
             
-            <article id="article-isaan-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="依善地区" data-meta-title="红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客" data-meta-description="数百万朵粉红睡莲点亮冬日晨雾，村民船队日出前起航并实行明码标价 — 想要一睹依善最具代表性的冬日奇景——坤帕瓦皮县农汉湖（Nong Han）风光，必须毫不留情地调早闹钟，但眼前的绝美画卷绝…">
+            <article id="article-isaan-3" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="isaan-3" data-reading-time-text="约 1 分钟阅读" data-rubric-title="依善地区" data-meta-title="红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客" data-meta-description="数百万朵粉红睡莲点亮冬日晨雾，村民船队日出前起航并实行明码标价 — 想要一睹依善最具代表性的冬日奇景——坤帕瓦皮县农汉湖（Nong Han）风光，必须毫不留情地调早闹钟，但眼前的绝美画卷绝…">
               <meta itemprop="headline" content="红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客" />
               <meta itemprop="description" content="数百万朵粉红睡莲点亮冬日晨雾，村民船队日出前起航并实行明码标价 — 想要一睹依善最具代表性的冬日奇景——坤帕瓦皮县农汉湖（Nong Han）风光，必须毫不留情地调早闹钟，但眼前的绝美画卷绝…" />
               <meta itemprop="articleSection" content="依善地区" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报旅游组" />
-              <div class="article-meta"><span class="kicker">自然奇观与冬游</span> <span aria-hidden="true">·</span> <span>乌隆他尼 / 坤帕瓦皮</span> <span aria-hidden="true">·</span> <span>本报旅游组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-3" aria-label="停止: 红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">自然奇观与冬游</span> <span aria-hidden="true">·</span> <span>乌隆他尼 / 坤帕瓦皮</span> <span aria-hidden="true">·</span> <span>本报旅游组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-3" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-3" aria-label="停止: 红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="isaan-3" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客</h3>
               <p class="subhead">数百万朵粉红睡莲点亮冬日晨雾，村民船队日出前起航并实行明码标价</p>
               
@@ -1987,14 +2053,14 @@
               </div>
             </article>
 
-            <article id="article-isaan-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="依善地区" data-meta-title="呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图" data-meta-description="那空叻差是玛规划团队重点研判客流预测、高铁接驳与展馆赛后利用，力避耗资巨大的闲置难题 — 当乌隆他尼在凉季全力运营国际园艺博览会时，场外最专注的“观察生”正来自南方的那空叻差是玛——也就是…">
+            <article id="article-isaan-4" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="isaan-4" data-reading-time-text="约 1 分钟阅读" data-rubric-title="依善地区" data-meta-title="呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图" data-meta-description="那空叻差是玛规划团队重点研判客流预测、高铁接驳与展馆赛后利用，力避耗资巨大的闲置难题 — 当乌隆他尼在凉季全力运营国际园艺博览会时，场外最专注的“观察生”正来自南方的那空叻差是玛——也就是…">
               <meta itemprop="headline" content="呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图" />
               <meta itemprop="description" content="那空叻差是玛规划团队重点研判客流预测、高铁接驳与展馆赛后利用，力避耗资巨大的闲置难题 — 当乌隆他尼在凉季全力运营国际园艺博览会时，场外最专注的“观察生”正来自南方的那空叻差是玛——也就是…" />
               <meta itemprop="articleSection" content="依善地区" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报财经组" />
-              <div class="article-meta"><span class="kicker">区域规划与发展</span> <span aria-hidden="true">·</span> <span>那空叻差是玛（呵叻）</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-4" aria-label="停止: 呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">区域规划与发展</span> <span aria-hidden="true">·</span> <span>那空叻差是玛（呵叻）</span> <span aria-hidden="true">·</span> <span>本报财经组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-4" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-4" aria-label="停止: 呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="isaan-4" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图</h3>
               <p class="subhead">那空叻差是玛规划团队重点研判客流预测、高铁接驳与展馆赛后利用，力避耗资巨大的闲置难题</p>
               
@@ -2014,14 +2080,14 @@
               </div>
             </article>
 
-            <article id="article-isaan-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-rubric-title="依善地区" data-meta-title="廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首" data-meta-description="通往老挝万象的铁路与公路客流持续畅旺，助推湄公河走廊外籍访客与旅游收入齐升 — 长久以来，泰国东北部上游在国际旅行版图中常被视作小众秘境，然而最新省级统计揭示出强劲的增长势头。据《民族报》…">
+            <article id="article-isaan-5" class="article" itemscope itemtype="https://schema.org/NewsArticle" data-searchable-article="true" data-article-id="isaan-5" data-reading-time-text="约 1 分钟阅读" data-rubric-title="依善地区" data-meta-title="廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首" data-meta-description="通往老挝万象的铁路与公路客流持续畅旺，助推湄公河走廊外籍访客与旅游收入齐升 — 长久以来，泰国东北部上游在国际旅行版图中常被视作小众秘境，然而最新省级统计揭示出强劲的增长势头。据《民族报》…">
               <meta itemprop="headline" content="廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首" />
               <meta itemprop="description" content="通往老挝万象的铁路与公路客流持续畅旺，助推湄公河走廊外籍访客与旅游收入齐升 — 长久以来，泰国东北部上游在国际旅行版图中常被视作小众秘境，然而最新省级统计揭示出强劲的增长势头。据《民族报》…" />
               <meta itemprop="articleSection" content="依善地区" />
               <meta itemprop="inLanguage" content="zh-CN" />
               <meta itemprop="datePublished" content="2026-12-19" />
               <meta itemprop="author" content="本报依善组" />
-              <div class="article-meta"><span class="kicker">跨境铁路与旅游</span> <span aria-hidden="true">·</span> <span>乌隆他尼 / 廊开</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-5" aria-label="停止: 廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首" hidden>■ 停止</button></span></div>
+              <div class="article-meta"><span class="kicker">跨境铁路与旅游</span> <span aria-hidden="true">·</span> <span>乌隆他尼 / 廊开</span> <span aria-hidden="true">·</span> <span>本报依善组</span> <span aria-hidden="true">·</span> <span class="reading-time" data-reading-time="true">约 1 分钟阅读</span><span class="article-speech-controls no-print" data-speech-controls="true"><button type="button" class="speech-btn" data-speech-toggle="isaan-5" data-speech-state="idle" aria-pressed="false" aria-label="朗读报道：廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首">▶ 朗读</button><button type="button" class="speech-stop-btn" data-speech-stop="isaan-5" aria-label="停止: 廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首" hidden>■ 停止</button></span><button type="button" class="bookmark-btn no-print" data-bookmark-toggle="isaan-5" data-bookmarked="false" aria-pressed="false" aria-label="收藏文章：廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-bookmark-label="true">收藏</span></button></div>
               <h3 itemprop="name">廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首</h3>
               <p class="subhead">通往老挝万象的铁路与公路客流持续畅旺，助推湄公河走廊外籍访客与旅游收入齐升</p>
               
@@ -2216,17 +2282,17 @@
     </section>
 
     <!-- THAILAND-AKTUELL-ARCHIVE-NAV-FOOTER:START -->
-    <div class="archive-return-bar is-footer-return no-print" data-archive-return-bar="footer" data-issue-slug="ausgabe-7" data-issue-number="7" data-lang="zh" role="region" aria-label="往期存档" hidden>
+<div class="archive-return-bar is-footer-return no-print" data-archive-return-bar="footer" data-issue-slug="ausgabe-7" data-issue-number="7" data-lang="zh" role="region" aria-label="往期存档">
       <div class="archive-return-info">
         <span class="archive-return-badge" data-archive-return-badge="true">往期存档</span>
-        <span class="archive-return-meta" data-archive-return-meta="true">第 7 期 · 创刊第 1 年 · 2026年12月19日 星期六 · 曼谷 / 汉诺威</span>
+        <span class="archive-return-meta" data-archive-return-meta="true">第 7 期 · 2026年12月19日 星期六</span>
       </div>
       <div class="archive-return-actions">
-        <a class="archive-return-primary" data-archive-return-current="true" href="../ausgabe-7/thailand-aktuell-zh.html">← 返回最新一期（第 7 期）</a>
+        <a class="archive-return-primary" data-archive-return-current="true" href="../ausgabe-8/thailand-aktuell-zh.html">← 返回最新一期（第 8 期）</a>
         <a class="archive-return-secondary" data-archive-return-overview="true" href="../archiv.html?lang=zh">全部期号</a>
       </div>
     </div>
-    <!-- THAILAND-AKTUELL-ARCHIVE-NAV-FOOTER:END -->
+<!-- THAILAND-AKTUELL-ARCHIVE-NAV-FOOTER:END -->
 
     <footer id="impressum">
       <div class="impressum-head">
@@ -2361,7 +2427,8 @@
       var ARCHIVE_ISSUES = [{"slug":"ausgabe-7","issueNumber":7,"issueLabel":"第 7 期","dateLine":"2026年12月19日 星期六","isoDate":"2026-12-19","displayDate":"2026年12月19日","leadHeadline":"王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度","hrefBase":"thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["王家田皇家火化亭明日向公众开放，强冷空气南下泰国北部降温可达六摄氏度","证监会委员帕查拉警告：移民审查过严正卡住中台电子业技术专家入境","尚余4000万泰铢尾款：泰国国家旅游局回应Tomorrowland音乐节拨款质疑","欧元兑36.52泰铢、布伦特原油突破90美元：圣诞假期与外籍退休族精打细算","泰北农田砷污染治理启动：泰国农业部携手联合国粮农组织试点修复30处耕地"],"bangkok":["BTS与MRT拟推行17至45铢上限票价：专家苏拉切警告1月4日恐爆客流危机","湄南河上空雾霾再起：曼谷PM2.5超标，全城期盼周日冷空气大风驱尘","大麻提取物伪装巧克力包装：曼谷警方破获拟走私至巴西的跨国团伙","邦坤天区惊险救婴：被弃垃圾桶的新生女婴获救，警方两小时半火速寻获生母","王家田开放倒计时：免费接驳巴士与遮阳医疗帐篷全面就位迎12月20日"],"pattaya":["送走15万Tomorrowland乐迷后：芭堤雅升级交通与安保迎战跨年客流高峰","不到300米索价250泰铢：中国网红曝光芭堤雅摩的宰客，警方火速追查起诉","直播中向女子砸瓶子：移民局将俄罗斯主播列入黑名单并启动驱逐程序","突击检查主题咖啡馆与酒店治安：动物福利与2000美元客房失窃案齐抓共管","为农普鲁学童送上洁净饮水：芭堤雅全球扶轮社捐赠现代化净水过滤系统"],"koh-samui":["苏梅与帕岸岛严打外籍非法务工：无证俄籍“密宗按摩师”被捕","泰国湾浪高二至三米：气象局提醒苏梅、帕岸与涛岛航线严防季风强浪","数十亿泰铢邮轮码头评估推进：苏梅岛在巨轮商机与珊瑚保护间寻求平衡","航班爆满、渡轮繁忙：苏梅岛圣诞前夕迎来强劲预订热潮","汲取旱季缺水教训：苏梅岛酒店趁雨季扩容蓄水与淡化设施备战2027"],"koh-chang":["象岛跨海大桥方案重回议程：畅想快速上岛还是担忧海岛拥堵？","总理阿努廷将赴达叻巡视：73号界碑附近柬方拦沙堤引发海岸侵蚀争议","泰国湾2.6万平方公里海域：泰柬围绕阁骨岛附近海洋划界与油气谈判持续推进","DASTA群岛总体规划推进：象岛迈向更清洁码头与低碳生态旅游标准","周一东风增强：蓝阁渡轮严阵以待圣诞周自驾车流高峰"],"phuket":["捡完烟头再上车：普吉酒店女老板硬核拦停失德游客走红全网","预计迎客逾62.8万人次：普吉国际机场全面升级圣诞及新年安保与通关服务","旺季登革热预警：疾控厅通报普吉感染率位居全泰之首","迈考海滩外海惊现剧毒棘冠海星：潜水队圣诞前紧急清理护佑珊瑚礁","拉差达慕泰拳馆拟拓普吉并深化对印尼合作：海岛广筑体育与经贸桥梁"],"chiang-mai":["免费电动巴士抗击冬霾：清迈试运行34辆以上“Smart Go Green Go”新能源车队","花卉节与清道观星夜双双火爆：清凉冬日令泰北旅游迎来客满佳季","郭河与赛河现砷污染：高教科研部长约差南会晤中国大使商讨缅甸矿区治理","清迈兴起洁净空气黑客松：居民抢在烧荒季前自制PM2.5监测网络","因他暖山迎来霜冻良机：强冷空气周日起将清迈夜温压低至14摄氏度"],"isaan":["强冷空气率先直击依善：周日起两天内骤降六度，清晨低温探至13摄氏度","25亿泰铢乌隆他尼国际园艺博览会迎凉季热潮：旅局加码旅游大巴激励力推智慧农业","红莲花海进入盛放期：乌隆他尼农汉湖清晨迎来大批追花早起客","呵叻紧盯乌隆他尼园博会经验：提前打磨2029年国际博览会蓝图","廊开铁路与口岸联动发力：乌隆他尼稳居上依善旅游榜首"]}},{"slug":"ausgabe-6","issueNumber":6,"issueLabel":"第 6 期","dateLine":"2026年12月17日 星期四","isoDate":"2026-12-17","displayDate":"2026年12月17日","leadHeadline":"王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观","hrefBase":"../ausgabe-6/thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["王室遗骨与骨灰迎回大皇宫——皇家火化亭将于12月20日起向公众开放参观","泰国拟要求电商平台涨佣须提前180天通知——思蕊梵公主公开卸载ChatGPT引发热议","面对“K型”复苏格局，泰国央行按兵不动将基准利率维持在1.00%","清莱府普岗检查站重拳出击：截获210万粒冰毒药丸并抓获36岁宋卡籍司机","12月18日至20日拉响PM2.5污染警报，随后强冷空气南下将令依善骤降4至6度"],"bangkok":["拉达那哥欣老城静默38分钟后有序恢复日常，市政建议20日乘地铁游船参观火化亭","清晨拉响橙色预警：曼谷PM2.5均值攀升至42.4微克/立方米","节后返工早高峰事故频发：邦纳达叻路、帕塔纳干与7号高速多点拥堵","阔别22年重返曼谷：泰国承包商协会主办第48届IFAWPCA大会聚焦绿色建造","从王家田孔剧与大皮影到圣诞迎新冲刺：曼谷迎接中欧双线年终客流高峰"],"pattaya":["俄罗斯网红主播芭堤雅泳池别墅直播砸瓶惹众怒：素万那普附近落网并遭拉黑驱逐","春武里移民警突查翁阿玛特海滨豪宅公寓：抓获两名涉逾期非法入境中国籍男子","百余家商户齐聚柴蒙坤皇家寺庙义赠餐食，芭堤雅凝聚暖心公益力量","芭堤雅旅游警察热心护送迷路美国游客平安返回酒店，海滨步道加密巡逻","旺季酒店全面爆满之际，步行街夜间分贝之争再成芭堤雅焦点"],"koh-samui":["45天季风休渔养护圆满结束，安通国家海洋公园42座奇岛正式重新开园","交通部敲定泰国湾海运升级蓝图：那通第三码头2027年1月动工，121.7亿泰铢邮轮港提速","Lomprayah公司调整曼谷值机与发车枢纽至品考区，前往苏梅帕岸涛岛旅客需留意","素叻他尼府在苏梅、帕岸与涛岛全面加码清查逾期滞留、非法务工及“人头公司”","泰国湾季风渐歇迎晴日，TAT推出“珍宝三岛”康养与美食高端旅游战略"],"koh-chang":["欧洲避寒客撑起达叻群岛七至八成客流，象岛酒店入住率强势突破90%","客流爆棚催生运力加码：四大船企增派大船与加班次驰援廉敖及廉索码头","静谧“低碳之岛”麦岛需求猛增三倍，携手阁骨岛引爆慢生活海岛风潮","翡翠海面风平浪静能见度绝佳：12月20日起风前迎来浮潜黄金窗口","450泰铢外籍游客入境费分两步落地：航空先行且国内跨岛渡轮完全豁免"],"phuket":["卡塔山路惊魂夜：混凝土搅拌车刹车失灵连撞花坛与面包车致9人受伤","卡伦海滩令人痛心一幕：325公斤成年雌性儒艮误入渔网溺亡","迎接EDC Thailand 2026电音狂欢，呈塔莱12月18日至20日实施单行与禁停管控","普吉各寺庄严献花追思后迎来32度艳阳圣诞周，安达曼海风平浪静","全国1.5万亿泰铢旅游热潮托底，普吉岛高端酒店与别墅租赁市场稳健走强"],"chiang-mai":["山甘烹黎明前柚木民宅突发大火：消防员冲入浓烟救出卧床75岁外籍老人及其泰籍妻子","清迈墨西哥餐厅监控视频惹公愤：外籍食客因账单争执竟辱骂推搡店员","泰北多河流域持续监测砷含量：6处河段读数偏高，但39座水厂自来水与农产品均确认安全","清迈25县齐心手制逾110万朵檀香花，七大山地民族650名代表盛装追思","魅力清迈花卉节璀璨延续至1月3日，清道暗夜星空与16度清凉晨风醉游人"],"isaan":["依善率先迎战冬日冷锋：气象厅预警12月20日起骤降4至6度，山区低至13度","首届东盟U19女子五人制足球锦标赛在呵叻打响：泰国队4比1大胜印尼","打破关店传言！呵叻地标商场The Mall Korat正式确认2027年1月后照常运营","孔敬首办“依善牛车商队节”重现百年古风，联动丝绸节共绘东北文化盛景","乌隆他尼2026国际园艺博览会成运营范本，呵叻借镜筹备未来大型国际展会"]}},{"slug":"ausgabe-5","issueNumber":5,"issueLabel":"第 5 期","dateLine":"2026年12月16日 星期三","isoDate":"2026-12-16","displayDate":"2026年12月16日","leadHeadline":"皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下","hrefBase":"../ausgabe-5/thailand-aktuell-zh.html","rubricHeadlines":{"ueberregional":["皇家田广场历史性送别：泰国全国肃穆悼念诗丽吉王太后陛下","450泰铢的“天堂门票”尘埃落定：泰国内阁正式拍板外国游客入境费","智能手机“十一条军规”：泰国国防部收紧官兵社交媒体红线","国家反腐委动真格起诉“大笑话”：前副警察总长涉隐匿巨额资产遭调查","“快速通道”剑指3%经济增速——碧甲盛路清晨电动车惨剧夺三命"],"bangkok":["拉达那哥欣岛全面戒备：16条道路封闭，全城93座追思亭有序迎客","拍凤裕庭路惊险一幕：曼谷邦肯区工地吊车倾覆致三名女性受伤","曼谷高架高速惊现火龙：豪华超跑行驶中起火焚毁，两人受伤","湄南河畔再迎细颗粒物高峰：曼谷市府力推居家办公缓解通勤尾气","商场静谧、高速抬杆：曼谷以罕见从容度过特别星期三"],"pattaya":["晚餐时分突降瓢泼大雨：罕见十二月雷暴令芭堤雅多条街道成泽国","一路追截到芭堤雅三路：十余名泰籍摩的骑手围堵肇事逃逸外籍司机","豪揽50亿泰铢旅游红利：泰国旅局盛赞Tomorrowland首秀并官宣2027年档期","海滩路启动综合帮扶整顿——公休日M7高速公路全天免费畅行","海滩巨型圣诞熊吸睛——中天警署连破多起棘手刑案"],"koh-samui":["半月派对遇上圣诞抢票潮：泰国湾群岛渡轮与航班全面告急","吉隆坡发声：马来西亚总理对泰南度假岛安全动态表达关切","笃定热带高端市场：盛泰澜集团逆势加码苏梅岛酒店版图","纳通码头、邮轮母港与供水保障：苏梅岛面向未来的重大基建蓝图","紧盯“人头代持”公司：素叻他尼府在苏梅岛与帕岸岛收紧执法力度"],"koh-chang":["入住率突破九成：象岛、阁骨岛与玛岛冲刺史上最热圣诞档期","象岛跨海大桥之争：告别渡轮长龙与守护绿意净土之间的艰难权衡","官方再派定心丸：象岛与阁骨岛安宁祥和，旺季全面正常运转","椰影下的静谧尊严：白沙滩寺庙追思仪式与柔和宁静的夜晚","国家公园巡护加码：兰岛周边强化珊瑚保护与游船系泊新规"],"phuket":["查龙寺肃穆献花——普吉国际机场严阵以待迎接62.8万名假日旅客","租来摩托直冲芭东海浪：三名游客沙滩飙车视频引爆众怒与警方警告","涉案金额逾2亿泰铢：警方在邦涛海滩奢华酒店擒获十项通缉女商人","查龙警署司法聆讯、游艇身故定性与斯米兰群岛溺水惨剧","安达曼海投放数百座人工鱼礁——普吉深化与印尼多领域协作"],"chiang-mai":["七大山地民族650名代表齐聚清迈，深情送别“泰国国母”","跨境河流污染引忧：清迈议员提议动用澜湄专项基金建矿区污水处理厂","海雅区突击收网：清迈移民局端掉涉案300万泰铢外籍代持经营网","经清莱口岸接返：27名泰国公民自老挝境内的电诈窝点获救回国","清晨14度、茵他侬山雾霭缭绕：清迈街头正式开启毛衣秀场"],"isaan":["九百年高棉珍宝重见天日：考古学家在古石寺遗址发掘巴普昂时期砂岩雕像","2026国际园艺博览会加码投入：增设遮荫区、加密接驳车并严守AIPH国际标准","孔敬长途客车致命惨剧次日：友谊公路全面升级客运大巴刹车安检","冬风干爽伴随扬尘抬头：泰国卫生部向上依善发布PM2.5健康提醒","通西曼公园素雅追思亭——武里南跨国招工陷阱敲响血泪警钟"]}}];
       var ARCHIVE_RUBRICS = {"ueberregional":"泰国全国要闻","bangkok":"曼谷","pattaya":"芭堤雅","koh-samui":"苏梅岛","koh-chang":"象岛","phuket":"普吉岛","chiang-mai":"清迈","isaan":"伊桑东北"};
       var ARCHIVE_UI = {"totalLabel":"共 3 期","filteredSample":"显示 0 / 3 期","matchingArticlesHeading":"本期匹配报道","rubricPrefix":"__RUBRIC__ 版块报道"};
-      var READER_UI = {"totalLabel":"共 40 篇报道","filteredTemplate":"显示 __V__ / 40 篇报道","totalCount":40,"sectionIds":["ueberregional","bangkok","pattaya","koh-samui","koh-chang","phuket","chiang-mai","isaan","archiv","impressum"]};
+      var READER_UI = {"totalLabel":"共 40 篇报道","filteredTemplate":"显示 __V__ / 40 篇报道","totalCount":40,"noMatchHeading":"本期未找到匹配报道","noMatchBody":"本期 40 篇报道中没有与当前关键词相符的内容。","resetSearchLabel":"显示全部报道","sectionIds":["ueberregional","bangkok","pattaya","koh-samui","koh-chang","phuket","chiang-mai","isaan","archiv","impressum"]};
+      var BOOKMARKS_UI = {"storageKey":"thailand_aktuell_bookmarks_v1","issueSlug":"ausgabe-7","bookmarkLabel":"收藏","bookmarkedLabel":"已收藏","filterOnlyLabel":"仅看收藏","showAllLabel":"全部文章","removeLabel":"移除","emptyFilterHeading":"当前筛选下没有已收藏的文章","emptyFilterBody":"您的收藏夹目前为空，或没有已收藏的文章符合当前搜索关键词。","savedOneLabel":"已收藏 1 篇","savedManyTemplate":"已收藏 __N__ 篇","savedZeroLabel":"已收藏 0 篇"};
       var SPEECH_UI = {"langTag":"zh-CN","langCode":"zh","listenLabel":"朗读","pauseLabel":"暂停","resumeLabel":"继续","stopLabel":"停止"};
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue7_media_v1';
@@ -2762,26 +2829,212 @@
         var resetBtn = document.querySelector('[data-edition-search-reset]');
         var countEl = document.querySelector('[data-edition-search-count]');
         var emptyEl = document.querySelector('[data-edition-search-empty]');
+        var emptyHeadingEl = document.querySelector('[data-edition-empty-heading]');
+        var emptyBodyEl = document.querySelector('[data-edition-empty-body]');
+        var drawerEl = document.querySelector('[data-bookmarks-drawer]');
+        var drawerToggleBtn = document.querySelector('[data-bookmarks-drawer-toggle]');
+        var filterToggleBtn = document.querySelector('[data-bookmarks-filter-toggle]');
+        var countBadgeEl = document.querySelector('[data-bookmarks-count-badge]');
+        var drawerCountEl = document.querySelector('[data-bookmarks-drawer-count]');
+        var drawerFilterBtn = document.querySelector('[data-bookmarks-drawer-filter]');
+        var drawerClearBtn = document.querySelector('[data-bookmarks-clear-all]');
+        var drawerCloseBtn = document.querySelector('[data-bookmarks-drawer-close]');
+        var drawerEmptyEl = document.querySelector('[data-bookmarks-drawer-empty]');
+        var drawerListEl = document.querySelector('[data-bookmarks-drawer-list]');
         if (!input) return;
 
         var articles = Array.prototype.slice.call(document.querySelectorAll('[data-searchable-article]'));
         var rubrics = Array.prototype.slice.call(document.querySelectorAll('main > section.rubric'));
+        var articleMetaById = {};
         var corpusMap = articles.map(function (el) {
+          var id = el.getAttribute('data-article-id') || '';
           var rTitle = el.getAttribute('data-rubric-title') || '';
+          var h3 = el.querySelector('h3');
+          var readingTime = el.getAttribute('data-reading-time-text') || '';
+          if (id) {
+            articleMetaById[id] = {
+              id: id,
+              anchorId: el.id || ('article-' + id),
+              rubricTitle: rTitle,
+              headline: h3 && h3.textContent ? h3.textContent.trim() : id,
+              readingTime: readingTime
+            };
+          }
           return (rTitle + ' ' + (el.textContent || '')).toLowerCase();
         });
+
+        var bookmarksOnly = false;
+        var drawerOpen = false;
+        var bookmarkedIds = [];
+
+        function readBookmarks() {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [];
+            var list = parsed[BOOKMARKS_UI.issueSlug];
+            if (!Array.isArray(list)) return [];
+            var out = [];
+            for (var i = 0; i < list.length; i++) {
+              var id = typeof list[i] === 'string' ? list[i].trim() : '';
+              if (id && out.indexOf(id) === -1 && articleMetaById[id]) out.push(id);
+            }
+            return out;
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function writeBookmarks(ids) {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            var map = {};
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) map = parsed;
+            }
+            if (ids.length === 0) {
+              delete map[BOOKMARKS_UI.issueSlug];
+            } else {
+              map[BOOKMARKS_UI.issueSlug] = ids;
+            }
+            localStorage.setItem(BOOKMARKS_UI.storageKey, JSON.stringify(map));
+          } catch (e) {}
+        }
+
+        function formatSavedCount(n) {
+          if (n === 0) return BOOKMARKS_UI.savedZeroLabel;
+          if (n === 1) return BOOKMARKS_UI.savedOneLabel;
+          return BOOKMARKS_UI.savedManyTemplate.replace('__N__', String(n));
+        }
+
+        function setDrawerOpen(nextOpen) {
+          drawerOpen = Boolean(nextOpen);
+          if (drawerEl) {
+            if (drawerOpen) drawerEl.removeAttribute('hidden');
+            else drawerEl.setAttribute('hidden', '');
+          }
+          if (drawerToggleBtn) {
+            drawerToggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+            drawerToggleBtn.classList.toggle('is-drawer-open', drawerOpen);
+          }
+        }
+
+        function renderBookmarksUi() {
+          var savedSet = {};
+          for (var i = 0; i < bookmarkedIds.length; i++) savedSet[bookmarkedIds[i]] = true;
+          var count = bookmarkedIds.length;
+
+          if (countBadgeEl) {
+            countBadgeEl.textContent = String(count);
+            countBadgeEl.classList.toggle('has-items', count > 0);
+          }
+          if (drawerCountEl) {
+            drawerCountEl.textContent = '(' + formatSavedCount(count) + ')';
+          }
+          if (filterToggleBtn) {
+            filterToggleBtn.classList.toggle('is-active', bookmarksOnly);
+            filterToggleBtn.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+          }
+          if (drawerFilterBtn) {
+            if (count > 0) drawerFilterBtn.removeAttribute('hidden');
+            else drawerFilterBtn.setAttribute('hidden', '');
+            drawerFilterBtn.classList.toggle('is-active', bookmarksOnly);
+            drawerFilterBtn.textContent = bookmarksOnly ? BOOKMARKS_UI.showAllLabel : BOOKMARKS_UI.filterOnlyLabel;
+          }
+          if (drawerClearBtn) {
+            if (count > 0) drawerClearBtn.removeAttribute('hidden');
+            else drawerClearBtn.setAttribute('hidden', '');
+          }
+
+          document.querySelectorAll('[data-bookmark-toggle]').forEach(function (btn) {
+            var id = btn.getAttribute('data-bookmark-toggle') || '';
+            var saved = Boolean(savedSet[id]);
+            btn.classList.toggle('is-bookmarked', saved);
+            btn.setAttribute('data-bookmarked', saved ? 'true' : 'false');
+            btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+            var lbl = btn.querySelector('[data-bookmark-label]');
+            if (lbl) lbl.textContent = saved ? BOOKMARKS_UI.bookmarkedLabel : BOOKMARKS_UI.bookmarkLabel;
+          });
+
+          if (drawerEmptyEl && drawerListEl) {
+            if (count === 0) {
+              drawerEmptyEl.style.display = 'block';
+              drawerListEl.setAttribute('hidden', '');
+              drawerListEl.innerHTML = '';
+            } else {
+              drawerEmptyEl.style.display = 'none';
+              drawerListEl.removeAttribute('hidden');
+              drawerListEl.innerHTML = '';
+              bookmarkedIds.forEach(function (id) {
+                var meta = articleMetaById[id];
+                if (!meta) return;
+                var li = document.createElement('li');
+                li.className = 'bookmarks-drawer-item';
+                li.setAttribute('data-bookmark-drawer-item', id);
+
+                var info = document.createElement('div');
+                info.style.minWidth = '0';
+
+                var metaRow = document.createElement('div');
+                metaRow.className = 'bookmarks-drawer-meta';
+                var rubSpan = document.createElement('span');
+                rubSpan.className = 'bookmarks-drawer-rubric';
+                rubSpan.textContent = meta.rubricTitle;
+                metaRow.appendChild(rubSpan);
+                if (meta.readingTime) {
+                  var sep = document.createElement('span');
+                  sep.setAttribute('aria-hidden', 'true');
+                  sep.textContent = '·';
+                  var rtSpan = document.createElement('span');
+                  rtSpan.className = 'meta-mono';
+                  rtSpan.textContent = meta.readingTime;
+                  metaRow.appendChild(sep);
+                  metaRow.appendChild(rtSpan);
+                }
+
+                var link = document.createElement('a');
+                link.className = 'bookmarks-drawer-link';
+                link.href = '#' + meta.anchorId;
+                link.textContent = meta.headline;
+                link.addEventListener('click', function () {
+                  setDrawerOpen(false);
+                });
+
+                info.appendChild(metaRow);
+                info.appendChild(link);
+
+                var rmBtn = document.createElement('button');
+                rmBtn.type = 'button';
+                rmBtn.className = 'bookmarks-drawer-remove';
+                rmBtn.setAttribute('data-bookmark-remove', id);
+                rmBtn.setAttribute('aria-label', BOOKMARKS_UI.removeLabel + ': ' + meta.headline);
+                rmBtn.textContent = '×';
+
+                li.appendChild(info);
+                li.appendChild(rmBtn);
+                drawerListEl.appendChild(li);
+              });
+            }
+          }
+        }
 
         function applyEditionSearch() {
           var raw = (input.value || '').trim().toLowerCase();
           var tokens = raw ? raw.split(/\s+/).filter(Boolean) : [];
-          var isFiltering = tokens.length > 0;
+          var isSearching = tokens.length > 0;
+          var isFiltering = isSearching || bookmarksOnly;
           var visibleCount = 0;
 
           document.body.classList.toggle('is-edition-searching', isFiltering);
-          if (clearBtn) clearBtn.style.display = isFiltering ? 'inline-block' : 'none';
+          if (clearBtn) clearBtn.style.display = isSearching ? 'inline-block' : 'none';
 
           articles.forEach(function (el, idx) {
-            var match = !isFiltering || tokens.every(function (t) { return corpusMap[idx].indexOf(t) !== -1; });
+            var id = el.getAttribute('data-article-id') || '';
+            var matchBookmark = !bookmarksOnly || bookmarkedIds.indexOf(id) !== -1;
+            var matchSearch = !isSearching || tokens.every(function (t) { return corpusMap[idx].indexOf(t) !== -1; });
+            var match = matchBookmark && matchSearch;
             el.style.display = match ? '' : 'none';
             if (match) visibleCount += 1;
           });
@@ -2807,25 +3060,120 @@
             countEl.classList.toggle('is-filtered', isFiltering);
           }
           if (emptyEl) {
+            if (emptyHeadingEl) {
+              emptyHeadingEl.textContent = bookmarksOnly ? BOOKMARKS_UI.emptyFilterHeading : READER_UI.noMatchHeading;
+            }
+            if (emptyBodyEl) {
+              emptyBodyEl.textContent = bookmarksOnly ? BOOKMARKS_UI.emptyFilterBody : READER_UI.noMatchBody;
+            }
+            if (resetBtn) {
+              resetBtn.textContent = bookmarksOnly ? BOOKMARKS_UI.showAllLabel : READER_UI.resetSearchLabel;
+            }
             emptyEl.style.display = (isFiltering && visibleCount === 0) ? 'block' : 'none';
           }
         }
 
-        function clearEditionSearch() {
-          input.value = '';
+        function toggleBookmark(id) {
+          if (!id || !articleMetaById[id]) return;
+          var idx = bookmarkedIds.indexOf(id);
+          if (idx !== -1) {
+            bookmarkedIds.splice(idx, 1);
+          } else {
+            bookmarkedIds.unshift(id);
+          }
+          writeBookmarks(bookmarkedIds);
+          renderBookmarksUi();
           applyEditionSearch();
-          input.focus();
+        }
+
+        function clearEditionFilters() {
+          input.value = '';
+          bookmarksOnly = false;
+          renderBookmarksUi();
+          applyEditionSearch();
         }
 
         input.addEventListener('input', applyEditionSearch);
         input.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && input.value) {
             e.preventDefault();
-            clearEditionSearch();
+            input.value = '';
+            applyEditionSearch();
+            input.focus();
           }
         });
-        if (clearBtn) clearBtn.addEventListener('click', clearEditionSearch);
-        if (resetBtn) resetBtn.addEventListener('click', clearEditionSearch);
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            input.value = '';
+            applyEditionSearch();
+            input.focus();
+          });
+        }
+        if (resetBtn) resetBtn.addEventListener('click', clearEditionFilters);
+        if (drawerToggleBtn) {
+          drawerToggleBtn.addEventListener('click', function () {
+            setDrawerOpen(!drawerOpen);
+          });
+        }
+        if (drawerCloseBtn) {
+          drawerCloseBtn.addEventListener('click', function () {
+            setDrawerOpen(false);
+          });
+        }
+        if (filterToggleBtn) {
+          filterToggleBtn.addEventListener('click', function () {
+            bookmarksOnly = !bookmarksOnly;
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+        if (drawerFilterBtn) {
+          drawerFilterBtn.addEventListener('click', function () {
+            bookmarksOnly = !bookmarksOnly;
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+        if (drawerClearBtn) {
+          drawerClearBtn.addEventListener('click', function () {
+            bookmarkedIds = [];
+            bookmarksOnly = false;
+            writeBookmarks(bookmarkedIds);
+            renderBookmarksUi();
+            applyEditionSearch();
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          var toggleBtn = e.target && e.target.closest ? e.target.closest('[data-bookmark-toggle]') : null;
+          if (toggleBtn) {
+            toggleBookmark(toggleBtn.getAttribute('data-bookmark-toggle') || '');
+            return;
+          }
+          var removeBtn = e.target && e.target.closest ? e.target.closest('[data-bookmark-remove]') : null;
+          if (removeBtn) {
+            var rmId = removeBtn.getAttribute('data-bookmark-remove') || '';
+            var pos = bookmarkedIds.indexOf(rmId);
+            if (pos !== -1) {
+              bookmarkedIds.splice(pos, 1);
+              writeBookmarks(bookmarkedIds);
+              renderBookmarksUi();
+              applyEditionSearch();
+            }
+          }
+        });
+
+        window.addEventListener('storage', function (e) {
+          if (!e || e.key === BOOKMARKS_UI.storageKey || e.key === null) {
+            bookmarkedIds = readBookmarks();
+            renderBookmarksUi();
+            applyEditionSearch();
+          }
+        });
+
+        bookmarkedIds = readBookmarks();
+        renderBookmarksUi();
+        applyEditionSearch();
       }
 
       function initArticleShareCopy() {
@@ -3254,7 +3602,7 @@
     })();
   </script>
   <!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:START -->
-  <script src="../archive-nav.js" defer></script>
-  <!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:END -->
+<script src="../archive-nav.js" defer></script>
+<!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:END -->
 </body>
 </html>

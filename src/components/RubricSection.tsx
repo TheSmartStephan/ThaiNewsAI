@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Check, Clock, Link2, Mail, MessageCircle, Pause, Play, Share2, Square, Volume2 } from 'lucide-react';
+import { Bookmark, Check, Clock, Link2, Mail, MessageCircle, Pause, Play, Share2, Square, Volume2 } from 'lucide-react';
 import { CURRENT_ISSUE_SLUG, resolvePublicHttpsUrl } from '../data/sharedMedia';
 import { LANGUAGES, type ArticleData, type EditionUI, type LangCode, type MediaSlotId, type RubricSectionData } from '../data/types';
 import { CURRENT_ISSUE_ISO_DATE, getArticleSeo } from '../utils/articleSeo';
+import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
 import {
   READER_UI_LABELS,
   buildArticleShareLinks,
@@ -25,6 +26,9 @@ interface RubricSectionProps {
   sharedImages: Partial<Record<MediaSlotId, string>>;
   sharedVideoUrl: string;
   searchQuery?: string;
+  bookmarkedIds?: ReadonlySet<string>;
+  bookmarksOnly?: boolean;
+  onToggleBookmark?: (articleId: string) => void;
   speechState?: ArticleSpeechState;
   onToggleArticleSpeech?: (articleId: string, text: string) => void;
   onStopArticleSpeech?: () => void;
@@ -55,6 +59,8 @@ function ArticleCard({
   speechState,
   onToggleArticleSpeech,
   onStopArticleSpeech,
+  isBookmarked = false,
+  onToggleBookmark,
   onOpenInsertPhoto,
   onRemovePhoto,
 }: {
@@ -69,6 +75,8 @@ function ArticleCard({
   speechState?: ArticleSpeechState;
   onToggleArticleSpeech?: (articleId: string, text: string) => void;
   onStopArticleSpeech?: () => void;
+  isBookmarked?: boolean;
+  onToggleBookmark?: (articleId: string) => void;
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
 }) {
@@ -78,6 +86,7 @@ function ArticleCard({
   const htmlLang = LANGUAGES.find((l) => l.code === activeLang)?.htmlLang ?? activeLang;
   const readerLabels = READER_UI_LABELS[activeLang];
   const speechLabels = SPEECH_UI_LABELS[activeLang];
+  const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const readingMinutes = estimateReadingMinutes(article, activeLang);
   const isThisArticleActive = speechState?.activeArticleId === article.id;
   const isThisPlaying = isThisArticleActive && speechState?.status === 'playing';
@@ -207,6 +216,28 @@ function ArticleCard({
             )}
           </span>
         )}
+        {onToggleBookmark && (
+          <button
+            type="button"
+            onClick={() => onToggleBookmark(article.id)}
+            aria-pressed={isBookmarked}
+            aria-label={bookmarkLabels.bookmarkArticleAria(article.headline, isBookmarked)}
+            data-testid={`bookmark-toggle-${article.id}`}
+            data-bookmarked={isBookmarked ? 'true' : 'false'}
+            className={`no-print inline-flex items-center gap-1 px-1.5 py-0.5 border text-[10.5px] font-sans font-semibold transition-colors cursor-pointer ${
+              isBookmarked
+                ? 'border-[#8B1E24] bg-[#8B1E24] text-[#F8F5EE]'
+                : 'border-[#CBC4B6] bg-[#EFECE3]/80 text-[#3A352E] hover:border-[#8B1E24] hover:text-[#8B1E24]'
+            }`}
+          >
+            <Bookmark
+              className="w-2.5 h-2.5 shrink-0"
+              fill={isBookmarked ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+            <span>{isBookmarked ? bookmarkLabels.bookmarkedLabel : bookmarkLabels.bookmarkLabel}</span>
+          </button>
+        )}
       </div>
 
       <h3
@@ -334,6 +365,9 @@ export function RubricSection({
   sharedImages,
   sharedVideoUrl,
   searchQuery = '',
+  bookmarkedIds,
+  bookmarksOnly = false,
+  onToggleBookmark,
   speechState,
   onToggleArticleSpeech,
   onStopArticleSpeech,
@@ -350,17 +384,22 @@ export function RubricSection({
   cartoonFeature,
 }: RubricSectionProps) {
   const isSearching = searchQuery.trim().length > 0;
-  const matchedArticles = isSearching
-    ? rubric.articles.filter((article) => matchesArticleSearch(article, rubric.title, searchQuery))
+  const isFiltering = isSearching || bookmarksOnly;
+  const matchedArticles = isFiltering
+    ? rubric.articles.filter((article) => {
+        if (bookmarksOnly && !bookmarkedIds?.has(article.id)) return false;
+        if (isSearching && !matchesArticleSearch(article, rubric.title, searchQuery)) return false;
+        return true;
+      })
     : rubric.articles;
 
-  if (isSearching && matchedArticles.length === 0) {
+  if (isFiltering && matchedArticles.length === 0) {
     return null;
   }
 
   const [leadArticle, secondArticle, ...bottomArticles] = matchedArticles;
   const showVideoBlock = Boolean(
-    !isSearching && rubric.includeVideoPlaceholder && (!isLiveReadOnly || Boolean(sharedVideoUrl.trim()))
+    !isFiltering && rubric.includeVideoPlaceholder && (!isLiveReadOnly || Boolean(sharedVideoUrl.trim()))
   );
 
   return (
@@ -385,8 +424,8 @@ export function RubricSection({
         </span>
       </div>
 
-      {isSearching ? (
-        /* Clean, balanced grid when full-text edition search is active */
+      {isFiltering ? (
+        /* Clean, balanced grid when full-text edition search or bookmarks filter is active */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-x-0 lg:gap-y-7">
           {matchedArticles.map((article, index) => {
             const colPos = index % 3;
@@ -409,6 +448,8 @@ export function RubricSection({
                   speechState={speechState}
                   onToggleArticleSpeech={onToggleArticleSpeech}
                   onStopArticleSpeech={onStopArticleSpeech}
+                  isBookmarked={Boolean(bookmarkedIds?.has(article.id))}
+                  onToggleBookmark={onToggleBookmark}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -436,6 +477,8 @@ export function RubricSection({
                   speechState={speechState}
                   onToggleArticleSpeech={onToggleArticleSpeech}
                   onStopArticleSpeech={onStopArticleSpeech}
+                  isBookmarked={Boolean(bookmarkedIds?.has(leadArticle.id))}
+                  onToggleBookmark={onToggleBookmark}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -455,6 +498,8 @@ export function RubricSection({
                   speechState={speechState}
                   onToggleArticleSpeech={onToggleArticleSpeech}
                   onStopArticleSpeech={onStopArticleSpeech}
+                  isBookmarked={Boolean(bookmarkedIds?.has(secondArticle.id))}
+                  onToggleBookmark={onToggleBookmark}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -487,6 +532,8 @@ export function RubricSection({
                     speechState={speechState}
                     onToggleArticleSpeech={onToggleArticleSpeech}
                     onStopArticleSpeech={onStopArticleSpeech}
+                    isBookmarked={Boolean(bookmarkedIds?.has(article.id))}
+                    onToggleBookmark={onToggleBookmark}
                     onOpenInsertPhoto={onOpenInsertPhoto}
                     onRemovePhoto={onRemovePhoto}
                   />

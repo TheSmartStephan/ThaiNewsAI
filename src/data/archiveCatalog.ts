@@ -414,6 +414,111 @@ export function formatIsoDateForDisplay(isoDate: string, lang: LangCode): string
  */
 export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
+    issueNumber: 8,
+    slug: 'ausgabe-8',
+    isoDate: '2026-12-20',
+    dateLine: 'Sonntag, 20. Dezember 2026',
+    title: 'THAILAND AKTUELL — Ausgabe Nr. 8 · Sonntag, 20. Dezember 2026',
+    leadHeadline: 'Sanam Luang öffnet heute das Königliche Krematorium – Kältefront erreicht Thailand pünktlich zur Weihnachtswoche',
+    photoCount: 0,
+    languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
+    localized: {
+      de: {
+        issueLabel: 'Ausgabe Nr. 8',
+        dateLine: 'Sonntag, 20. Dezember 2026',
+        leadHeadline: 'Sanam Luang öffnet heute das Königliche Krematorium – Kältefront erreicht Thailand pünktlich zur Weihnachtswoche',
+        rubricHeadlines: {
+          ueberregional: [
+            'Sanam Luang öffnet heute das Königliche Krematorium – Kältefront erreicht Thailand pünktlich zur Weihnachtswoche',
+            'Schluss mit Wartemarken: Verkehrsamt startet ab 30. Dezember landesweite Online-Führerscheinverlängerung',
+            'JSCCIB sieht 2,6 Prozent Wachstum dank Elektronik-Boom – doch die Haushaltsschulden mahnen zur Vorsicht',
+            'Null Toleranz vor dem Fest: Behörden warnen Urlauber vor E-Zigaretten-Strafen und abgegriffenen Reisepässen',
+            'Aktienhandel ab 15, Rekord-Gold bei 59.400 Baht und Supermond an Heiligabend: Thailands kuriose Weihnachtswoche',
+          ],
+          bangkok: [
+            '„Bus to Air“ ab Don Mueang: AirAsia und Transport Co. schmieden Kombi-Ticket bis nach Laos',
+            'Cannabis-Extrakt in Schokoladenpapier und 66 Kilo Blüten: Fahnder stellen zwei Vietnamesen in Bangkok',
+            'Kollaps-Gefahr am 4. Januar? Verkehrsausschuss warnt vor Gedränge unter dem neuen 17–45-Baht-Bahntarif',
+            'Feinstaub hängt zäh über dem Chao Phraya: BMA verschärft Kontrollen bis zur kühlen Nordost-Brise',
+            'Ausgesetztes Neugeborenes in Bang Khun Thian: Schnelle Festnahme weckt Debatte über Notfallhilfen für Mütter',
+          ],
+          pattaya: [
+            'Bis zu 90 Prozent Bettenauslastung: Nach Tomorrowland rollt in Pattaya die Weihnachts- und Silvesterwelle',
+            'Falscher Durchzug am Kartenterminal: Polizei in Pattaya hebt organisierte Kreditkarten-Betrugsringe aus',
+            '90-Tage-Ultimatum im Ostkorridor: Industrieministerium jagt Risikofabriken und illegale Müllkippen',
+            'Langzeit-Overstay am Golf beendet: Einwanderungspolizei nimmt Ausländer bei Schwerpunkt-Kontrolle fest',
+            'Kaviar-Menü trifft Som Tam: Kühle Abendbrise an der Beach Road beschert Gastronomen volle Terrassen',
+          ],
+          'koh-samui': [
+            'Hanglage mit Meerblick heiß begehrt: Ausländische Investoren treiben Villen-Boom auf Samui und Phangan',
+            'Enge Fahndungsachse im Golf: Polizei auf Koh Samui verschärft Zusammenarbeit mit internationalen Ermittlern',
+            'Sonne, Wolken, kurze Schauer: Fährbetreiber zwischen Samui und Festland sichern den Weihnachtsverkehr',
+            '317 Schwarzspitzen-Riffhaie in der Maya Bay gezählt – Rückenwind für Meeresschutz rund um Ang Thong',
+            'Wellness statt Massentrubel: Wie Samuis Boutique-Resorts von Thailands Gesundheitstourismus-Offensive profitieren',
+          ],
+          'koh-chang': [
+            'Milliarden-Masterplan für die Elefanteninsel: Regierung will Koh Chang zur Ökotourismus-Vorzeigeregion machen',
+            '5,9 Kilometer Beton übers Meer: EXAT treibt Machbarkeitsstudien für die mautpflichtige Koh-Chang-Brücke voran',
+            'Grüne Auszeichnungen zahlen sich aus: Hohe Festtags-Buchungen auf Koh Chang, Koh Mak und Koh Kood',
+            'Hochsaison ohne Müllberg: Nationalpark Mu Ko Chang und Hoteliers kämpfen gemeinsam für saubere Riffe',
+            '32 Grad und frische Ostbrise: Der White Sand Beach startet strahlend in die Weihnachtswoche',
+          ],
+          phuket: [
+            'Hunderte Polizisten im Dauereinsatz: Nach dem Festival EDC Thailand 2026 lenkt Phuket die Weihnachtswelle',
+            'Bremsversagen in Karon, Crash auf der Thepkrasattri Road: Phukets Straßenverkehr sorgt erneut für Entsetzen',
+            'Konsequenzen nach dem Feuer-Drama von Patong: Behörden verschärfen Brandschutz-Prüfungen nach elf Todesopfern',
+            'Rote Flaggen ernst nehmen: Rettungsschwimmer mahnen nach jüngsten Badeunfällen zu mehr Respekt vor der Strömung',
+            'Sandelholzblüten im Sonnenschein: Phukets Tempel gedenken Königinmutter Sirikit bei 33 Grad',
+          ],
+          'chiang-mai': [
+            'Blütenpracht, Weihnachtsmarkt und Lanna-Laternen: Chiang Mai feiert das große Dezember-Finale',
+            'Umweltzonen für die Rose des Nordens: Stadt und Provinz feilen an strengeren Regeln gegen Winter-Smog',
+            'Vom Marathon in die Kunstgassen: Design Week und Läufer füllen die Altstadt rund um den Wassergraben',
+            '18 Grad zum Morgenkaffee, Nebelmeer am Gipfel: Doi Inthanon, Nan und Mae Hong Son im Winterrausch',
+            'Gänsebraten neben Khao Soi: Festliche Community-Dinners lassen Chiang Mais Lokale aufblühen',
+          ],
+          isaan: [
+            'Böiger Nordostwind mit bis zu 75 km/h: Kältefront stürzt Isaan in trockene Winterkühle und erhöht Brandgefahr',
+            'Vollgas bis 2031: Sportbehörde SAT verteidigt Milliarden-Budget für die MotoGP-Rennen in Buriram',
+            'Kampf um Thailands größten Wählerblock: Pheu Thai, Bhumjaithai und Herausforderer machen im Isaan mobil',
+            'Entwarnung für Kunden und Mieter: The Mall Korat läuft trotz laufender Pachtprüfungen stabil weiter',
+            'Klare Nächte bei 16 Grad: Korat, Udon Thani und Khon Kaen werden zum ruhigen Weihnachtsziel für Familien',
+          ],
+        },
+      },
+      th: {
+        issueLabel: 'ฉบับที่ 8',
+        dateLine: 'วันอาทิตย์ที่ 20 ธันวาคม 2569',
+        leadHeadline: 'ท้องสนามหลวงเปิดให้ประชาชนเข้าชมพระเมรุมาศวันแรก – มวลอากาศเย็นแผ่ปกคลุมไทยรับสัปดาห์คริสต์มาส',
+      },
+      en: {
+        issueLabel: 'Issue No. 8',
+        dateLine: 'Sunday, 20 December 2026',
+        leadHeadline: 'Sanam Luang Opens Royal Crematorium Today as Cold Front Reaches Thailand for Christmas Week',
+      },
+      ru: {
+        issueLabel: 'Выпуск № 8',
+        dateLine: 'Воскресенье, 20 декабря 2026 г.',
+        leadHeadline: 'Королевский крематорий на Санам Луанг открылся сегодня — холодный фронт приходит в Таиланд к рождественской неделе',
+      },
+      zh: {
+        issueLabel: '第 8 期',
+        dateLine: '2026年12月20日 星期日',
+        leadHeadline: '王家田皇家火化亭今日正式向公众开放，强冷空气如期抵泰迎接圣诞周',
+      },
+      fr: {
+        issueLabel: 'Édition n° 8',
+        dateLine: 'Dimanche 20 décembre 2026',
+        leadHeadline: 'Sanam Luang ouvre aujourd’hui le crématorium royal alors qu’un front froid rafraîchit la Thaïlande pour Noël',
+      },
+      es: {
+        issueLabel: 'Edición n.º 8',
+        dateLine: 'Domingo, 20 de diciembre de 2026',
+        leadHeadline: 'Sanam Luang abre hoy el crematorio real mientras un frente frío refresca Tailandia para la semana navideña',
+      },
+    },
+  },
+  {
     issueNumber: 7,
     slug: 'ausgabe-7',
     isoDate: '2026-12-19',
