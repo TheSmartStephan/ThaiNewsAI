@@ -55,6 +55,14 @@ import {
   parseFxRatesFromMarketData,
 } from './readingExperience';
 import { SPEECH_LANG_TAGS, SPEECH_UI_LABELS } from './speechReader';
+import {
+  THAILAND_ISLAND_PATHS,
+  THAILAND_MAINLAND_PATH,
+  THAILAND_MAP_UI_LABELS,
+  THAILAND_MAP_VIEWBOX,
+  buildThailandMapRegions,
+  resolveMapRegion,
+} from './thailandMap';
 
 function escapeHtml(str: string): string {
   return str
@@ -801,6 +809,104 @@ export function buildStandaloneEditionHtml(
     resumeLabel: speechLabels.resumeLabel,
     stopLabel: speechLabels.stopLabel,
   }).replace(/</g, '\\u003c');
+
+  const mapLabels = THAILAND_MAP_UI_LABELS[edition.lang];
+  const mapRegions = buildThailandMapRegions(edition);
+  const initialMapRegion = resolveMapRegion(mapRegions, 'bangkok');
+  const serializedMapPayload = JSON.stringify({
+    regions: mapRegions.map((r) => ({
+      rubricId: r.rubricId,
+      title: r.title,
+      shortLabel: r.shortLabel,
+      subtitle: r.subtitle,
+      editionPage: r.editionPage,
+      currentC: r.currentC,
+      weatherSummary: r.weatherSummary,
+      days: r.days,
+      articleCount: r.articleCount,
+      articleCountText: mapLabels.articleCountLabel(r.articleCount),
+      jumpText: mapLabels.jumpToRubricLabel(r.shortLabel),
+      articles: r.articles.map((a) => ({
+        id: a.id,
+        anchorId: a.anchorId,
+        kicker: a.kicker,
+        location: a.location,
+        headline: a.headline,
+        readingTimeText: readerLabels.readingTimeLabel(a.readingMinutes),
+      })),
+    })),
+    rainChanceShort: mapLabels.rainChanceShort,
+    initialRegionId: initialMapRegion.rubricId,
+  }).replace(/</g, '\\u003c');
+
+  const staticMapTabsHtml = mapRegions
+    .map((region) => {
+      const isActive = region.rubricId === initialMapRegion.rubricId;
+      return `<button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="th-map-tab${
+        isActive ? ' is-active' : ''
+      }" data-map-region-tab="${region.rubricId}"><span>${escapeHtml(region.shortLabel)}</span><span class="th-map-tab-temp">${
+        region.currentC
+      }°</span></button>`;
+    })
+    .join('');
+
+  const staticMapIslandsHtml = (
+    Object.entries(THAILAND_ISLAND_PATHS) as Array<['phuket' | 'koh-samui' | 'koh-chang', string]>
+  )
+    .map(
+      ([islandId, d]) =>
+        `<path d="${d}" class="th-map-land" data-map-island="${islandId}" stroke-width="1.2" />`
+    )
+    .join('');
+
+  const staticMapPinsHtml = mapRegions
+    .filter((region) => region.pin !== null)
+    .map((region) => {
+      const pin = region.pin!;
+      const isActive = region.rubricId === initialMapRegion.rubricId;
+      return `<g transform="translate(${pin.x}, ${pin.y})" role="button" tabindex="0" aria-label="${escapeHtml(
+        `${region.title} — ${region.currentC}°C`
+      )}" aria-pressed="${isActive ? 'true' : 'false'}" class="th-map-pin${
+        isActive ? ' is-active' : ''
+      }" data-map-pin="${region.rubricId}"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="${
+        isActive ? '5.8' : '4.4'
+      }" class="th-map-pin-dot" stroke-width="1.6" /><text x="${pin.labelDx}" y="${
+        pin.labelDy
+      }" text-anchor="${pin.labelAnchor}" font-size="${
+        isActive ? '11' : '10.2'
+      }" font-weight="${
+        isActive ? '700' : '600'
+      }" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">${escapeHtml(
+        `${region.shortLabel} ${region.currentC}°`
+      )}</text></g>`;
+    })
+    .join('');
+
+  const staticMapInitialDaysHtml = initialMapRegion.days
+    .map(
+      (day) => `<div class="th-map-day"><div class="th-map-day-top"><strong>${escapeHtml(
+        day.dayLabel
+      )}</strong><span class="th-map-day-temp">${day.highC}° / ${
+        day.lowC
+      }°</span></div><div class="th-map-day-sub"><span>${escapeHtml(
+        day.conditionText
+      )}</span><span class="th-map-day-rain">${escapeHtml(mapLabels.rainChanceShort)} ${
+        day.rainPct
+      }%</span></div></div>`
+    )
+    .join('');
+
+  const staticMapInitialArticlesHtml = initialMapRegion.articles
+    .map(
+      (art) => `<li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">${escapeHtml(
+        art.kicker
+      )}</span><span>·</span><span>${escapeHtml(art.location)}</span><span>·</span><span class="meta-mono">${escapeHtml(
+        readerLabels.readingTimeLabel(art.readingMinutes)
+      )}</span></div><a href="#${escapeHtml(art.anchorId)}" class="th-map-art-link" data-map-jump-link="true">${escapeHtml(
+        art.headline
+      )}</a></li>`
+    )
+    .join('');
   const floatingNavOptionsHtml = [
     ...edition.rubrics.map((r) => `<option value="${r.id}">${escapeHtml(r.title)}</option>`),
     `<option value="archiv">${escapeHtml(archiveLabels.heading)}</option>`,
@@ -916,6 +1022,8 @@ ${hreflangLinksHtml}
     .rubric-nav { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; padding:10px 4px; border-bottom:1px solid var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
     .rubric-nav a { text-decoration:none; color:var(--ink); }
     .rubric-nav a:hover { color:var(--accent); text-decoration:underline; }
+    .rubric-nav-map-btn { display:inline-flex; align-items:center; gap:4px; border:0; background:transparent; padding:0; font-family:inherit; font-size:inherit; font-weight:700; text-transform:uppercase; letter-spacing:inherit; color:var(--accent); cursor:pointer; }
+    .rubric-nav-map-btn:hover, .rubric-nav-map-btn.is-drawer-open { text-decoration:underline; text-underline-offset:4px; }
     .nav-sep { color:#ADA596; font-weight:400; }
     .front-weather { padding:12px 16px; margin:16px 0 24px; background:var(--tint); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
     .front-weather-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
@@ -1008,6 +1116,84 @@ ${hreflangLinksHtml}
     .bookmarks-drawer-link:hover { color:var(--accent); text-decoration:underline; }
     .bookmarks-drawer-remove { flex-shrink:0; border:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:13px; line-height:1; padding:3px 7px; cursor:pointer; }
     .bookmarks-drawer-remove:hover { border-color:var(--accent); color:var(--accent); }
+    .th-map-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:16px 20px; font-family:system-ui,sans-serif; }
+    .th-map-drawer[hidden] { display:none !important; }
+    .th-map-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--rule); }
+    .th-map-head-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+    .th-map-head-title h2 { font-family:'Playfair Display',serif; font-size:19px; margin:0; color:var(--ink); }
+    .th-map-head-sub { font-size:12px; color:var(--muted); }
+    .th-map-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+    .th-map-tab { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 10px; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .th-map-tab:hover { border-color:var(--ink); background:var(--tint); }
+    .th-map-tab.is-active { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .th-map-tab-temp { font-family:'IBM Plex Mono',monospace; font-size:10.5px; opacity:.85; }
+    .th-map-grid { display:grid; grid-template-columns:minmax(270px,345px) 1fr; gap:18px; margin-top:14px; align-items:start; }
+    .th-map-card, .th-map-dossier { border:1px solid var(--rule); background:var(--paper); padding:14px; }
+    .th-map-stage { max-width:320px; margin:0 auto; }
+    .th-map-svg { width:100%; height:auto; display:block; user-select:none; }
+    .th-map-hint { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--rule); font-size:11px; color:var(--muted); line-height:1.4; }
+    .th-map-sea { fill:#F3EFE6; }
+    .th-map-graticule { stroke:#D7D0C2; }
+    .th-map-coord, .th-map-sea-label { fill:#787064; }
+    .th-map-compass { stroke:#524B42; fill:#524B42; }
+    .th-map-compass-needle { fill:#8B1E24; stroke:none; }
+    .th-map-land { fill:#E7E1D4; stroke:#5C554B; cursor:pointer; transition:fill .15s,stroke .15s; }
+    .th-map-land:hover { fill:#DED6C6; }
+    .th-map-land.is-national-active { fill:#E3D6C8; stroke:#8B1E24; stroke-width:1.8; }
+    .th-map-pin { cursor:pointer; outline:none; }
+    .th-map-pin-halo { stroke:#8B1E24; opacity:0; transition:opacity .15s; }
+    .th-map-pin.is-active .th-map-pin-halo { opacity:.45; }
+    .th-map-pin-dot { fill:#161412; stroke:#F8F5EE; transition:fill .15s; }
+    .th-map-pin-label { fill:#161412; paint-order:stroke; stroke:#F8F5EE; stroke-width:3px; stroke-linejoin:round; transition:fill .15s; }
+    .th-map-pin:hover .th-map-pin-dot, .th-map-pin.is-active .th-map-pin-dot { fill:#8B1E24; }
+    .th-map-pin:hover .th-map-pin-label, .th-map-pin.is-active .th-map-pin-label { fill:#8B1E24; }
+    html[data-reading-theme="sepia"] .th-map-sea { fill:#ECDFC9; }
+    html[data-reading-theme="sepia"] .th-map-graticule { stroke:#D2BFA0; }
+    html[data-reading-theme="sepia"] .th-map-coord, html[data-reading-theme="sepia"] .th-map-sea-label { fill:#6C5741; }
+    html[data-reading-theme="sepia"] .th-map-land { fill:#E2CFA9; stroke:#5E4D3A; }
+    html[data-reading-theme="sepia"] .th-map-land.is-national-active { fill:#DCC29A; stroke:#8F261F; }
+    html[data-reading-theme="sepia"] .th-map-pin-dot { fill:#2B2118; stroke:#F2E7D3; }
+    html[data-reading-theme="sepia"] .th-map-pin-label { fill:#2B2118; stroke:#F2E7D3; }
+    html[data-reading-theme="dark"] .th-map-sea { fill:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-graticule { stroke:#332F29; }
+    html[data-reading-theme="dark"] .th-map-coord, html[data-reading-theme="dark"] .th-map-sea-label { fill:#989082; }
+    html[data-reading-theme="dark"] .th-map-compass { stroke:#ACA497; fill:#ACA497; }
+    html[data-reading-theme="dark"] .th-map-compass-needle { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-land { fill:#2B2722; stroke:#7A7266; }
+    html[data-reading-theme="dark"] .th-map-land.is-national-active { fill:#392927; stroke:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin-dot { fill:#ECE6DB; stroke:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-pin-label { fill:#ECE6DB; stroke:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-dot, html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-dot { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-label, html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-label { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin-halo { stroke:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-tab.is-active { background:#9F2930; border-color:#9F2930; color:#F8F5EE; }
+    .th-map-dossier-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .th-map-dossier-meta { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .th-map-dossier-page { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .th-map-dossier-title { font-family:'Playfair Display',serif; font-size:23px; margin:4px 0 3px; line-height:1.15; color:var(--ink); }
+    .th-map-dossier-sub { margin:0; font-family:'Source Serif 4',Georgia,serif; font-size:13.5px; color:var(--muted); }
+    .th-map-jump-btn { display:inline-flex; align-items:center; gap:6px; background:var(--ink); color:var(--paper); text-decoration:none; font-size:11.5px; font-weight:700; padding:8px 13px; white-space:nowrap; transition:background .15s; }
+    .th-map-jump-btn:hover { background:var(--accent); color:var(--paper); }
+    .th-map-weather-box { margin-top:14px; border:1px solid var(--rule); background:var(--tint); padding:12px; }
+    .th-map-weather-top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+    .th-map-weather-now { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+    .th-map-temp-big { font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:700; color:var(--ink); }
+    .th-map-weather-sum { font-family:'Source Serif 4',Georgia,serif; font-size:13.5px; color:var(--ink); }
+    .th-map-forecast-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+    .th-map-day { border:1px solid var(--rule); background:var(--paper); padding:7px 9px; font-size:11.5px; }
+    .th-map-day-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .th-map-day-temp { font-family:'IBM Plex Mono',monospace; font-weight:700; }
+    .th-map-day-sub { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; font-size:10.5px; color:var(--muted); }
+    .th-map-day-rain { font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+    .th-map-articles-head { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:14px 0 8px; }
+    .th-map-articles { list-style:none; margin:0; padding:0; }
+    .th-map-art-item { padding:8px 0; border-top:1px solid var(--rule); }
+    .th-map-art-item:first-child { border-top:0; padding-top:0; }
+    .th-map-art-meta { font-size:10.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+    .th-map-art-kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .th-map-art-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .th-map-art-link:hover { color:var(--accent); text-decoration:underline; }
+    @media (max-width: 900px) { .th-map-grid { grid-template-columns:1fr; } .th-map-forecast-grid { grid-template-columns:1fr; } }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -1265,6 +1451,8 @@ ${
 
     <nav class="rubric-nav" aria-label="Rubriken">
       ${rubricNavHtml}
+      <span class="nav-sep no-print" aria-hidden="true">·</span>
+      <button type="button" class="rubric-nav-map-btn no-print" data-masthead-map-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(mapLabels.toolbarButtonLabel)}</span></button>
       <span class="nav-sep" aria-hidden="true">·</span>
       <a href="#archiv">${escapeHtml(archiveLabels.navLabel)}</a>
       <span class="nav-sep" aria-hidden="true">·</span>
@@ -1282,6 +1470,9 @@ ${
       <div class="search-bar-right">
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">${escapeHtml(readerLabels.matchCountLabel(totalArticlesCount, totalArticlesCount))}</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
+        <div class="prefs-group">
+          <button type="button" class="prefs-btn" data-map-drawer-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(mapLabels.toolbarButtonLabel)}</span></button>
+        </div>
         <div class="prefs-group" role="group" aria-label="${escapeHtml(bookmarkLabels.drawerToggleLabel)}">
           <button type="button" class="prefs-btn" data-bookmarks-drawer-toggle="true" aria-expanded="false" aria-controls="bookmarks-drawer-panel"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>${escapeHtml(bookmarkLabels.drawerToggleLabel)}</span><span class="bm-count-badge" data-bookmarks-count-badge="true">0</span></button>
           <button type="button" class="prefs-btn" data-bookmarks-filter-toggle="true" aria-pressed="false">${escapeHtml(bookmarkLabels.filterOnlyLabel)}</button>
@@ -1318,6 +1509,57 @@ ${
       </div>
       <p class="bookmarks-drawer-empty" data-bookmarks-drawer-empty="true">${escapeHtml(bookmarkLabels.emptyDrawerText)}</p>
       <ul class="bookmarks-drawer-list" data-bookmarks-drawer-list="true" hidden></ul>
+    </section>
+
+    <section id="thailand-map-drawer" class="th-map-drawer no-print" data-thailand-map-drawer="true" aria-label="${escapeHtml(mapLabels.drawerHeading)}" hidden>
+      <div class="th-map-head">
+        <div class="th-map-head-title">
+          <h2>${escapeHtml(mapLabels.drawerHeading)}</h2>
+          <span class="th-map-head-sub">${escapeHtml(mapLabels.drawerSubtitle)}</span>
+        </div>
+        <button type="button" class="bookmarks-drawer-btn" data-map-drawer-close="true" aria-label="${escapeHtml(mapLabels.closeLabel)}">×</button>
+      </div>
+      <div class="th-map-tabs" role="tablist" aria-label="${escapeHtml(mapLabels.mapAriaLabel)}">${staticMapTabsHtml}</div>
+      <div class="th-map-grid">
+        <div class="th-map-card">
+          <div class="th-map-stage">
+            <svg viewBox="${THAILAND_MAP_VIEWBOX}" role="img" aria-label="${escapeHtml(mapLabels.mapAriaLabel)}" class="th-map-svg" data-thailand-map-svg="true">
+              <rect x="0" y="0" width="380" height="560" class="th-map-sea" />
+              <g class="th-map-graticule" stroke-dasharray="2 3" stroke-width="0.75">
+                <line x1="152" y1="14" x2="152" y2="546" /><line x1="216" y1="14" x2="216" y2="546" /><line x1="280" y1="14" x2="280" y2="546" />
+                <line x1="14" y1="113" x2="366" y2="113" /><line x1="14" y1="247" x2="366" y2="247" /><line x1="14" y1="380" x2="366" y2="380" /><line x1="14" y1="480" x2="366" y2="480" />
+              </g>
+              <g class="th-map-coord" font-size="8.5" font-family="'IBM Plex Mono',monospace"><text x="14" y="109">18°N</text><text x="14" y="243">14°N</text><text x="14" y="376">10°N</text><text x="14" y="476">7°N</text></g>
+              <g transform="translate(342, 42)" class="th-map-compass"><circle cx="0" cy="0" r="14" fill="none" stroke-width="0.8" /><path d="M 0 -10 L 3 0 L 0 -2 L -3 0 Z" class="th-map-compass-needle" /><path d="M 0 10 L 2.2 0 L -2.2 0 Z" fill="none" stroke-width="0.7" /><text x="0" y="-17" text-anchor="middle" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">${escapeHtml(mapLabels.northLabel)}</text></g>
+              <text x="56" y="404" font-size="8.5" letter-spacing="1.6" font-family="Georgia,serif" font-style="italic" text-anchor="middle" transform="rotate(-68 56 404)" class="th-map-sea-label">${escapeHtml(mapLabels.andamanSeaLabel)}</text>
+              <text x="248" y="386" font-size="8.5" letter-spacing="1.5" font-family="Georgia,serif" font-style="italic" text-anchor="middle" class="th-map-sea-label">${escapeHtml(mapLabels.gulfOfThailandLabel)}</text>
+              <path d="${THAILAND_MAINLAND_PATH}" class="th-map-land" data-map-mainland="true" stroke-width="1.25" stroke-linejoin="round" />
+              ${staticMapIslandsHtml}
+              ${staticMapPinsHtml}
+            </svg>
+          </div>
+          <p class="th-map-hint">${escapeHtml(mapLabels.hintText)}</p>
+        </div>
+        <div class="th-map-dossier" data-thailand-map-dossier="true">
+          <div class="th-map-dossier-head">
+            <div>
+              <div class="th-map-dossier-meta"><span class="th-map-dossier-page" data-map-page="true">${escapeHtml(initialMapRegion.editionPage)}</span><span>·</span><span data-map-article-count="true">${escapeHtml(mapLabels.articleCountLabel(initialMapRegion.articleCount))}</span></div>
+              <h3 class="th-map-dossier-title" data-map-title="true">${escapeHtml(initialMapRegion.title)}</h3>
+              <p class="th-map-dossier-sub" data-map-subtitle="true">${escapeHtml(initialMapRegion.subtitle)}</p>
+            </div>
+            <a href="#${initialMapRegion.rubricId}" class="th-map-jump-btn" data-map-jump-rubric="true" data-map-jump-link="true">${escapeHtml(mapLabels.jumpToRubricLabel(initialMapRegion.shortLabel))} →</a>
+          </div>
+          <div class="th-map-weather-box">
+            <div class="th-map-weather-top">
+              <div class="th-map-weather-now"><span class="th-map-temp-big" data-map-temp="true">${initialMapRegion.currentC}°C</span><span class="th-map-weather-sum" data-map-weather-summary="true">${escapeHtml(initialMapRegion.weatherSummary)}</span></div>
+              <span class="meta-mono">${escapeHtml(mapLabels.forecastHeading)}</span>
+            </div>
+            <div class="th-map-forecast-grid" data-map-days="true">${staticMapInitialDaysHtml}</div>
+          </div>
+          <div class="th-map-articles-head">${escapeHtml(mapLabels.articlesHeading)}</div>
+          <ul class="th-map-articles" data-map-articles="true">${staticMapInitialArticlesHtml}</ul>
+        </div>
+      </div>
     </section>
 
     <section class="front-weather" aria-label="${escapeHtml(ui.frontWeatherHeading)}">
@@ -1423,6 +1665,7 @@ ${consentBannerAndModalHtml}
       var READER_UI = ${serializedReaderUi};
       var BOOKMARKS_UI = ${serializedBookmarksUi};
       var SPEECH_UI = ${serializedSpeechUi};
+      var THAILAND_MAP_DATA = ${serializedMapPayload};
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
       var VIDEO_KEY = '${SHARED_VIDEO_STORAGE_KEY}';
@@ -1916,6 +2159,9 @@ ${consentBannerAndModalHtml}
 
         function setDrawerOpen(nextOpen) {
           drawerOpen = Boolean(nextOpen);
+          if (drawerOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+          }
           if (drawerEl) {
             if (drawerOpen) drawerEl.removeAttribute('hidden');
             else drawerEl.setAttribute('hidden', '');
@@ -1925,6 +2171,12 @@ ${consentBannerAndModalHtml}
             drawerToggleBtn.classList.toggle('is-drawer-open', drawerOpen);
           }
         }
+        window.addEventListener('thailand-aktuell:close-bookmarks-drawer', function () {
+          setDrawerOpen(false);
+        });
+        window.addEventListener('thailand-aktuell:clear-edition-filters', function () {
+          clearEditionFilters();
+        });
 
         function renderBookmarksUi() {
           var savedSet = {};
@@ -2596,6 +2848,208 @@ ${consentBannerAndModalHtml}
         update();
       }
 
+      function initThailandMap() {
+        var drawer = document.querySelector('[data-thailand-map-drawer="true"]');
+        if (!drawer || !THAILAND_MAP_DATA || !Array.isArray(THAILAND_MAP_DATA.regions)) return;
+        var toolbarBtn = document.querySelector('[data-map-drawer-toggle="true"]');
+        var mastheadBtn = document.querySelector('[data-masthead-map-toggle="true"]');
+        var closeBtn = drawer.querySelector('[data-map-drawer-close="true"]');
+        var tabs = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-region-tab]'));
+        var pins = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-pin]'));
+        var islands = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-island]'));
+        var mainland = drawer.querySelector('[data-map-mainland="true"]');
+        var pageEl = drawer.querySelector('[data-map-page="true"]');
+        var countEl = drawer.querySelector('[data-map-article-count="true"]');
+        var titleEl = drawer.querySelector('[data-map-title="true"]');
+        var subEl = drawer.querySelector('[data-map-subtitle="true"]');
+        var jumpEl = drawer.querySelector('[data-map-jump-rubric="true"]');
+        var tempEl = drawer.querySelector('[data-map-temp="true"]');
+        var sumEl = drawer.querySelector('[data-map-weather-summary="true"]');
+        var daysEl = drawer.querySelector('[data-map-days="true"]');
+        var articlesEl = drawer.querySelector('[data-map-articles="true"]');
+
+        var byId = {};
+        THAILAND_MAP_DATA.regions.forEach(function (r) { byId[r.rubricId] = r; });
+        var mapOpen = false;
+        var activeId = THAILAND_MAP_DATA.initialRegionId || 'bangkok';
+
+        function setMapOpen(next) {
+          mapOpen = Boolean(next);
+          if (mapOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            drawer.removeAttribute('hidden');
+          } else {
+            drawer.setAttribute('hidden', '');
+          }
+          [toolbarBtn, mastheadBtn].forEach(function (btn) {
+            if (!btn) return;
+            btn.setAttribute('aria-expanded', mapOpen ? 'true' : 'false');
+            btn.classList.toggle('is-drawer-open', mapOpen);
+          });
+        }
+
+        function jumpToAnchor(anchorId) {
+          setMapOpen(false);
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:clear-edition-filters'));
+          if (anchorId) {
+            var target = document.getElementById(anchorId.replace(/^#/, ''));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+
+        function selectRegion(regionId) {
+          var reg = byId[regionId] || byId.bangkok || THAILAND_MAP_DATA.regions[0];
+          if (!reg) return;
+          activeId = reg.rubricId;
+          var isNational = activeId === 'ueberregional';
+
+          tabs.forEach(function (t) {
+            var on = t.getAttribute('data-map-region-tab') === activeId;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          pins.forEach(function (p) {
+            var on = p.getAttribute('data-map-pin') === activeId;
+            p.classList.toggle('is-active', on);
+            p.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var dot = p.querySelector('.th-map-pin-dot');
+            if (dot) dot.setAttribute('r', on ? '5.8' : '4.4');
+            var lbl = p.querySelector('.th-map-pin-label');
+            if (lbl) {
+              lbl.setAttribute('font-size', on ? '11' : '10.2');
+              lbl.setAttribute('font-weight', on ? '700' : '600');
+            }
+          });
+          if (mainland) mainland.classList.toggle('is-national-active', isNational);
+          islands.forEach(function (isl) {
+            var id = isl.getAttribute('data-map-island');
+            isl.classList.toggle('is-national-active', isNational || id === activeId);
+          });
+
+          if (pageEl) pageEl.textContent = reg.editionPage;
+          if (countEl) countEl.textContent = reg.articleCountText;
+          if (titleEl) titleEl.textContent = reg.title;
+          if (subEl) subEl.textContent = reg.subtitle;
+          if (jumpEl) {
+            jumpEl.setAttribute('href', '#' + reg.rubricId);
+            jumpEl.textContent = reg.jumpText + ' →';
+          }
+          if (tempEl) tempEl.textContent = reg.currentC + '°C';
+          if (sumEl) sumEl.textContent = reg.weatherSummary;
+
+          if (daysEl) {
+            daysEl.textContent = '';
+            (reg.days || []).forEach(function (d) {
+              var card = document.createElement('div');
+              card.className = 'th-map-day';
+              var top = document.createElement('div');
+              top.className = 'th-map-day-top';
+              var strong = document.createElement('strong');
+              strong.textContent = d.dayLabel;
+              var temp = document.createElement('span');
+              temp.className = 'th-map-day-temp';
+              temp.textContent = d.highC + '° / ' + d.lowC + '°';
+              top.appendChild(strong);
+              top.appendChild(temp);
+              var sub = document.createElement('div');
+              sub.className = 'th-map-day-sub';
+              var cond = document.createElement('span');
+              cond.textContent = d.conditionText;
+              var rain = document.createElement('span');
+              rain.className = 'th-map-day-rain';
+              rain.textContent = THAILAND_MAP_DATA.rainChanceShort + ' ' + d.rainPct + '%';
+              sub.appendChild(cond);
+              sub.appendChild(rain);
+              card.appendChild(top);
+              card.appendChild(sub);
+              daysEl.appendChild(card);
+            });
+          }
+
+          if (articlesEl) {
+            articlesEl.textContent = '';
+            (reg.articles || []).forEach(function (a) {
+              var li = document.createElement('li');
+              li.className = 'th-map-art-item';
+              var meta = document.createElement('div');
+              meta.className = 'th-map-art-meta';
+              var kick = document.createElement('span');
+              kick.className = 'th-map-art-kicker';
+              kick.textContent = a.kicker;
+              var s1 = document.createElement('span');
+              s1.textContent = '·';
+              var loc = document.createElement('span');
+              loc.textContent = a.location;
+              var s2 = document.createElement('span');
+              s2.textContent = '·';
+              var rt = document.createElement('span');
+              rt.className = 'meta-mono';
+              rt.textContent = a.readingTimeText;
+              meta.appendChild(kick);
+              meta.appendChild(s1);
+              meta.appendChild(loc);
+              meta.appendChild(s2);
+              meta.appendChild(rt);
+              var link = document.createElement('a');
+              link.className = 'th-map-art-link';
+              link.setAttribute('href', '#' + a.anchorId);
+              link.setAttribute('data-map-jump-link', 'true');
+              link.textContent = a.headline;
+              li.appendChild(meta);
+              li.appendChild(link);
+              articlesEl.appendChild(li);
+            });
+          }
+        }
+
+        if (toolbarBtn) toolbarBtn.addEventListener('click', function () { setMapOpen(!mapOpen); });
+        if (mastheadBtn) mastheadBtn.addEventListener('click', function () { setMapOpen(!mapOpen); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setMapOpen(false); });
+        window.addEventListener('thailand-aktuell:close-map-drawer', function () { setMapOpen(false); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && mapOpen) setMapOpen(false);
+        });
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            selectRegion(t.getAttribute('data-map-region-tab') || '');
+          });
+        });
+        pins.forEach(function (p) {
+          p.addEventListener('click', function () {
+            selectRegion(p.getAttribute('data-map-pin') || '');
+          });
+          p.addEventListener('dblclick', function () {
+            jumpToAnchor(p.getAttribute('data-map-pin') || '');
+          });
+          p.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectRegion(p.getAttribute('data-map-pin') || '');
+            }
+          });
+        });
+        islands.forEach(function (isl) {
+          isl.addEventListener('click', function () {
+            selectRegion(isl.getAttribute('data-map-island') || '');
+          });
+        });
+        if (mainland) {
+          mainland.addEventListener('click', function () {
+            selectRegion('ueberregional');
+          });
+        }
+        drawer.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('[data-map-jump-link="true"]') : null;
+          if (a) {
+            e.preventDefault();
+            jumpToAnchor(a.getAttribute('href') || '');
+          }
+        });
+
+        selectRegion(activeId);
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -2606,6 +3060,7 @@ ${consentBannerAndModalHtml}
       initArticleSpeech();
       initReadingPreferences();
       initBahtConverter();
+      initThailandMap();
     })();
   </script>${
     archiveLinkContext === 'archive-issue'

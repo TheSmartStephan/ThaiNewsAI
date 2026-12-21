@@ -292,6 +292,151 @@ html[data-reading-theme="dark"] img {
   opacity: 0.94;
 }
 
+/* ==========================================================================
+   INTERACTIVE THAILAND BROADSHEET MAP (Paper / Sepia / Dark themes)
+   ========================================================================== */
+.th-map-sea {
+  fill: #f3efe6;
+}
+.th-map-graticule {
+  stroke: #d7d0c2;
+}
+.th-map-coord,
+.th-map-sea-label {
+  fill: #787064;
+}
+.th-map-compass {
+  stroke: #524b42;
+  fill: #524b42;
+}
+.th-map-compass-needle {
+  fill: #8b1e24;
+  stroke: none;
+}
+.th-map-land {
+  fill: #e7e1d4;
+  stroke: #5c554b;
+  cursor: pointer;
+  transition: fill 0.16s ease, stroke 0.16s ease;
+}
+.th-map-land:hover {
+  fill: #ded6c6;
+}
+.th-map-land.is-national-active {
+  fill: #e3d6c8;
+  stroke: #8b1e24;
+}
+.th-map-pin {
+  cursor: pointer;
+  outline: none;
+}
+.th-map-pin:focus-visible .th-map-pin-dot {
+  stroke: #8b1e24;
+  stroke-width: 2.6;
+}
+.th-map-pin-dot {
+  fill: #161412;
+  stroke: #f8f5ee;
+  transition: fill 0.15s ease, r 0.15s ease;
+}
+.th-map-pin-label {
+  fill: #161412;
+  paint-order: stroke;
+  stroke: #f8f5ee;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  transition: fill 0.15s ease;
+}
+.th-map-pin:hover .th-map-pin-dot,
+.th-map-pin.is-active .th-map-pin-dot {
+  fill: #8b1e24;
+}
+.th-map-pin:hover .th-map-pin-label,
+.th-map-pin.is-active .th-map-pin-label {
+  fill: #8b1e24;
+}
+.th-map-pin-halo {
+  stroke: #8b1e24;
+  opacity: 0.45;
+}
+
+/* Sepia theme cartography */
+html[data-reading-theme="sepia"] .th-map-sea {
+  fill: #ecdfc9;
+}
+html[data-reading-theme="sepia"] .th-map-graticule {
+  stroke: #d2bfa0;
+}
+html[data-reading-theme="sepia"] .th-map-coord,
+html[data-reading-theme="sepia"] .th-map-sea-label {
+  fill: #6c5741;
+}
+html[data-reading-theme="sepia"] .th-map-land {
+  fill: #e2cfa9;
+  stroke: #5e4d3a;
+}
+html[data-reading-theme="sepia"] .th-map-land.is-national-active {
+  fill: #dcc29a;
+  stroke: #8b1e24;
+}
+html[data-reading-theme="sepia"] .th-map-pin-dot {
+  fill: #2b2118;
+  stroke: #f2e7d3;
+}
+html[data-reading-theme="sepia"] .th-map-pin-label {
+  fill: #2b2118;
+  stroke: #f2e7d3;
+}
+
+/* Dark theme cartography */
+html[data-reading-theme="dark"] .th-map-sea {
+  fill: #1b1916;
+}
+html[data-reading-theme="dark"] .th-map-graticule {
+  stroke: #332f29;
+}
+html[data-reading-theme="dark"] .th-map-coord,
+html[data-reading-theme="dark"] .th-map-sea-label {
+  fill: #989082;
+}
+html[data-reading-theme="dark"] .th-map-compass {
+  stroke: #aca497;
+  fill: #aca497;
+}
+html[data-reading-theme="dark"] .th-map-compass-needle {
+  fill: #e67871;
+}
+html[data-reading-theme="dark"] .th-map-land {
+  fill: #2b2722;
+  stroke: #7a7266;
+}
+html[data-reading-theme="dark"] .th-map-land:hover {
+  fill: #342f29;
+}
+html[data-reading-theme="dark"] .th-map-land.is-national-active {
+  fill: #392927;
+  stroke: #e67871;
+}
+html[data-reading-theme="dark"] .th-map-pin-dot {
+  fill: #ece6db;
+  stroke: #1b1916;
+}
+html[data-reading-theme="dark"] .th-map-pin-label {
+  fill: #ece6db;
+  stroke: #1b1916;
+}
+html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-dot,
+html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-dot {
+  fill: #e67871;
+}
+html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-label,
+html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-label {
+  fill: #e67871;
+}
+html[data-reading-theme="dark"] .th-map-pin-halo {
+  stroke: #e67871;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

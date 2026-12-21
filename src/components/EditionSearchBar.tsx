@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Bookmark, BookOpen, Clock, Filter, Moon, Search, Sun, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bookmark, BookOpen, Clock, Filter, MapPin, Moon, Search, Sun, Trash2, X } from 'lucide-react';
 import type { LangCode } from '../data/types';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
 import { READER_UI_LABELS } from '../utils/readerTools';
@@ -10,6 +10,8 @@ import {
   type ReadingPreferences,
   type ReadingTheme,
 } from '../utils/readingExperience';
+import { THAILAND_MAP_UI_LABELS, type ThailandMapRegionSummary } from '../utils/thailandMap';
+import { ThailandMapDrawer } from './ThailandMapDrawer';
 
 export interface BookmarkedArticleItem {
   id: string;
@@ -33,6 +35,11 @@ interface EditionSearchBarProps {
   onToggleBookmarksOnly: () => void;
   onRemoveBookmark: (articleId: string) => void;
   onClearBookmarks: () => void;
+  mapRegions: ThailandMapRegionSummary[];
+  mapOpen: boolean;
+  onToggleMap: () => void;
+  onCloseMap: () => void;
+  onJumpToAnchor?: (anchorId: string) => void;
 }
 
 function ThemeIcon({ theme }: { theme: ReadingTheme }) {
@@ -60,15 +67,27 @@ export function EditionSearchBar({
   onToggleBookmarksOnly,
   onRemoveBookmark,
   onClearBookmarks,
+  mapRegions,
+  mapOpen,
+  onToggleMap,
+  onCloseMap,
+  onJumpToAnchor,
 }: EditionSearchBarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const labels = READER_UI_LABELS[activeLang];
   const prefsLabels = READING_PREFS_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
+  const mapLabels = THAILAND_MAP_UI_LABELS[activeLang];
   const isFiltering = query.trim().length > 0 || bookmarksOnly;
   const isMinFont = readingPrefs.fontSize === READING_FONT_SIZES[0];
   const isMaxFont = readingPrefs.fontSize === READING_FONT_SIZES[READING_FONT_SIZES.length - 1];
   const savedCount = bookmarkedArticles.length;
+
+  useEffect(() => {
+    if (mapOpen) {
+      setDrawerOpen(false);
+    }
+  }, [mapOpen]);
 
   return (
     <div className="no-print mb-5">
@@ -125,11 +144,36 @@ export function EditionSearchBar({
             |
           </span>
 
+          {/* Interactive Thailand Map Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              onToggleMap();
+            }}
+            aria-expanded={mapOpen}
+            aria-controls="thailand-map-drawer"
+            data-testid="map-drawer-toggle"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-sans font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              mapOpen
+                ? 'border-[#161412] bg-[#161412] text-[#F8F5EE]'
+                : 'border-[#CBC4B6] bg-[#F8F5EE] text-[#161412] hover:bg-[#EFECE3]'
+            }`}
+          >
+            <MapPin className="w-3 h-3 shrink-0 text-[#8B1E24]" aria-hidden="true" />
+            <span>{mapLabels.toolbarButtonLabel}</span>
+          </button>
+
           {/* Reading List (Bookmarks) Drawer Toggle + Saved-Only Filter */}
           <div className="inline-flex items-center border border-[#CBC4B6] bg-[#F8F5EE]">
             <button
               type="button"
-              onClick={() => setDrawerOpen((prev) => !prev)}
+              onClick={() => {
+                if (!drawerOpen && mapOpen) {
+                  onCloseMap();
+                }
+                setDrawerOpen((prev) => !prev);
+              }}
               aria-expanded={drawerOpen}
               aria-controls="bookmarks-drawer-panel"
               aria-label={bookmarkLabels.drawerToggleAria(savedCount, drawerOpen)}
@@ -362,6 +406,16 @@ export function EditionSearchBar({
             </ul>
           )}
         </section>
+      )}
+
+      {/* Collapsible Interactive Thailand Map Drawer */}
+      {mapOpen && (
+        <ThailandMapDrawer
+          activeLang={activeLang}
+          regions={mapRegions}
+          onClose={onCloseMap}
+          onJumpToAnchor={onJumpToAnchor}
+        />
       )}
     </div>
   );

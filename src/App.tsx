@@ -54,6 +54,7 @@ import {
   type ArticleSpeechController,
   type ArticleSpeechState,
 } from './utils/speechReader';
+import { buildThailandMapRegions } from './utils/thailandMap';
 import { downloadWebPackageZip } from './utils/zipExporter';
 
 export default function App() {
@@ -79,6 +80,7 @@ export default function App() {
     loadBookmarksForIssue(CURRENT_ISSUE_SLUG)
   );
   const [bookmarksOnly, setBookmarksOnly] = useState<boolean>(false);
+  const [mapDrawerOpen, setMapDrawerOpen] = useState<boolean>(false);
   const [readingPrefs, setReadingPrefs] = useState<ReadingPreferences>(() => loadReadingPrefs());
   const speechControllerRef = useRef<ArticleSpeechController | null>(null);
   const [speechState, setSpeechState] = useState<ArticleSpeechState>(() => ({
@@ -146,6 +148,20 @@ export default function App() {
   const readerLabels = READER_UI_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const archiveLabels = ARCHIVE_LABELS[activeLang];
+  const mapRegions = useMemo(() => buildThailandMapRegions(edition), [edition]);
+
+  function handleJumpFromMap(anchorId: string) {
+    if (editionSearchQuery.trim() || bookmarksOnly) {
+      setEditionSearchQuery('');
+      setBookmarksOnly(false);
+    }
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(anchorId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
 
   const bookmarkedIdSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
 
@@ -559,6 +575,8 @@ export default function App() {
           zipBusy={zipBusy}
           uploadedPhotoCount={Object.keys(sharedImages).length}
           isLiveReadOnly={isLiveReadOnly}
+          mapOpen={mapDrawerOpen}
+          onToggleMap={() => setMapDrawerOpen((prev) => !prev)}
           onPrintPdf={handlePrintPdf}
           onExportCurrentHtml={handleExportCurrentHtml}
           onExportWebZip={handleExportWebZip}
@@ -581,7 +599,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Full-Text Live Search, Reading List (Bookmarks) & Reading Comfort Controls */}
+        {/* Full-Text Live Search, Interactive Thailand Map, Reading List & Comfort Controls */}
         <EditionSearchBar
           activeLang={activeLang}
           query={editionSearchQuery}
@@ -596,6 +614,11 @@ export default function App() {
           onToggleBookmarksOnly={() => setBookmarksOnly((prev) => !prev)}
           onRemoveBookmark={handleRemoveBookmark}
           onClearBookmarks={handleClearBookmarks}
+          mapRegions={mapRegions}
+          mapOpen={mapDrawerOpen}
+          onToggleMap={() => setMapDrawerOpen((prev) => !prev)}
+          onCloseMap={() => setMapDrawerOpen(false)}
+          onJumpToAnchor={handleJumpFromMap}
         />
 
         {/* Front-Page Classic Regions Weather Overview */}

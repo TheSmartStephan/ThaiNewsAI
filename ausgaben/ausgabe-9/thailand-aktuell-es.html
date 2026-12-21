@@ -83,6 +83,8 @@
     .rubric-nav { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; padding:10px 4px; border-bottom:1px solid var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
     .rubric-nav a { text-decoration:none; color:var(--ink); }
     .rubric-nav a:hover { color:var(--accent); text-decoration:underline; }
+    .rubric-nav-map-btn { display:inline-flex; align-items:center; gap:4px; border:0; background:transparent; padding:0; font-family:inherit; font-size:inherit; font-weight:700; text-transform:uppercase; letter-spacing:inherit; color:var(--accent); cursor:pointer; }
+    .rubric-nav-map-btn:hover, .rubric-nav-map-btn.is-drawer-open { text-decoration:underline; text-underline-offset:4px; }
     .nav-sep { color:#ADA596; font-weight:400; }
     .front-weather { padding:12px 16px; margin:16px 0 24px; background:var(--tint); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
     .front-weather-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--rule); }
@@ -175,6 +177,84 @@
     .bookmarks-drawer-link:hover { color:var(--accent); text-decoration:underline; }
     .bookmarks-drawer-remove { flex-shrink:0; border:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:13px; line-height:1; padding:3px 7px; cursor:pointer; }
     .bookmarks-drawer-remove:hover { border-color:var(--accent); color:var(--accent); }
+    .th-map-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:16px 20px; font-family:system-ui,sans-serif; }
+    .th-map-drawer[hidden] { display:none !important; }
+    .th-map-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--rule); }
+    .th-map-head-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+    .th-map-head-title h2 { font-family:'Playfair Display',serif; font-size:19px; margin:0; color:var(--ink); }
+    .th-map-head-sub { font-size:12px; color:var(--muted); }
+    .th-map-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+    .th-map-tab { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 10px; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .th-map-tab:hover { border-color:var(--ink); background:var(--tint); }
+    .th-map-tab.is-active { border-color:var(--accent); background:var(--accent); color:var(--paper); }
+    .th-map-tab-temp { font-family:'IBM Plex Mono',monospace; font-size:10.5px; opacity:.85; }
+    .th-map-grid { display:grid; grid-template-columns:minmax(270px,345px) 1fr; gap:18px; margin-top:14px; align-items:start; }
+    .th-map-card, .th-map-dossier { border:1px solid var(--rule); background:var(--paper); padding:14px; }
+    .th-map-stage { max-width:320px; margin:0 auto; }
+    .th-map-svg { width:100%; height:auto; display:block; user-select:none; }
+    .th-map-hint { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--rule); font-size:11px; color:var(--muted); line-height:1.4; }
+    .th-map-sea { fill:#F3EFE6; }
+    .th-map-graticule { stroke:#D7D0C2; }
+    .th-map-coord, .th-map-sea-label { fill:#787064; }
+    .th-map-compass { stroke:#524B42; fill:#524B42; }
+    .th-map-compass-needle { fill:#8B1E24; stroke:none; }
+    .th-map-land { fill:#E7E1D4; stroke:#5C554B; cursor:pointer; transition:fill .15s,stroke .15s; }
+    .th-map-land:hover { fill:#DED6C6; }
+    .th-map-land.is-national-active { fill:#E3D6C8; stroke:#8B1E24; stroke-width:1.8; }
+    .th-map-pin { cursor:pointer; outline:none; }
+    .th-map-pin-halo { stroke:#8B1E24; opacity:0; transition:opacity .15s; }
+    .th-map-pin.is-active .th-map-pin-halo { opacity:.45; }
+    .th-map-pin-dot { fill:#161412; stroke:#F8F5EE; transition:fill .15s; }
+    .th-map-pin-label { fill:#161412; paint-order:stroke; stroke:#F8F5EE; stroke-width:3px; stroke-linejoin:round; transition:fill .15s; }
+    .th-map-pin:hover .th-map-pin-dot, .th-map-pin.is-active .th-map-pin-dot { fill:#8B1E24; }
+    .th-map-pin:hover .th-map-pin-label, .th-map-pin.is-active .th-map-pin-label { fill:#8B1E24; }
+    html[data-reading-theme="sepia"] .th-map-sea { fill:#ECDFC9; }
+    html[data-reading-theme="sepia"] .th-map-graticule { stroke:#D2BFA0; }
+    html[data-reading-theme="sepia"] .th-map-coord, html[data-reading-theme="sepia"] .th-map-sea-label { fill:#6C5741; }
+    html[data-reading-theme="sepia"] .th-map-land { fill:#E2CFA9; stroke:#5E4D3A; }
+    html[data-reading-theme="sepia"] .th-map-land.is-national-active { fill:#DCC29A; stroke:#8F261F; }
+    html[data-reading-theme="sepia"] .th-map-pin-dot { fill:#2B2118; stroke:#F2E7D3; }
+    html[data-reading-theme="sepia"] .th-map-pin-label { fill:#2B2118; stroke:#F2E7D3; }
+    html[data-reading-theme="dark"] .th-map-sea { fill:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-graticule { stroke:#332F29; }
+    html[data-reading-theme="dark"] .th-map-coord, html[data-reading-theme="dark"] .th-map-sea-label { fill:#989082; }
+    html[data-reading-theme="dark"] .th-map-compass { stroke:#ACA497; fill:#ACA497; }
+    html[data-reading-theme="dark"] .th-map-compass-needle { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-land { fill:#2B2722; stroke:#7A7266; }
+    html[data-reading-theme="dark"] .th-map-land.is-national-active { fill:#392927; stroke:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin-dot { fill:#ECE6DB; stroke:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-pin-label { fill:#ECE6DB; stroke:#1B1916; }
+    html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-dot, html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-dot { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin:hover .th-map-pin-label, html[data-reading-theme="dark"] .th-map-pin.is-active .th-map-pin-label { fill:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-pin-halo { stroke:#E2746D; }
+    html[data-reading-theme="dark"] .th-map-tab.is-active { background:#9F2930; border-color:#9F2930; color:#F8F5EE; }
+    .th-map-dossier-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .th-map-dossier-meta { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .th-map-dossier-page { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .th-map-dossier-title { font-family:'Playfair Display',serif; font-size:23px; margin:4px 0 3px; line-height:1.15; color:var(--ink); }
+    .th-map-dossier-sub { margin:0; font-family:'Source Serif 4',Georgia,serif; font-size:13.5px; color:var(--muted); }
+    .th-map-jump-btn { display:inline-flex; align-items:center; gap:6px; background:var(--ink); color:var(--paper); text-decoration:none; font-size:11.5px; font-weight:700; padding:8px 13px; white-space:nowrap; transition:background .15s; }
+    .th-map-jump-btn:hover { background:var(--accent); color:var(--paper); }
+    .th-map-weather-box { margin-top:14px; border:1px solid var(--rule); background:var(--tint); padding:12px; }
+    .th-map-weather-top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+    .th-map-weather-now { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+    .th-map-temp-big { font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:700; color:var(--ink); }
+    .th-map-weather-sum { font-family:'Source Serif 4',Georgia,serif; font-size:13.5px; color:var(--ink); }
+    .th-map-forecast-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+    .th-map-day { border:1px solid var(--rule); background:var(--paper); padding:7px 9px; font-size:11.5px; }
+    .th-map-day-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .th-map-day-temp { font-family:'IBM Plex Mono',monospace; font-weight:700; }
+    .th-map-day-sub { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; font-size:10.5px; color:var(--muted); }
+    .th-map-day-rain { font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+    .th-map-articles-head { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:14px 0 8px; }
+    .th-map-articles { list-style:none; margin:0; padding:0; }
+    .th-map-art-item { padding:8px 0; border-top:1px solid var(--rule); }
+    .th-map-art-item:first-child { border-top:0; padding-top:0; }
+    .th-map-art-meta { font-size:10.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+    .th-map-art-kicker { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .th-map-art-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .th-map-art-link:hover { color:var(--accent); text-decoration:underline; }
+    @media (max-width: 900px) { .th-map-grid { grid-template-columns:1fr; } .th-map-forecast-grid { grid-template-columns:1fr; } }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -423,6 +503,8 @@
 
     <nav class="rubric-nav" aria-label="Rubriken">
       <a href="#ueberregional">TAILANDIA NACIONAL</a><span class="nav-sep" aria-hidden="true">·</span><a href="#bangkok">BANGKOK</a><span class="nav-sep" aria-hidden="true">·</span><a href="#pattaya">PATTAYA</a><span class="nav-sep" aria-hidden="true">·</span><a href="#koh-samui">KOH SAMUI</a><span class="nav-sep" aria-hidden="true">·</span><a href="#koh-chang">KOH CHANG</a><span class="nav-sep" aria-hidden="true">·</span><a href="#phuket">PHUKET</a><span class="nav-sep" aria-hidden="true">·</span><a href="#chiang-mai">CHIANG MAI</a><span class="nav-sep" aria-hidden="true">·</span><a href="#isaan">ISAAN</a>
+      <span class="nav-sep no-print" aria-hidden="true">·</span>
+      <button type="button" class="rubric-nav-map-btn no-print" data-masthead-map-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Mapa</span></button>
       <span class="nav-sep" aria-hidden="true">·</span>
       <a href="#archiv">Archivo</a>
       <span class="nav-sep" aria-hidden="true">·</span>
@@ -440,6 +522,9 @@
       <div class="search-bar-right">
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">40 artículos</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
+        <div class="prefs-group">
+          <button type="button" class="prefs-btn" data-map-drawer-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Mapa</span></button>
+        </div>
         <div class="prefs-group" role="group" aria-label="Guardados">
           <button type="button" class="prefs-btn" data-bookmarks-drawer-toggle="true" aria-expanded="false" aria-controls="bookmarks-drawer-panel"><svg class="bm-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Guardados</span><span class="bm-count-badge" data-bookmarks-count-badge="true">0</span></button>
           <button type="button" class="prefs-btn" data-bookmarks-filter-toggle="true" aria-pressed="false">Solo guardados</button>
@@ -471,6 +556,57 @@
       </div>
       <p class="bookmarks-drawer-empty" data-bookmarks-drawer-empty="true">Aún no hay artículos guardados. Pulsa «Guardar» en cualquier artículo para encontrarlo rápido aquí.</p>
       <ul class="bookmarks-drawer-list" data-bookmarks-drawer-list="true" hidden></ul>
+    </section>
+
+    <section id="thailand-map-drawer" class="th-map-drawer no-print" data-thailand-map-drawer="true" aria-label="Mapa interactivo de Tailandia" hidden>
+      <div class="th-map-head">
+        <div class="th-map-head-title">
+          <h2>Mapa interactivo de Tailandia</h2>
+          <span class="th-map-head-sub">Seleccione una región para ver el clima y los titulares del día</span>
+        </div>
+        <button type="button" class="bookmarks-drawer-btn" data-map-drawer-close="true" aria-label="Cerrar mapa de Tailandia">×</button>
+      </div>
+      <div class="th-map-tabs" role="tablist" aria-label="Mapa interactivo de regiones y clima de Tailandia"><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="ueberregional"><span>Nacional</span><span class="th-map-tab-temp">30°</span></button><button type="button" role="tab" aria-selected="true" class="th-map-tab is-active" data-map-region-tab="bangkok"><span>Bangkok</span><span class="th-map-tab-temp">31°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="pattaya"><span>Pattaya</span><span class="th-map-tab-temp">31°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="koh-samui"><span>Koh Samui</span><span class="th-map-tab-temp">29°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="koh-chang"><span>Koh Chang</span><span class="th-map-tab-temp">31°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="phuket"><span>Phuket</span><span class="th-map-tab-temp">32°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="chiang-mai"><span>Chiang Mai</span><span class="th-map-tab-temp">28°</span></button><button type="button" role="tab" aria-selected="false" class="th-map-tab" data-map-region-tab="isaan"><span>Isaan</span><span class="th-map-tab-temp">27°</span></button></div>
+      <div class="th-map-grid">
+        <div class="th-map-card">
+          <div class="th-map-stage">
+            <svg viewBox="0 0 380 560" role="img" aria-label="Mapa interactivo de regiones y clima de Tailandia" class="th-map-svg" data-thailand-map-svg="true">
+              <rect x="0" y="0" width="380" height="560" class="th-map-sea" />
+              <g class="th-map-graticule" stroke-dasharray="2 3" stroke-width="0.75">
+                <line x1="152" y1="14" x2="152" y2="546" /><line x1="216" y1="14" x2="216" y2="546" /><line x1="280" y1="14" x2="280" y2="546" />
+                <line x1="14" y1="113" x2="366" y2="113" /><line x1="14" y1="247" x2="366" y2="247" /><line x1="14" y1="380" x2="366" y2="380" /><line x1="14" y1="480" x2="366" y2="480" />
+              </g>
+              <g class="th-map-coord" font-size="8.5" font-family="'IBM Plex Mono',monospace"><text x="14" y="109">18°N</text><text x="14" y="243">14°N</text><text x="14" y="376">10°N</text><text x="14" y="476">7°N</text></g>
+              <g transform="translate(342, 42)" class="th-map-compass"><circle cx="0" cy="0" r="14" fill="none" stroke-width="0.8" /><path d="M 0 -10 L 3 0 L 0 -2 L -3 0 Z" class="th-map-compass-needle" /><path d="M 0 10 L 2.2 0 L -2.2 0 Z" fill="none" stroke-width="0.7" /><text x="0" y="-17" text-anchor="middle" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">N</text></g>
+              <text x="56" y="404" font-size="8.5" letter-spacing="1.6" font-family="Georgia,serif" font-style="italic" text-anchor="middle" transform="rotate(-68 56 404)" class="th-map-sea-label">Mar de Andamán</text>
+              <text x="248" y="386" font-size="8.5" letter-spacing="1.5" font-family="Georgia,serif" font-style="italic" text-anchor="middle" class="th-map-sea-label">Golfo de Tailandia</text>
+              <path d="M 148 31 L 154 34 L 164 37 L 189 61 L 186 118 L 203 116 L 237 117 L 266 101 L 301 133 L 299 162 L 323 202 L 314 235 L 261 235 L 231 257 L 230 293 L 242 325 L 230 307 L 192 291 L 179 282 L 182 264 L 170 262 L 153 263 L 150 294 L 145 320 L 127 364 L 131 408 L 150 417 L 156 433 L 170 474 L 191 485 L 217 506 L 187 527 L 164 499 L 153 493 L 131 462 L 117 444 L 97 424 L 108 382 L 126 340 L 125 260 L 100 208 L 113 179 L 107 156 L 87 108 L 88 69 L 116 51 L 127 42 Z" class="th-map-land" data-map-mainland="true" stroke-width="1.25" stroke-linejoin="round" />
+              <path d="M 100 443 C 104 444 105 452 102 460 C 99 461 97 454 98 446 Z" class="th-map-land" data-map-island="phuket" stroke-width="1.2" /><path d="M 153 391 C 158 391 160 397 157 402 C 152 403 149 398 150 393 Z" class="th-map-land" data-map-island="koh-samui" stroke-width="1.2" /><path d="M 220 307 C 224 306 228 311 227 316 C 224 317 219 312 220 307 Z" class="th-map-land" data-map-island="koh-chang" stroke-width="1.2" />
+              <g transform="translate(167, 255)" role="button" tabindex="0" aria-label="BANGKOK — 31°C" aria-pressed="true" class="th-map-pin is-active" data-map-pin="bangkok"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="5.8" class="th-map-pin-dot" stroke-width="1.6" /><text x="-12" y="4" text-anchor="end" font-size="11" font-weight="700" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Bangkok 31°</text></g><g transform="translate(179, 282)" role="button" tabindex="0" aria-label="PATTAYA — 31°C" aria-pressed="false" class="th-map-pin" data-map-pin="pattaya"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="-12" y="6" text-anchor="end" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Pattaya 31°</text></g><g transform="translate(154, 397)" role="button" tabindex="0" aria-label="KOH SAMUI — 29°C" aria-pressed="false" class="th-map-pin" data-map-pin="koh-samui"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="12" y="4" text-anchor="start" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Koh Samui 29°</text></g><g transform="translate(224, 311)" role="button" tabindex="0" aria-label="KOH CHANG — 31°C" aria-pressed="false" class="th-map-pin" data-map-pin="koh-chang"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="12" y="4" text-anchor="start" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Koh Chang 31°</text></g><g transform="translate(101, 451)" role="button" tabindex="0" aria-label="PHUKET — 32°C" aria-pressed="false" class="th-map-pin" data-map-pin="phuket"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="-11" y="4" text-anchor="end" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Phuket 32°</text></g><g transform="translate(120, 87)" role="button" tabindex="0" aria-label="CHIANG MAI — 28°C" aria-pressed="false" class="th-map-pin" data-map-pin="chiang-mai"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="11" y="4" text-anchor="start" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Chiang Mai 28°</text></g><g transform="translate(247, 172)" role="button" tabindex="0" aria-label="ISAAN — 27°C" aria-pressed="false" class="th-map-pin" data-map-pin="isaan"><circle cx="0" cy="0" r="15" fill="transparent" /><circle cx="0" cy="0" r="10.5" fill="none" class="th-map-pin-halo" stroke-width="1.5" /><circle cx="0" cy="0" r="4.4" class="th-map-pin-dot" stroke-width="1.6" /><text x="0" y="20" text-anchor="middle" font-size="10.2" font-weight="600" font-family="'Public Sans','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif" class="th-map-pin-label">Isaan 27°</text></g>
+            </svg>
+          </div>
+          <p class="th-map-hint">Haga clic en un punto del mapa para elegir la región · Haga clic en un titular para ir al artículo.</p>
+        </div>
+        <div class="th-map-dossier" data-thailand-map-dossier="true">
+          <div class="th-map-dossier-head">
+            <div>
+              <div class="th-map-dossier-meta"><span class="th-map-dossier-page" data-map-page="true">Página 3</span><span>·</span><span data-map-article-count="true">5 artículos</span></div>
+              <h3 class="th-map-dossier-title" data-map-title="true">BANGKOK</h3>
+              <p class="th-map-dossier-sub" data-map-subtitle="true">Metrópoli, movilidad, calidad del aire y pulso capitalino</p>
+            </div>
+            <a href="#bangkok" class="th-map-jump-btn" data-map-jump-rubric="true" data-map-jump-link="true">Ir a la sección «Bangkok» →</a>
+          </div>
+          <div class="th-map-weather-box">
+            <div class="th-map-weather-top">
+              <div class="th-map-weather-now"><span class="th-map-temp-big" data-map-temp="true">31°C</span><span class="th-map-weather-sum" data-map-weather-summary="true">El frente frío ya se nota en la capital: el viento vigoroso del noreste despeja la calima sobre el Chao Phraya, las mañanas bajan a 22 °C y el día se mantiene seco en 31 °C.</span></div>
+              <span class="meta-mono">Pronóstico de 3 días</span>
+            </div>
+            <div class="th-map-forecast-grid" data-map-days="true"><div class="th-map-day"><div class="th-map-day-top"><strong>Lun 21.12.</strong><span class="th-map-day-temp">31° / 22°</span></div><div class="th-map-day-sub"><span>Viento fresco, aire limpio</span><span class="th-map-day-rain">Lluvia 5%</span></div></div><div class="th-map-day"><div class="th-map-day-top"><strong>Mar 22.12.</strong><span class="th-map-day-temp">31° / 21°</span></div><div class="th-map-day-sub"><span>Soleado, 21 °C al amanecer</span><span class="th-map-day-rain">Lluvia 5%</span></div></div><div class="th-map-day"><div class="th-map-day-top"><strong>Mié 23.12.</strong><span class="th-map-day-temp">32° / 22°</span></div><div class="th-map-day-sub"><span>Suave, casi sin lluvia</span><span class="th-map-day-rain">Lluvia 10%</span></div></div></div>
+          </div>
+          <div class="th-map-articles-head">Artículos de esta región</div>
+          <ul class="th-map-articles" data-map-articles="true"><li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">Tráfico y Política urbana</span><span>·</span><span>Bangkok</span><span>·</span><span class="meta-mono">~1 min de lectura</span></div><a href="#article-bkk-1" class="th-map-art-link" data-map-jump-link="true">Autopistas gratuitas por Año Nuevo — y pulso político para transferir las líneas BTS Green y Gold a la MRTA</a></li><li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">Aeropuerto y Policía</span><span>·</span><span>Bangkok / Suvarnabhumi</span><span>·</span><span class="meta-mono">~1 min de lectura</span></div><a href="#article-bkk-2" class="th-map-art-link" data-map-jump-link="true">Alerta roja de Interpol y 5,9 millones de bahts sin declarar: doble golpe policial y aduanero en Suvarnabhumi</a></li><li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">Tiempo y Calidad del aire</span><span>·</span><span>Bangkok</span><span>·</span><span class="meta-mono">~1 min de lectura</span></div><a href="#article-bkk-3" class="th-map-art-link" data-map-jump-link="true">Por fin se respira hondo junto al Chao Phraya: el viento fuerte del noreste despeja la campana de polvo fino en Bangkok</a></li><li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">Vida urbana y Memoria</span><span>·</span><span>Bangkok</span><span>·</span><span class="meta-mono">~1 min de lectura</span></div><a href="#article-bkk-4" class="th-map-art-link" data-map-jump-link="true">Segunda jornada en Sanam Luang: decenas de miles acuden en calma al Crematorio Real mientras Ratchaprasong brilla por Navidad</a></li><li class="th-map-art-item"><div class="th-map-art-meta"><span class="th-map-art-kicker">Seguridad vial y Policía</span><span>·</span><span>Bangkok</span><span>·</span><span class="meta-mono">~1 min de lectura</span></div><a href="#article-bkk-5" class="th-map-art-link" data-map-jump-link="true">Ofensiva navideña en las calles de Bangkok: la policía endurece los controles de alcohol, casco y cinturón</a></li></ul>
+        </div>
+      </div>
     </section>
 
     <section class="front-weather" aria-label="El tiempo en Tailandia">
@@ -2462,6 +2598,7 @@
       var READER_UI = {"totalLabel":"40 artículos","filteredTemplate":"__V__ de 40 artículos","totalCount":40,"noMatchHeading":"No hay artículos coincidentes en esta edición","noMatchBody":"Ninguno de los 40 artículos de la edición actual coincide con su búsqueda.","resetSearchLabel":"Mostrar todos los artículos","sectionIds":["ueberregional","bangkok","pattaya","koh-samui","koh-chang","phuket","chiang-mai","isaan","archiv","impressum"]};
       var BOOKMARKS_UI = {"storageKey":"thailand_aktuell_bookmarks_v1","issueSlug":"ausgabe-9","bookmarkLabel":"Guardar","bookmarkedLabel":"Guardado","filterOnlyLabel":"Solo guardados","showAllLabel":"Todos los artículos","removeLabel":"Quitar","emptyFilterHeading":"No hay artículos guardados para esta vista","emptyFilterBody":"Tu lista de lectura está vacía o ningún artículo guardado coincide con tu búsqueda.","savedOneLabel":"1 guardado","savedManyTemplate":"__N__ guardados","savedZeroLabel":"0 guardados"};
       var SPEECH_UI = {"langTag":"es-ES","langCode":"es","listenLabel":"Escuchar","pauseLabel":"Pausa","resumeLabel":"Reanudar","stopLabel":"Detener"};
+      var THAILAND_MAP_DATA = {"regions":[{"rubricId":"ueberregional","title":"TAILANDIA NACIONAL","shortLabel":"Nacional","subtitle":"Política, fronteras, economía, salud pública y grandes debates","editionPage":"Páginas 1–2","currentC":30,"weatherSummary":"El Departamento Meteorológico de Tailandia (TMD) registra el punto álgido de la masa fría procedente de China: 14–17 °C al amanecer en Isaan y hasta 5 °C en las cumbres del Norte, mientras el golfo afronta olas de 2 a 3 metros hasta el 24 de diciembre.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"cool-clear","conditionText":"Frío y viento en Norte/Isaan","highC":30,"lowC":14,"rainPct":10},{"dayLabel":"Mar 22.12.","conditionKey":"cool-clear","conditionText":"Seco, fresco y soleado","highC":30,"lowC":15,"rainPct":10},{"dayLabel":"Mié 23.12.","conditionKey":"sun","conditionText":"Más suave, golfo aún agitado","highC":31,"lowC":16,"rainPct":15}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Nacional»","articles":[{"id":"nat-1","anchorId":"article-nat-1","kicker":"Obituario e Historia","location":"Bangkok","headline":"Adiós a un referente político: fallece en Bangkok a los 94 años el ex primer ministro general Chavalit Yongchaiyudh","readingTimeText":"~2 min de lectura"},{"id":"nat-2","anchorId":"article-nat-2","kicker":"Fronteras y Aeropuertos","location":"Bangkok / Suvarnabhumi","headline":"Pasaporte lavado y bulo de seis horas de cola: Suvarnabhumi desmonta mitos y abre sus puertas E-Gate a 33 países","readingTimeText":"~1 min de lectura"},{"id":"nat-3","anchorId":"article-nat-3","kicker":"Cultura y Economía","location":"Bangkok","headline":"Año récord de rodajes en el reino: producciones extranjeras de cine y series dejan 10.100 millones de bahts en Tailandia","readingTimeText":"~1 min de lectura"},{"id":"nat-4","anchorId":"article-nat-4","kicker":"Salud y Prevención","location":"Nonthaburi / Bangkok","headline":"Más de 41.500 casos de dengue en el país: las autoridades sanitarias dan la voz de alarma en diez provincias prioritarias","readingTimeText":"~1 min de lectura"},{"id":"nat-5","anchorId":"article-nat-5","kicker":"Turismo y Mercados","location":"Bangkok","headline":"Críticas a la tasa turística de 450 bahts: hoteleros (THA) y agencias (ATTA) cuestionan el calendario y el seguro vinculado","readingTimeText":"~1 min de lectura"}]},{"rubricId":"bangkok","title":"BANGKOK","shortLabel":"Bangkok","subtitle":"Metrópoli, movilidad, calidad del aire y pulso capitalino","editionPage":"Página 3","currentC":31,"weatherSummary":"El frente frío ya se nota en la capital: el viento vigoroso del noreste despeja la calima sobre el Chao Phraya, las mañanas bajan a 22 °C y el día se mantiene seco en 31 °C.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"cool-clear","conditionText":"Viento fresco, aire limpio","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Mar 22.12.","conditionKey":"sun","conditionText":"Soleado, 21 °C al amanecer","highC":31,"lowC":21,"rainPct":5},{"dayLabel":"Mié 23.12.","conditionKey":"partly-cloudy","conditionText":"Suave, casi sin lluvia","highC":32,"lowC":22,"rainPct":10}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Bangkok»","articles":[{"id":"bkk-1","anchorId":"article-bkk-1","kicker":"Tráfico y Política urbana","location":"Bangkok","headline":"Autopistas gratuitas por Año Nuevo — y pulso político para transferir las líneas BTS Green y Gold a la MRTA","readingTimeText":"~1 min de lectura"},{"id":"bkk-2","anchorId":"article-bkk-2","kicker":"Aeropuerto y Policía","location":"Bangkok / Suvarnabhumi","headline":"Alerta roja de Interpol y 5,9 millones de bahts sin declarar: doble golpe policial y aduanero en Suvarnabhumi","readingTimeText":"~1 min de lectura"},{"id":"bkk-3","anchorId":"article-bkk-3","kicker":"Tiempo y Calidad del aire","location":"Bangkok","headline":"Por fin se respira hondo junto al Chao Phraya: el viento fuerte del noreste despeja la campana de polvo fino en Bangkok","readingTimeText":"~1 min de lectura"},{"id":"bkk-4","anchorId":"article-bkk-4","kicker":"Vida urbana y Memoria","location":"Bangkok","headline":"Segunda jornada en Sanam Luang: decenas de miles acuden en calma al Crematorio Real mientras Ratchaprasong brilla por Navidad","readingTimeText":"~1 min de lectura"},{"id":"bkk-5","anchorId":"article-bkk-5","kicker":"Seguridad vial y Policía","location":"Bangkok","headline":"Ofensiva navideña en las calles de Bangkok: la policía endurece los controles de alcohol, casco y cinturón","readingTimeText":"~1 min de lectura"}]},{"rubricId":"pattaya","title":"PATTAYA","shortLabel":"Pattaya","subtitle":"Costa Este, turismo, ocio nocturno y Corredor Económico Oriental","editionPage":"Página 4","currentC":31,"weatherSummary":"Tiempo seco y luminoso de temporada alta en la costa oriental: sol generoso, 31 °C de tarde, brisa moderada del noreste y noches agradables en torno a 22 °C.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"sun","conditionText":"Soleado, brisa fresca","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Mar 22.12.","conditionKey":"sun","conditionText":"Despejado y seco","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Mié 23.12.","conditionKey":"partly-cloudy","conditionText":"Luminoso, viento suave","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Pattaya»","articles":[{"id":"pty-1","anchorId":"article-pty-1","kicker":"Orden urbano y Ocio","location":"Pattaya","headline":"Cuenta de 55.660 bahts en Walking Street y barrido de aceras en Soi 6: Pattaya pone orden antes de Navidad","readingTimeText":"~1 min de lectura"},{"id":"pty-2","anchorId":"article-pty-2","kicker":"Policía y Capturas","location":"Pattaya / Bang Lamung","headline":"Arresto en el vestíbulo del hotel: caen en Pattaya dos estafadores reclamados por Nueva York y un fugitivo de Interpol","readingTimeText":"~1 min de lectura"},{"id":"pty-3","anchorId":"article-pty-3","kicker":"Inmigración y Redes","location":"Pattaya","headline":"Sin visado por un directo violento: Tailandia revoca el permiso y deporta a un streamer ruso tras lanzar una botella","readingTimeText":"~1 min de lectura"},{"id":"pty-4","anchorId":"article-pty-4","kicker":"Seguridad y Calles","location":"Pattaya","headline":"Agresión cerca de Tukcom en South Pattaya Road: la policía refuerza las patrullas en la semana navideña","readingTimeText":"~1 min de lectura"},{"id":"pty-5","anchorId":"article-pty-5","kicker":"Comunidad y Temporada alta","location":"Pattaya / Jomtien","headline":"Navidad entre palmeras a 31 grados: expatriados europeos y veraneantes celebran la semana festiva en Pattaya y Jomtien","readingTimeText":"~1 min de lectura"}]},{"rubricId":"koh-samui","title":"KOH SAMUI","shortLabel":"Koh Samui","subtitle":"Islas del Golfo, ferris, turismo e infraestructura insular","editionPage":"Página 5","currentC":29,"weatherSummary":"Monzón del noreste reforzado en el golfo meridional: según el TMD, el oleaje alcanza de 2 a 3 metros (más en chubascos). Embarcaciones pequeñas permanecen amarradas hasta el 24 de diciembre entre claros pasajeros.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"rain","conditionText":"Olas 2–3 m, rachas y lluvias","highC":29,"lowC":24,"rainPct":55},{"dayLabel":"Mar 22.12.","conditionKey":"rain","conditionText":"Ventoso, marejada y nubes","highC":29,"lowC":24,"rainPct":50},{"dayLabel":"Mié 23.12.","conditionKey":"partly-cloudy","conditionText":"Más claro, mar aún movido","highC":30,"lowC":24,"rainPct":35}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Koh Samui»","articles":[{"id":"samui-1","anchorId":"article-samui-1","kicker":"Mar y Navegación","location":"Koh Samui / Surat Thani","headline":"Olas de hasta tres metros en el golfo: barcos pequeños amarrados hasta Nochebuena mientras los grandes ferris operan según el parte","readingTimeText":"~1 min de lectura"},{"id":"samui-2","anchorId":"article-samui-2","kicker":"Fiestas y Tarifas","location":"Koh Samui / Koh Phangan","headline":"Luna llena en Nochebuena en Koh Phangan: avalancha en los ferris y cenas de gala obligatorias de hasta 14.000 bahts en Samui","readingTimeText":"~1 min de lectura"},{"id":"samui-3","anchorId":"article-samui-3","kicker":"Policía y Licencias","location":"Koh Phangan / Koh Samui","headline":"Desmantelado un estudio ilegal de «masaje tántrico» en Koh Phangan: la policía turística arresta a un ciudadano ruso","readingTimeText":"~1 min de lectura"},{"id":"samui-4","anchorId":"article-samui-4","kicker":"Infraestructura e Inundaciones","location":"Koh Samui","headline":"Obras desde enero en el muelle de Nathon: Samui moderniza su puerto clave tras las lluvias de 180 mm en Chaweng","readingTimeText":"~1 min de lectura"},{"id":"samui-5","anchorId":"article-samui-5","kicker":"Turismo y Cambio de estación","location":"Koh Samui","headline":"Entre restos del monzón y claros de sol: por qué los hoteles de Samui siguen llenos en la semana clave de Navidad","readingTimeText":"~1 min de lectura"}]},{"rubricId":"koh-chang","title":"KOH CHANG","shortLabel":"Koh Chang","subtitle":"Archipiélago de Trat, parque natural, ferris y golfo oriental","editionPage":"Página 6","currentC":31,"weatherSummary":"Tiempo insular espléndido en el golfo oriental: el anticiclón seco regala a Koh Chang, Koh Mak y Koh Kood mucho sol, agradables 31 °C y una brisa del este fresca y limpia.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"sun","conditionText":"Soleado, brisa fresca del este","highC":31,"lowC":23,"rainPct":10},{"dayLabel":"Mar 22.12.","conditionKey":"sun","conditionText":"Seco y claro, bahías calmas","highC":31,"lowC":22,"rainPct":10},{"dayLabel":"Mié 23.12.","conditionKey":"partly-cloudy","conditionText":"Mucho sol, noches suaves","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Koh Chang»","articles":[{"id":"chang-1","anchorId":"article-chang-1","kicker":"Turismo y Fiestas","location":"Koh Chang / Trat","headline":"Carrera navideña sobre la arena: Koh Chang celebra su «Bikini Run» en Nochebuena con más del 90 % de ocupación","readingTimeText":"~1 min de lectura"},{"id":"chang-2","anchorId":"article-chang-2","kicker":"Infraestructura y Debate","location":"Koh Chang / Trat","headline":"El puente entre tierra firme y Koh Chang vuelve al debate: acabar con las colas de ferry frente a proteger la selva","readingTimeText":"~1 min de lectura"},{"id":"chang-3","anchorId":"article-chang-3","kicker":"Región y Seguridad","location":"Trat / Chanthaburi","headline":"Playas tranquilas al margen de la frontera: Trat separa con claridad la vigilancia terrestre del turismo insular","readingTimeText":"~1 min de lectura"},{"id":"chang-4","anchorId":"article-chang-4","kicker":"Parque nacional y Mar","location":"Koh Chang / Koh Rang","headline":"Brisa seca y agua cristalina: el esnórquel en Mu Ko Chang y Koh Rang disfruta de condiciones ideales","readingTimeText":"~1 min de lectura"},{"id":"chang-5","anchorId":"article-chang-5","kicker":"Ferris y Viaje","location":"Laem Ngop / Koh Chang","headline":"Aviso por horas punta en los ferris de Trat: prevén largas filas los días 24 y 31 de diciembre en Ao Thammachat","readingTimeText":"~1 min de lectura"}]},{"rubricId":"phuket","title":"PHUKET","shortLabel":"Phuket","subtitle":"Costa de Andamán, tráfico, economía y actualidad insular","editionPage":"Página 7","currentC":32,"weatherSummary":"Temporada alta estable y luminosa en la costa de Andamán: abundante sol, 32 °C por la tarde y ambiente más seco, con atención marinera a rachas regionales.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"sun","conditionText":"Soleado, brisa agradable","highC":32,"lowC":25,"rainPct":10},{"dayLabel":"Mar 22.12.","conditionKey":"sun","conditionText":"Mucho sol, noches cálidas","highC":32,"lowC":24,"rainPct":10},{"dayLabel":"Mié 23.12.","conditionKey":"partly-cloudy","conditionText":"Despejado, pocas nubes","highC":32,"lowC":25,"rainPct":15}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Phuket»","articles":[{"id":"phuket-1","anchorId":"article-phuket-1","kicker":"Economía e Infraestructura","location":"Phuket","headline":"5.600 millones de bahts para la isla: tras el cierre de EDC, Phuket activa los E-Gate en el aeropuerto y suma 33 millones para la vía Chalong–Patong","readingTimeText":"~1 min de lectura"},{"id":"phuket-2","anchorId":"article-phuket-2","kicker":"Justicia y Anticorrupción","location":"Kamala / Phuket","headline":"Sospechas de corrupción en Kamala: la comisión NACC ve base penal contra ex cargos municipales por permisos en suelo público","readingTimeText":"~1 min de lectura"},{"id":"phuket-3","anchorId":"article-phuket-3","kicker":"Policía y Convivencia","location":"Phuket","headline":"«Simpas» grabados en vídeo y redada contra carreras ilegales: la policía de Phuket redobla esfuerzos en doble frente","readingTimeText":"~1 min de lectura"},{"id":"phuket-4","anchorId":"article-phuket-4","kicker":"Incendio y Transparencia","location":"Patong / Phuket","headline":"Preguntas sin respuesta tras el incendio de Patong: crece la presión social por conocer la causa del fuego con once muertos","readingTimeText":"~1 min de lectura"},{"id":"phuket-5","anchorId":"article-phuket-5","kicker":"Naturaleza y Mar de Andamán","location":"Phang Nga / Phuket","headline":"Señal de esperanza al norte de Phuket: descubren en Phang Nga el tercer nido de tortuga laúd de la temporada","readingTimeText":"~1 min de lectura"}]},{"rubricId":"chiang-mai","title":"CHIANG MAI","shortLabel":"Chiang Mai","subtitle":"Norte de Tailandia, medio ambiente, cultura Lanna e invierno","editionPage":"Página 8","currentC":28,"weatherSummary":"Magnífico frío invernal en el Norte: amaneceres de 15–17 °C en los valles, entre 5 y 15 °C en cumbres como Doi Inthanon, niebla matinal puntual y tardes soleadas de 28–29 °C.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"cool-clear","conditionText":"Fresco al alba, cimas muy frías","highC":29,"lowC":16,"rainPct":10},{"dayLabel":"Mar 22.12.","conditionKey":"cool-clear","conditionText":"Claro, 15 °C al alba, sol","highC":29,"lowC":15,"rainPct":5},{"dayLabel":"Mié 23.12.","conditionKey":"sun","conditionText":"Soleado, seco y agradable","highC":30,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Chiang Mai»","articles":[{"id":"cm-1","anchorId":"article-cm-1","kicker":"Medio ambiente y Humo","location":"Chiang Mai","headline":"50.000 bahts de premio por cero incendios: Chiang Mai adelanta su ofensiva ante el super El Niño de 2027","readingTimeText":"~1 min de lectura"},{"id":"cm-2","anchorId":"article-cm-2","kicker":"Ecología y Diplomacia","location":"Chiang Rai / Chiang Mai","headline":"Arsénico 28 veces por encima del límite: Tailandia presiona a China para revisar 50 minas en el norte de Myanmar","readingTimeText":"~1 min de lectura"},{"id":"cm-3","anchorId":"article-cm-3","kicker":"Crónica local y Gastronomía","location":"Chiang Mai","headline":"Vetado de por vida por una disputa por quesadilla e incendio en San Kamphaeng: fin de semana movido en Chiang Mai","readingTimeText":"~1 min de lectura"},{"id":"cm-4","anchorId":"article-cm-4","kicker":"Mae Hong Son y Pai","location":"Pai / Mae Hong Son","headline":"Fuga por su propio pie: un capibara escapado en Pai regresa tranquilamente solo a casa","readingTimeText":"~1 min de lectura"},{"id":"cm-5","anchorId":"article-cm-5","kicker":"Invierno y Turismo","location":"Chiang Mai / Doi Inthanon","headline":"Cinco grados en las cumbres y 16 en la ciudad vieja: el frente frío convierte al Norte en el cuento invernal de Tailandia","readingTimeText":"~1 min de lectura"}]},{"rubricId":"isaan","title":"ISAAN","shortLabel":"Isaan","subtitle":"Noreste, ola de frío, ferrocarril del Mekong y vida cotidiana","editionPage":"Página 9","currentC":27,"weatherSummary":"Desplome térmico más brusco del reino: la masa fría hace caer los valores en Isaan entre 4 y 6 °C hasta 14–17 °C al alba con rachas fuertes; avisos por frío activos en todas las provincias.","days":[{"dayLabel":"Lun 21.12.","conditionKey":"cool-clear","conditionText":"Aviso frío, 14 °C, ventoso","highC":27,"lowC":14,"rainPct":5},{"dayLabel":"Mar 22.12.","conditionKey":"cool-clear","conditionText":"Seco, fresco y despejado","highC":28,"lowC":15,"rainPct":5},{"dayLabel":"Mié 23.12.","conditionKey":"sun","conditionText":"Soleado, algo más templado","highC":29,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 artículos","jumpText":"Ir a la sección «Isaan»","articles":[{"id":"isaan-1","anchorId":"article-isaan-1","kicker":"Tiempo y Alertas","location":"Khon Kaen / Nakhon Ratchasima","headline":"14 grados y rachas heladas: el frente frío golpea de lleno al Isaan con avisos activos en cada provincia","readingTimeText":"~1 min de lectura"},{"id":"isaan-2","anchorId":"article-isaan-2","kicker":"Ferrocarril y Megaproyecto","location":"Nong Khai / Korat","headline":"Puente exclusivamente ferroviario sobre el Mekong para 2030: Tailandia, Laos y China sellan su calendario común","readingTimeText":"~1 min de lectura"},{"id":"isaan-3","anchorId":"article-isaan-3","kicker":"Movilidad y Frontera","location":"Udon Thani / Nong Khai","headline":"Arranca «Bus to Air»: el billete combinado de AirAsia y la estatal BKS conecta Isaan con Laos desde 2.500 bahts","readingTimeText":"~1 min de lectura"},{"id":"isaan-4","anchorId":"article-isaan-4","kicker":"Salud y Vida cotidiana","location":"Buriram","headline":"Alerta sanitaria en Buriram por un piercing de feria: médicos advierten contra puestos sin esterilización en fiestas invernales","readingTimeText":"~1 min de lectura"},{"id":"isaan-5","anchorId":"article-isaan-5","kicker":"Fiestas y Regreso a casa","location":"Nakhon Ratchasima / Udon Thani","headline":"Serenidad invernal entre Korat, Khon Kaen y Udon Thani: el Noreste se prepara para recibir a cientos de miles de paisanos","readingTimeText":"~1 min de lectura"}]}],"rainChanceShort":"Lluvia","initialRegionId":"bangkok"};
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue9_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue9_video_v1';
@@ -2943,6 +3080,9 @@
 
         function setDrawerOpen(nextOpen) {
           drawerOpen = Boolean(nextOpen);
+          if (drawerOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+          }
           if (drawerEl) {
             if (drawerOpen) drawerEl.removeAttribute('hidden');
             else drawerEl.setAttribute('hidden', '');
@@ -2952,6 +3092,12 @@
             drawerToggleBtn.classList.toggle('is-drawer-open', drawerOpen);
           }
         }
+        window.addEventListener('thailand-aktuell:close-bookmarks-drawer', function () {
+          setDrawerOpen(false);
+        });
+        window.addEventListener('thailand-aktuell:clear-edition-filters', function () {
+          clearEditionFilters();
+        });
 
         function renderBookmarksUi() {
           var savedSet = {};
@@ -3621,6 +3767,208 @@
         update();
       }
 
+      function initThailandMap() {
+        var drawer = document.querySelector('[data-thailand-map-drawer="true"]');
+        if (!drawer || !THAILAND_MAP_DATA || !Array.isArray(THAILAND_MAP_DATA.regions)) return;
+        var toolbarBtn = document.querySelector('[data-map-drawer-toggle="true"]');
+        var mastheadBtn = document.querySelector('[data-masthead-map-toggle="true"]');
+        var closeBtn = drawer.querySelector('[data-map-drawer-close="true"]');
+        var tabs = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-region-tab]'));
+        var pins = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-pin]'));
+        var islands = Array.prototype.slice.call(drawer.querySelectorAll('[data-map-island]'));
+        var mainland = drawer.querySelector('[data-map-mainland="true"]');
+        var pageEl = drawer.querySelector('[data-map-page="true"]');
+        var countEl = drawer.querySelector('[data-map-article-count="true"]');
+        var titleEl = drawer.querySelector('[data-map-title="true"]');
+        var subEl = drawer.querySelector('[data-map-subtitle="true"]');
+        var jumpEl = drawer.querySelector('[data-map-jump-rubric="true"]');
+        var tempEl = drawer.querySelector('[data-map-temp="true"]');
+        var sumEl = drawer.querySelector('[data-map-weather-summary="true"]');
+        var daysEl = drawer.querySelector('[data-map-days="true"]');
+        var articlesEl = drawer.querySelector('[data-map-articles="true"]');
+
+        var byId = {};
+        THAILAND_MAP_DATA.regions.forEach(function (r) { byId[r.rubricId] = r; });
+        var mapOpen = false;
+        var activeId = THAILAND_MAP_DATA.initialRegionId || 'bangkok';
+
+        function setMapOpen(next) {
+          mapOpen = Boolean(next);
+          if (mapOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            drawer.removeAttribute('hidden');
+          } else {
+            drawer.setAttribute('hidden', '');
+          }
+          [toolbarBtn, mastheadBtn].forEach(function (btn) {
+            if (!btn) return;
+            btn.setAttribute('aria-expanded', mapOpen ? 'true' : 'false');
+            btn.classList.toggle('is-drawer-open', mapOpen);
+          });
+        }
+
+        function jumpToAnchor(anchorId) {
+          setMapOpen(false);
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:clear-edition-filters'));
+          if (anchorId) {
+            var target = document.getElementById(anchorId.replace(/^#/, ''));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+
+        function selectRegion(regionId) {
+          var reg = byId[regionId] || byId.bangkok || THAILAND_MAP_DATA.regions[0];
+          if (!reg) return;
+          activeId = reg.rubricId;
+          var isNational = activeId === 'ueberregional';
+
+          tabs.forEach(function (t) {
+            var on = t.getAttribute('data-map-region-tab') === activeId;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          pins.forEach(function (p) {
+            var on = p.getAttribute('data-map-pin') === activeId;
+            p.classList.toggle('is-active', on);
+            p.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var dot = p.querySelector('.th-map-pin-dot');
+            if (dot) dot.setAttribute('r', on ? '5.8' : '4.4');
+            var lbl = p.querySelector('.th-map-pin-label');
+            if (lbl) {
+              lbl.setAttribute('font-size', on ? '11' : '10.2');
+              lbl.setAttribute('font-weight', on ? '700' : '600');
+            }
+          });
+          if (mainland) mainland.classList.toggle('is-national-active', isNational);
+          islands.forEach(function (isl) {
+            var id = isl.getAttribute('data-map-island');
+            isl.classList.toggle('is-national-active', isNational || id === activeId);
+          });
+
+          if (pageEl) pageEl.textContent = reg.editionPage;
+          if (countEl) countEl.textContent = reg.articleCountText;
+          if (titleEl) titleEl.textContent = reg.title;
+          if (subEl) subEl.textContent = reg.subtitle;
+          if (jumpEl) {
+            jumpEl.setAttribute('href', '#' + reg.rubricId);
+            jumpEl.textContent = reg.jumpText + ' →';
+          }
+          if (tempEl) tempEl.textContent = reg.currentC + '°C';
+          if (sumEl) sumEl.textContent = reg.weatherSummary;
+
+          if (daysEl) {
+            daysEl.textContent = '';
+            (reg.days || []).forEach(function (d) {
+              var card = document.createElement('div');
+              card.className = 'th-map-day';
+              var top = document.createElement('div');
+              top.className = 'th-map-day-top';
+              var strong = document.createElement('strong');
+              strong.textContent = d.dayLabel;
+              var temp = document.createElement('span');
+              temp.className = 'th-map-day-temp';
+              temp.textContent = d.highC + '° / ' + d.lowC + '°';
+              top.appendChild(strong);
+              top.appendChild(temp);
+              var sub = document.createElement('div');
+              sub.className = 'th-map-day-sub';
+              var cond = document.createElement('span');
+              cond.textContent = d.conditionText;
+              var rain = document.createElement('span');
+              rain.className = 'th-map-day-rain';
+              rain.textContent = THAILAND_MAP_DATA.rainChanceShort + ' ' + d.rainPct + '%';
+              sub.appendChild(cond);
+              sub.appendChild(rain);
+              card.appendChild(top);
+              card.appendChild(sub);
+              daysEl.appendChild(card);
+            });
+          }
+
+          if (articlesEl) {
+            articlesEl.textContent = '';
+            (reg.articles || []).forEach(function (a) {
+              var li = document.createElement('li');
+              li.className = 'th-map-art-item';
+              var meta = document.createElement('div');
+              meta.className = 'th-map-art-meta';
+              var kick = document.createElement('span');
+              kick.className = 'th-map-art-kicker';
+              kick.textContent = a.kicker;
+              var s1 = document.createElement('span');
+              s1.textContent = '·';
+              var loc = document.createElement('span');
+              loc.textContent = a.location;
+              var s2 = document.createElement('span');
+              s2.textContent = '·';
+              var rt = document.createElement('span');
+              rt.className = 'meta-mono';
+              rt.textContent = a.readingTimeText;
+              meta.appendChild(kick);
+              meta.appendChild(s1);
+              meta.appendChild(loc);
+              meta.appendChild(s2);
+              meta.appendChild(rt);
+              var link = document.createElement('a');
+              link.className = 'th-map-art-link';
+              link.setAttribute('href', '#' + a.anchorId);
+              link.setAttribute('data-map-jump-link', 'true');
+              link.textContent = a.headline;
+              li.appendChild(meta);
+              li.appendChild(link);
+              articlesEl.appendChild(li);
+            });
+          }
+        }
+
+        if (toolbarBtn) toolbarBtn.addEventListener('click', function () { setMapOpen(!mapOpen); });
+        if (mastheadBtn) mastheadBtn.addEventListener('click', function () { setMapOpen(!mapOpen); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setMapOpen(false); });
+        window.addEventListener('thailand-aktuell:close-map-drawer', function () { setMapOpen(false); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && mapOpen) setMapOpen(false);
+        });
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            selectRegion(t.getAttribute('data-map-region-tab') || '');
+          });
+        });
+        pins.forEach(function (p) {
+          p.addEventListener('click', function () {
+            selectRegion(p.getAttribute('data-map-pin') || '');
+          });
+          p.addEventListener('dblclick', function () {
+            jumpToAnchor(p.getAttribute('data-map-pin') || '');
+          });
+          p.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectRegion(p.getAttribute('data-map-pin') || '');
+            }
+          });
+        });
+        islands.forEach(function (isl) {
+          isl.addEventListener('click', function () {
+            selectRegion(isl.getAttribute('data-map-island') || '');
+          });
+        });
+        if (mainland) {
+          mainland.addEventListener('click', function () {
+            selectRegion('ueberregional');
+          });
+        }
+        drawer.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('[data-map-jump-link="true"]') : null;
+          if (a) {
+            e.preventDefault();
+            jumpToAnchor(a.getAttribute('href') || '');
+          }
+        });
+
+        selectRegion(activeId);
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -3631,6 +3979,7 @@
       initArticleSpeech();
       initReadingPreferences();
       initBahtConverter();
+      initThailandMap();
     })();
   </script>
   <!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:START -->

@@ -59,6 +59,13 @@ import {
   syncMediaToDisk,
 } from './mediaDiskStore';
 import {
+  THAILAND_MAP_PINS,
+  THAILAND_MAP_SHORT_LABELS,
+  THAILAND_MAP_UI_LABELS,
+  buildThailandMapRegions,
+  resolveMapRegion,
+} from './thailandMap';
+import {
   READER_UI_LABELS,
   buildArticleShareLinks,
   estimateReadingMinutes,
@@ -1589,4 +1596,70 @@ test('anti-cache manifest (latest.json), redirect entrypoints, archive-nav self-
   }
   assert.match(headers, /Cache-Control:\s*no-cache, no-store, must-revalidate/);
 });
+
+test('interactive Thailand map renders accurate regions, pins, weather, and headlines across pure logic and all 7 static HTML editions', () => {
+  // 1. Pin bounds & geometry sanity
+  assert.equal(THAILAND_MAP_PINS.length, 7);
+  for (const pin of THAILAND_MAP_PINS) {
+    assert.ok(pin.x >= 50 && pin.x <= 330, `Pin ${pin.rubricId} x=${pin.x} out of viewBox safe bounds`);
+    assert.ok(pin.y >= 40 && pin.y <= 520, `Pin ${pin.rubricId} y=${pin.y} out of viewBox safe bounds`);
+  }
+
+  // 2. Pure region builder & localization across all 7 languages
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const labels = THAILAND_MAP_UI_LABELS[lang.code];
+    const shortLabels = THAILAND_MAP_SHORT_LABELS[lang.code];
+    assert.ok(labels.toolbarButtonLabel.length > 0);
+    assert.ok(labels.drawerHeading.length > 0);
+    assert.ok(labels.andamanSeaLabel.length > 0);
+    assert.ok(labels.gulfOfThailandLabel.length > 0);
+
+    const regions = buildThailandMapRegions(edition);
+    assert.equal(regions.length, 8, `${lang.code}: map must include all 8 rubrics`);
+    const pinsCount = regions.filter((r) => r.pin !== null).length;
+    assert.equal(pinsCount, 7, `${lang.code}: 7 regional rubrics must carry map pins`);
+    assert.equal(regions.find((r) => r.rubricId === 'ueberregional')?.pin, null);
+
+    for (const region of regions) {
+      assert.ok(shortLabels[region.rubricId].length > 0);
+      assert.equal(region.articles.length, 5, `${lang.code}/${region.rubricId}: expected 5 articles`);
+      assert.ok(region.days.length >= 2, `${lang.code}/${region.rubricId}: expected multi-day weather forecast`);
+      assert.ok(region.currentC >= 10 && region.currentC <= 45);
+    }
+
+    assert.equal(resolveMapRegion(regions, 'phuket').rubricId, 'phuket');
+    assert.equal(resolveMapRegion(regions, 'invalid-region').rubricId, 'bangkok');
+    assert.equal(resolveMapRegion(regions, null).rubricId, 'bangkok');
+
+    // 3. Static HTML parity in all 7 editions
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-9/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.match(html, /data-masthead-map-toggle="true"/, `${lang.code}: Missing masthead map toggle`);
+    assert.match(html, /data-map-drawer-toggle="true"/, `${lang.code}: Missing toolbar map toggle`);
+    assert.match(html, /data-thailand-map-drawer="true"/, `${lang.code}: Missing Thailand map drawer`);
+    assert.match(html, /data-thailand-map-svg="true"/, `${lang.code}: Missing Thailand SVG map`);
+    assert.equal(
+      (html.match(/data-map-pin="/g) ?? []).length,
+      7,
+      `${lang.code}: Static HTML should render 7 regional SVG pins`
+    );
+    assert.equal(
+      (html.match(/data-map-region-tab="/g) ?? []).length,
+      8,
+      `${lang.code}: Static HTML should render 8 rubric tabs`
+    );
+    assert.ok(html.includes(labels.drawerHeading), `${lang.code}: Missing localized map heading`);
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(
+        () => new vm.Script(m[1]),
+        `${lang.code}: Inline script syntax error after adding Thailand map`
+      );
+    }
+  }
+});
+
 

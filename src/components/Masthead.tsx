@@ -1,7 +1,8 @@
-import { Download, FolderArchive, Printer } from 'lucide-react';
+import { Download, FolderArchive, MapPin, Printer } from 'lucide-react';
 import { ARCHIVE_LABELS } from '../data/archiveCatalog';
 import { PRIVACY_COPY } from '../data/privacyConsent';
 import { LANGUAGES, type EditionUI, type LangCode, type RubricSectionData } from '../data/types';
+import { THAILAND_MAP_UI_LABELS } from '../utils/thailandMap';
 import { FlagIcon } from './FlagIcon';
 
 interface MastheadProps {
@@ -11,6 +12,8 @@ interface MastheadProps {
   zipBusy?: boolean;
   uploadedPhotoCount?: number;
   isLiveReadOnly?: boolean;
+  mapOpen?: boolean;
+  onToggleMap?: () => void;
   onPrintPdf: () => void;
   onExportCurrentHtml: () => void;
   onExportWebZip: () => void;
@@ -23,10 +26,13 @@ export function Masthead({
   zipBusy = false,
   uploadedPhotoCount = 0,
   isLiveReadOnly = false,
+  mapOpen = false,
+  onToggleMap,
   onPrintPdf,
   onExportCurrentHtml,
   onExportWebZip,
 }: MastheadProps) {
+  const mapLabels = THAILAND_MAP_UI_LABELS[activeLang];
   return (
     <header id="top" className="mb-6">
       {/* Top Bar: Language Flag Selector + Print / Standalone HTML Export Controls */}
@@ -117,9 +123,9 @@ export function Masthead({
         aria-label="Rubriken"
         className="border-b border-[#161412] py-2.5 overflow-x-auto"
       >
-        <ul className="flex items-center justify-start lg:justify-center gap-x-4 gap-y-1.5 text-xs font-sans font-semibold uppercase tracking-[0.09em] text-[#26221E] min-w-max px-1">
+        <ul className="flex items-center justify-start lg:justify-center gap-x-2.5 gap-y-1.5 text-[11px] font-sans font-semibold uppercase tracking-[0.08em] text-[#26221E] min-w-max px-1">
           {rubrics.map((rubric, index) => (
-            <li key={rubric.id} className="inline-flex items-center gap-4">
+            <li key={rubric.id} className="inline-flex items-center gap-2.5">
               {index > 0 && (
                 <span aria-hidden="true" className="text-[#ADA596] font-normal">
                   ·
@@ -133,7 +139,29 @@ export function Masthead({
               </a>
             </li>
           ))}
-          <li className="inline-flex items-center gap-4">
+          {onToggleMap && (
+            <li className="no-print inline-flex items-center gap-2.5">
+              <span aria-hidden="true" className="text-[#ADA596] font-normal">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={onToggleMap}
+                aria-expanded={mapOpen}
+                aria-controls="thailand-map-drawer"
+                data-testid="masthead-map-toggle"
+                className={`inline-flex items-center gap-1 uppercase tracking-[0.08em] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  mapOpen
+                    ? 'text-[#8B1E24] underline underline-offset-4'
+                    : 'text-[#8B1E24] hover:underline underline-offset-4'
+                }`}
+              >
+                <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{mapLabels.toolbarButtonLabel}</span>
+              </button>
+            </li>
+          )}
+          <li className="inline-flex items-center gap-2.5">
             <span aria-hidden="true" className="text-[#ADA596] font-normal">
               ·
             </span>
@@ -144,7 +172,7 @@ export function Masthead({
               {ARCHIVE_LABELS[activeLang].navLabel}
             </a>
           </li>
-          <li className="inline-flex items-center gap-4">
+          <li className="inline-flex items-center gap-2.5">
             <span aria-hidden="true" className="text-[#ADA596] font-normal">
               ·
             </span>
@@ -155,7 +183,7 @@ export function Masthead({
               {PRIVACY_COPY[activeLang].navLabel}
             </a>
           </li>
-          <li className="inline-flex items-center gap-4">
+          <li className="inline-flex items-center gap-2.5">
             <span aria-hidden="true" className="text-[#ADA596] font-normal">
               ·
             </span>
