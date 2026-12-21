@@ -2611,7 +2611,7 @@ ${consentBannerAndModalHtml}
     archiveLinkContext === 'archive-issue'
       ? `
   <!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:START -->
-  <script src="../archive-nav.js" defer></script>
+  <script data-archive-nav-loader="true">(function(){var s=document.createElement('script');s.src=window.location.protocol==='file:'?'../archive-nav.js':'../archive-nav.js?t='+Date.now();s.defer=true;(document.head||document.body).appendChild(s);})();</script>
   <!-- THAILAND-AKTUELL-ARCHIVE-NAV-SCRIPT:END -->`
       : ''
   }

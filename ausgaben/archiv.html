@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <script>(function(){var h=location.hostname;var isLocal=!h||h==='localhost'||h==='127.0.0.1'||/^192\.168\.|^10\./.test(h);if(!isLocal){if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}var m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='upgrade-insecure-requests';document.head.appendChild(m);}})();</script>
   <link rel="canonical" href="https://trindo.de/archiv.html" />
   <title>THAILAND AKTUELL — Ausgaben-Archiv</title>
@@ -457,6 +460,31 @@
       });
 
       applyLanguage(readQueryLang());
+
+      // If this archiv.html was served from a stale browser cache after a newer issue went live,
+      // fetch latest.json without cache and perform a single safe cache-busted reload.
+      if (window.location.protocol !== 'file:' && typeof window.fetch === 'function') {
+        try {
+          var bakedLatest = 9;
+          window
+            .fetch('latest.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) {
+              return res && res.ok ? res.json() : null;
+            })
+            .then(function (data) {
+              if (data && typeof data.issueNumber === 'number' && data.issueNumber > bakedLatest) {
+                var guardKey = 'ta_archiv_refreshed_' + data.issueNumber;
+                if (!window.sessionStorage.getItem(guardKey)) {
+                  window.sessionStorage.setItem(guardKey, '1');
+                  var nextUrl = new URL(window.location.href);
+                  nextUrl.searchParams.set('v', String(data.issueNumber));
+                  window.location.replace(nextUrl.toString());
+                }
+              }
+            })
+            .catch(function () {});
+        } catch (e) {}
+      }
     })();
   </script>
 </body>

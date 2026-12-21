@@ -3,11 +3,11 @@
   var NAV = {"latestSlug":"ausgabe-9","latestIssueNumber":9,"byLang":{"de":{"archivedTag":"Archiv-Ausgabe","backLabel":"Zur aktuellen Ausgabe (Nr. 9)","allIssuesLabel":"Alle Ausgaben","currentBadge":"Aktuelle Ausgabe","latestIssueLabel":"Ausgabe Nr. 9","latestDateLine":"Montag, 21. Dezember 2026","latestLeadHeadline":"Abschied von einem politischen Urgestein: Ex-Premier General Chavalit Yongchaiyudh stirbt mit 94 Jahren in Bangkok","href":"../ausgabe-9/thailand-aktuell-de.html","overviewHref":"../archiv.html?lang=de"},"th":{"archivedTag":"ฉบับย้อนหลัง","backLabel":"กลับสู่ฉบับปัจจุบัน (ฉบับที่ 9)","allIssuesLabel":"ทุกฉบับ","currentBadge":"ฉบับปัจจุบัน","latestIssueLabel":"ฉบับที่ 9","latestDateLine":"วันจันทร์ที่ 21 ธันวาคม 2569","latestLeadHeadline":"ปิดตำนานนักการเมืองอาวุโส: อดีตนายกฯ พล.อ.ชวลิต ยงใจยุทธ ถึงแก่อสัญกรรมอย่างสงบในวัย 94 ปี","href":"../ausgabe-9/thailand-aktuell-th.html","overviewHref":"../archiv.html?lang=th"},"en":{"archivedTag":"Archived Issue","backLabel":"Back to Current Issue (No. 9)","allIssuesLabel":"All Issues","currentBadge":"Current Issue","latestIssueLabel":"Issue No. 9","latestDateLine":"Monday, 21 December 2026","latestLeadHeadline":"Farewell to a Political Veteran: Former Prime Minister General Chavalit Yongchaiyudh Dies at 94 in Bangkok","href":"../ausgabe-9/thailand-aktuell-en.html","overviewHref":"../archiv.html?lang=en"},"ru":{"archivedTag":"Архивный выпуск","backLabel":"К текущему выпуску (№ 9)","allIssuesLabel":"Все выпуски","currentBadge":"Текущий выпуск","latestIssueLabel":"Выпуск № 9","latestDateLine":"Понедельник, 21 декабря 2026 г.","latestLeadHeadline":"Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет","href":"../ausgabe-9/thailand-aktuell-ru.html","overviewHref":"../archiv.html?lang=ru"},"zh":{"archivedTag":"往期存档","backLabel":"返回最新一期（第 9 期）","allIssuesLabel":"全部期号","currentBadge":"当前期","latestIssueLabel":"第 9 期","latestDateLine":"2026年12月21日 星期一","latestLeadHeadline":"泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁","href":"../ausgabe-9/thailand-aktuell-zh.html","overviewHref":"../archiv.html?lang=zh"},"fr":{"archivedTag":"Édition archivée","backLabel":"Retour à l'édition actuelle (n° 9)","allIssuesLabel":"Toutes les éditions","currentBadge":"Édition actuelle","latestIssueLabel":"Édition n° 9","latestDateLine":"Lundi 21 décembre 2026","latestLeadHeadline":"Adieu à un vétéran de la politique : l’ex-Premier ministre général Chavalit Yongchaiyudh s’est éteint à 94 ans à Bangkok","href":"../ausgabe-9/thailand-aktuell-fr.html","overviewHref":"../archiv.html?lang=fr"},"es":{"archivedTag":"Edición archivada","backLabel":"Volver a la edición actual (n.º 9)","allIssuesLabel":"Todas las ediciones","currentBadge":"Edición actual","latestIssueLabel":"Edición n.º 9","latestDateLine":"Lunes, 21 de diciembre de 2026","latestLeadHeadline":"Adiós a un referente político: fallece en Bangkok a los 94 años el ex primer ministro general Chavalit Yongchaiyudh","href":"../ausgabe-9/thailand-aktuell-es.html","overviewHref":"../archiv.html?lang=es"}}};
   window.THAILAND_AKTUELL_ARCHIVE_NAV = NAV;
 
-  function detectLang() {
+  function detectLang(navObj) {
     var attr = (document.documentElement.getAttribute('data-edition-lang') || (document.body && document.body.getAttribute('data-active-lang')) || '').toLowerCase();
-    if (NAV.byLang[attr]) return attr;
+    if (navObj.byLang[attr]) return attr;
     var m = (window.location.pathname || '').match(/thailand-aktuell-(de|th|en|ru|zh|fr|es)\.html/i);
-    if (m && NAV.byLang[m[1].toLowerCase()]) return m[1].toLowerCase();
+    if (m && navObj.byLang[m[1].toLowerCase()]) return m[1].toLowerCase();
     return 'de';
   }
 
@@ -18,11 +18,13 @@
     return m ? m[1] : '';
   }
 
-  function applyArchiveReturnNav() {
-    var lang = detectLang();
-    var info = NAV.byLang[lang] || NAV.byLang.de;
+  function applyArchiveReturnNav(navObj) {
+    var activeNav = navObj || NAV;
+    var lang = detectLang(activeNav);
+    var info = activeNav.byLang[lang] || activeNav.byLang.de;
+    if (!info) return;
     var pageSlug = detectSlug();
-    var isArchived = Boolean(pageSlug && pageSlug !== NAV.latestSlug);
+    var isArchived = Boolean(pageSlug && pageSlug !== activeNav.latestSlug);
 
     document.querySelectorAll('[data-archive-return-bar]').forEach(function (bar) {
       var badge = bar.querySelector('[data-archive-return-badge]');
@@ -52,19 +54,19 @@
         archiveList.querySelectorAll('.archive-current-tag, .archive-current-badge').forEach(function (badge) {
           var card = badge.closest('.archive-item');
           var cardSlug = card ? card.getAttribute('data-archive-slug') : '';
-          if (cardSlug !== NAV.latestSlug) {
+          if (cardSlug !== activeNav.latestSlug) {
             badge.style.display = 'none';
           }
         });
 
         var hasLatestCard = Boolean(
-          archiveList.querySelector('[data-archive-slug="' + NAV.latestSlug + '"]') ||
-          archiveList.querySelector('a[href*="' + NAV.latestSlug + '/thailand-aktuell-"]')
+          archiveList.querySelector('[data-archive-slug="' + activeNav.latestSlug + '"]') ||
+          archiveList.querySelector('a[href*="' + activeNav.latestSlug + '/thailand-aktuell-"]')
         );
         if (!hasLatestCard) {
           var latestCard = document.createElement('article');
           latestCard.className = 'archive-item';
-          latestCard.setAttribute('data-archive-slug', NAV.latestSlug);
+          latestCard.setAttribute('data-archive-slug', activeNav.latestSlug);
           latestCard.setAttribute('data-injected-latest', 'true');
 
           var metaRow = document.createElement('div');
@@ -106,9 +108,49 @@
     }
   }
 
+  function refreshFromLiveManifest() {
+    if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') return;
+    try {
+      window
+        .fetch('../latest.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) {
+          return res && res.ok ? res.json() : null;
+        })
+        .then(function (data) {
+          if (
+            data &&
+            typeof data.slug === 'string' &&
+            /^ausgabe-\d+$/.test(data.slug) &&
+            typeof data.issueNumber === 'number' &&
+            data.issueNumber > NAV.latestIssueNumber &&
+            data.byLang &&
+            data.byLang.de
+          ) {
+            NAV = {
+              latestSlug: data.slug,
+              latestIssueNumber: data.issueNumber,
+              byLang: data.byLang,
+            };
+            window.THAILAND_AKTUELL_ARCHIVE_NAV = NAV;
+            applyArchiveReturnNav(NAV);
+          }
+        })
+        .catch(function () {
+          // Keep static fallback NAV on offline/network error
+        });
+    } catch (e) {
+      // Ignore fetch errors
+    }
+  }
+
+  function init() {
+    applyArchiveReturnNav(NAV);
+    refreshFromLiveManifest();
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyArchiveReturnNav);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    applyArchiveReturnNav();
+    init();
   }
 })();

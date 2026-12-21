@@ -50,8 +50,24 @@ async function startServer() {
     '/ausgaben',
     express.static(path.join(ROOT_DIR, 'ausgaben'), {
       etag: true,
-      setHeaders: (res) => {
-        res.setHeader('Cache-Control', 'no-cache');
+      setHeaders: (res, filePath) => {
+        const base = path.basename(filePath).toLowerCase();
+        if (
+          base === 'index.html' ||
+          base === 'archiv.html' ||
+          base === 'latest.json' ||
+          base === 'archive-nav.js' ||
+          base === 'shared-media.js' ||
+          base === 'sitemap.xml' ||
+          base === 'robots.txt' ||
+          /^feed-[a-z]{2}\.xml$/.test(base)
+        ) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.setHeader('Pragma', 'no-cache');
+          res.setHeader('Expires', '0');
+        } else {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
       },
     })
   );

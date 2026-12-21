@@ -405,8 +405,11 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/index.html')), 'Missing /ausgaben/index.html');
   assert.ok(fs.existsSync(path.join(rootDir, 'ausgaben/archiv.html')), 'Missing /ausgaben/archiv.html');
   const realArchiveIndex = fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8');
-  assert.match(realArchiveIndex, /url=ausgabe-9\/thailand-aktuell-de\.html/);
-  assert.match(realArchiveIndex, /window\.location\.replace\("ausgabe-9\/thailand-aktuell-de\.html"\)/);
+  assert.match(realArchiveIndex, /<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" \/>/);
+  assert.match(realArchiveIndex, /<noscript><meta http-equiv="refresh" content="0; url=ausgabe-9\/thailand-aktuell-de\.html" \/><\/noscript>/);
+  assert.match(realArchiveIndex, /var fallbackTarget = "ausgabe-9\/thailand-aktuell-de\.html";/);
+  assert.match(realArchiveIndex, /latest\.json\?t=/);
+  assert.match(realArchiveIndex, /cache:\s*'no-store'/);
   const realArchiveList = fs.readFileSync(path.join(rootDir, 'ausgaben/archiv.html'), 'utf8');
   assert.match(realArchiveList, /Ausgabe Nr\. 9/);
   assert.match(realArchiveList, /Ausgabe Nr\. 8/);
@@ -511,7 +514,11 @@ test('issueArchive stores each issue in ausgaben/ausgabe-N without overwriting p
 
     const indexHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/index.html'), 'utf8');
     assert.match(indexHtml, /url=ausgabe-6\/thailand-aktuell-de\.html/);
-    assert.match(indexHtml, /window\.location\.replace\("ausgabe-6\/thailand-aktuell-de\.html"\)/);
+    assert.match(indexHtml, /var fallbackTarget = "ausgabe-6\/thailand-aktuell-de\.html";/);
+    assert.match(indexHtml, /latest\.json\?t=/);
+    const tmpLatest = JSON.parse(fs.readFileSync(path.join(tmpDir, 'ausgaben/latest.json'), 'utf8'));
+    assert.equal(tmpLatest.issueNumber, 6);
+    assert.equal(tmpLatest.defaultTarget, 'ausgabe-6/thailand-aktuell-de.html');
 
     const archivHtml = fs.readFileSync(path.join(tmpDir, 'ausgaben/archiv.html'), 'utf8');
     assert.match(archivHtml, /ausgabe-6\/thailand-aktuell-de\.html/);
@@ -1012,18 +1019,24 @@ test('archived issues and archiv.html provide language-preserving return links t
         html.includes(`href="../archiv.html?lang=${lang.code}"`),
         `${oldSlug}/${lang.code}: Missing same-language archive overview link`
       );
-      assert.ok(html.includes('<script src="../archive-nav.js" defer></script>'), `${oldSlug}/${lang.code}: Missing archive-nav.js`);
+      assert.ok(
+        html.includes('data-archive-nav-loader="true"') && html.includes("'../archive-nav.js?t='"),
+        `${oldSlug}/${lang.code}: Missing cache-busted archive-nav.js loader`
+      );
     }
   }
 
-  // Current issue (ausgabe-9) includes future-proof hidden return bar + archive-nav.js so it auto-activates when Issue 10 arrives
+  // Current issue (ausgabe-9) includes future-proof hidden return bar + cache-busted archive-nav.js so it auto-activates when Issue 10 arrives
   for (const lang of LANGUAGES) {
     const html = fs.readFileSync(
       path.join(rootDir, `ausgaben/ausgabe-9/thailand-aktuell-${lang.code}.html`),
       'utf8'
     );
     assert.match(html, /data-archive-return-bar="top"[^>]*hidden/, `ausgabe-9/${lang.code}: Return bar must be hidden while current`);
-    assert.ok(html.includes('<script src="../archive-nav.js" defer></script>'), `ausgabe-9/${lang.code}: Missing archive-nav.js`);
+    assert.ok(
+      html.includes('data-archive-nav-loader="true"') && html.includes("'../archive-nav.js?t='"),
+      `ausgabe-9/${lang.code}: Missing cache-busted archive-nav.js loader`
+    );
     assert.ok(
       html.includes(`href="../archiv.html?lang=${lang.code}"`),
       `ausgabe-9/${lang.code}: Archive overview link must preserve language`
@@ -1500,3 +1513,80 @@ test('article bookmarks (reading list drawer, saved-only filter, per-issue persi
     }
   }
 });
+
+test('anti-cache manifest (latest.json), redirect entrypoints, archive-nav self-heal, and hosting configs (.htaccess, _headers) are valid', () => {
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+
+  // 1. ausgaben/latest.json
+  const latestJsonPath = path.join(rootDir, 'ausgaben/latest.json');
+  assert.ok(fs.existsSync(latestJsonPath), 'Missing ausgaben/latest.json');
+  const manifest = JSON.parse(fs.readFileSync(latestJsonPath, 'utf8'));
+  assert.equal(manifest.issueNumber, 9);
+  assert.equal(manifest.slug, 'ausgabe-9');
+  assert.equal(manifest.defaultTarget, 'ausgabe-9/thailand-aktuell-de.html');
+  for (const lang of LANGUAGES) {
+    assert.equal(
+      manifest.targets[lang.code],
+      `ausgabe-9/thailand-aktuell-${lang.code}.html`,
+      `latest.json missing target for ${lang.code}`
+    );
+    assert.equal(
+      manifest.byLang[lang.code]?.href,
+      `../ausgabe-9/thailand-aktuell-${lang.code}.html`,
+      `latest.json missing byLang href for ${lang.code}`
+    );
+    assert.equal(
+      manifest.byLang[lang.code]?.overviewHref,
+      `../archiv.html?lang=${lang.code}`,
+      `latest.json missing byLang overviewHref for ${lang.code}`
+    );
+  }
+
+  // 2. ausgaben/index.html anti-cache meta, ?lang= support, open-redirect guard, and valid inline JS
+  const redirectHtml = fs.readFileSync(path.join(rootDir, 'ausgaben/index.html'), 'utf8');
+  assert.match(redirectHtml, /<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" \/>/);
+  assert.match(redirectHtml, /<meta http-equiv="Pragma" content="no-cache" \/>/);
+  assert.match(redirectHtml, /<meta http-equiv="Expires" content="0" \/>/);
+  assert.match(redirectHtml, /fetch\('latest\.json\?t='\s*\+\s*Date\.now\(\)/);
+  assert.match(redirectHtml, /ausgabe-\\d\+\\\/thailand-aktuell-\(\?:de\|th\|en\|ru\|zh\|fr\|es\)\\\.html/);
+  const redirectScripts = [...redirectHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.ok(redirectScripts.length >= 1, 'ausgaben/index.html must contain redirect script');
+  for (const m of redirectScripts) {
+    assert.doesNotThrow(() => new vm.Script(m[1]), 'ausgaben/index.html inline script syntax error');
+  }
+
+  // 3. ausgaben/archiv.html anti-cache meta and sessionStorage-guarded live freshness check
+  const archivHtml = fs.readFileSync(path.join(rootDir, 'ausgaben/archiv.html'), 'utf8');
+  assert.match(archivHtml, /<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" \/>/);
+  assert.match(archivHtml, /latest\.json\?t=/);
+  assert.match(archivHtml, /sessionStorage/);
+  for (const m of archivHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) {
+    assert.doesNotThrow(() => new vm.Script(m[1]), 'ausgaben/archiv.html inline script syntax error');
+  }
+
+  // 4. ausgaben/archive-nav.js valid JS and live ../latest.json?t= self-heal
+  const archiveNavJs = fs.readFileSync(path.join(rootDir, 'ausgaben/archive-nav.js'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(archiveNavJs), 'ausgaben/archive-nav.js syntax error');
+  assert.match(archiveNavJs, /\.\.\/latest\.json\?t=/);
+  assert.match(archiveNavJs, /cache:\s*'no-store'/);
+
+  // 5. ausgaben/.htaccess and ausgaben/_headers
+  const htaccessPath = path.join(rootDir, 'ausgaben/.htaccess');
+  assert.ok(fs.existsSync(htaccessPath), 'Missing ausgaben/.htaccess');
+  const htaccess = fs.readFileSync(htaccessPath, 'utf8');
+  assert.match(htaccess, /<IfModule mod_headers\.c>/);
+  assert.match(htaccess, /index\\\.html/);
+  assert.match(htaccess, /archiv\\\.html/);
+  assert.match(htaccess, /latest\\\.json/);
+  assert.match(htaccess, /archive-nav\\\.js/);
+  assert.match(htaccess, /no-cache, no-store, must-revalidate/);
+
+  const headersPath = path.join(rootDir, 'ausgaben/_headers');
+  assert.ok(fs.existsSync(headersPath), 'Missing ausgaben/_headers');
+  const headers = fs.readFileSync(headersPath, 'utf8');
+  for (const route of ['/index.html', '/archiv.html', '/latest.json', '/archive-nav.js']) {
+    assert.ok(headers.includes(route), `ausgaben/_headers missing route ${route}`);
+  }
+  assert.match(headers, /Cache-Control:\s*no-cache, no-store, must-revalidate/);
+});
+
