@@ -414,13 +414,118 @@ export function formatIsoDateForDisplay(isoDate: string, lang: LangCode): string
  */
 export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
+    issueNumber: 9,
+    slug: 'ausgabe-9',
+    isoDate: '2026-12-21',
+    dateLine: 'Montag, 21. Dezember 2026',
+    title: 'THAILAND AKTUELL — Ausgabe Nr. 9 · Montag, 21. Dezember 2026',
+    leadHeadline: 'Abschied von einem politischen Urgestein: Ex-Premier General Chavalit Yongchaiyudh stirbt mit 94 Jahren in Bangkok',
+    photoCount: 10,
+    languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
+    localized: {
+      de: {
+        issueLabel: 'Ausgabe Nr. 9',
+        dateLine: 'Montag, 21. Dezember 2026',
+        leadHeadline: 'Abschied von einem politischen Urgestein: Ex-Premier General Chavalit Yongchaiyudh stirbt mit 94 Jahren in Bangkok',
+        rubricHeadlines: {
+          ueberregional: [
+            'Abschied von einem politischen Urgestein: Ex-Premier General Chavalit Yongchaiyudh stirbt mit 94 Jahren in Bangkok',
+            'Wäschetrommel-Pass und Sechs-Stunden-Märchen: Suvarnabhumi räumt mit Einreise-Mythen auf – und öffnet E-Gates für 33 Länder',
+            'Rekord-Drehjahr im Königreich: Ausländische Film- und Serien-Teams lassen 10,1 Milliarden Baht in Thailand',
+            'Über 41.500 Dengue-Fälle im Land: Gesundheitsbehörden schlagen in zehn Schwerpunkt-Provinzen Alarm',
+            '450-Baht-Einreisegebühr in der Kritik: Hotelverband THA und Reisebüros ATTA zweifeln an Timing und Versicherungspaket',
+          ],
+          bangkok: [
+            'Freie Fahrt auf den Expressways zum Jahreswechsel – und Machtprobe um BTS Green und Gold Line',
+            'Interpol-Fahndung und 5,9 Millionen Baht im Koffer: Doppelter Zugriff am Flughafen Suvarnabhumi',
+            'Endlich wieder Durchatmen am Chao Phraya: Kräftiger Nordostwind bläst Bangkoks Feinstaub-Glocke auf',
+            'Zweiter Tag am Sanam Luang: Zehntausende Besucher strömen geordnet zum Königlichen Krematorium',
+            'Feiertags-Offensive auf Bangkoks Straßen: Polizei startet scharfe Helm-, Gurt- und Promille-Kontrollen',
+          ],
+          pattaya: [
+            '55.660 Baht auf der Walking Street und Fußweg-Razzia an der Soi 6: Pattaya räumt vor Weihnachten auf',
+            'Festnahme in der Hotellobby: Polizei schnappt zwei von New York gesuchte Betrüger und einen Interpol-Flüchtigen in Pattaya',
+            'Visum futsch nach Livestream-Eklat: Behörden schieben russischen Influencer nach Flaschenwurf ab',
+            'Übergriff nahe Tukcom auf der South Pattaya Road: Polizei verstärkt Streifen in der Vorweihnachtswoche',
+            'Weihnachts-Stammtisch unter Palmen: Deutschsprachige Gemeinde und Wintergäste feiern Festwoche in Pattaya und Jomtien',
+          ],
+          'koh-samui': [
+            'Drei Meter hohe Wellen im Golf: Behörden halten Kleinboote bis Heiligabend im Hafen – große Fähren fahren nach Wetterlage',
+            'Heiligabend-Vollmond auf Koh Phangan: Ansturm auf Fähren und Galadinner-Zuschläge bis 14.000 Baht auf Samui',
+            'Illegales „Tantra“-Studio auf Koh Phangan ausgehoben: Touristenpolizei nimmt russischen Betreiber fest',
+            'Baustart im Januar am Nathon Pier: Samui rüstet wichtigstes Fähr-Drehkreuz und Hochwasserschutz auf',
+            'Zwischen Monsun-Resten und Sonnenschein: Warum Samuis Spitzenwoche dennoch volle Buchungsbücher meldet',
+          ],
+          'koh-chang': [
+            'Weihnachtssprint am Sandstrand: Koh Chang lockt mit „Bikini Run“ an Heiligabend und über 90 Prozent Buchungsquote',
+            'Brücke vom Festland nach Koh Chang: Neue Debatte zwischen Fährstau-Ende und Schutz des Regenwalds',
+            'Ruhige Strände trotz Grenz-Schlagzeilen: Trat trennt strikte Grenzposten sauber vom entspannten Inselbetrieb',
+            'Kühle Ostbrise und klare Sicht: Schnorchel-Touren nach Koh Rang profitieren vom trockenen Hochdruck',
+            'Fähren-Fahrplan für die Festtage: Betreiber an den Anlegern in Trat warnen vor Stoßzeiten am 24. und 31. Dezember',
+          ],
+          phuket: [
+            '5,6 Milliarden Baht für die Insel: Nach dem EDC-Finale rückt Phuket die E-Gates am Flughafen und die Chalong-Patong-Straße in den Fokus',
+            'Korruptionsverdacht in Kamala: Antikorruptionsbehörde NACC nimmt frühere Gemeindebeamte ins Visier',
+            'Zechpreller auf Video und Jagd auf jugendliche Straßenraser: Phukets Polizei im Doppel-Einsatz',
+            'Offene Fragen nach dem Brand von Patong: Öffentlichkeit fordert Aufklärung über das Feuer mit elf Toten',
+            'Hoffnungszeichen nördlich von Phuket: Drittes Lederschildkröten-Nest der Saison am Strand von Phang Nga entdeckt',
+          ],
+          'chiang-mai': [
+            '50.000 Baht Prämie für null Feuer: Chiang Mai startet Früh-Offensive gegen den Super-El-Niño-Smog 2027',
+            'Arsen-Wert 28-mal über dem Grenzwert: Thailand drängt China auf Prüfung von 50 Minen im Norden Myanmars',
+            'Hausverbot wegen Quesadilla-Streit und Brand in San Kamphaeng: Aufregung in Chiang Mais Gastro- und Expat-Szene',
+            'Ausreißer auf eigenen Pfoten: Entlaufenes Capybara in Pai spaziert seelenruhig von selbst nach Hause',
+            'Fünf Grad auf den Gipfeln, 16 Grad in der Altstadt: Kältefront verwandelt den Norden in Thailands Winter-Märchen',
+          ],
+          isaan: [
+            '14 Grad und eisige Böen: Kältefront trifft den Isaan mit voller Wucht – Warnungen in allen Provinzen',
+            'Neue reine Eisenbahnbrücke über den Mekong bis 2030: Thailand, Laos und China besiegeln Schienen-Schulterschluss',
+            '„Bus to Air“ rollt an: Kombi-Ticket von AirAsia und BKS verknüpft den Isaan ab 2.500 Baht nahtlos mit Laos',
+            'Warnung aus Buriram nach Jahrmarkt-Piercing: Ärzte mahnen vor unhygienischen Ständen auf Winterfesten',
+            'Ruhige Wintertage zwischen Korat, Khon Kaen und Udon Thani: Wie der Nordosten sich auf die Feiertags-Heimkehrer vorbereitet',
+          ],
+        },
+      },
+      th: {
+        issueLabel: 'ฉบับที่ 9',
+        dateLine: 'วันจันทร์ที่ 21 ธันวาคม 2569',
+        leadHeadline: 'ปิดตำนานนักการเมืองอาวุโส: อดีตนายกฯ พล.อ.ชวลิต ยงใจยุทธ ถึงแก่อสัญกรรมอย่างสงบในวัย 94 ปี',
+      },
+      en: {
+        issueLabel: 'Issue No. 9',
+        dateLine: 'Monday, 21 December 2026',
+        leadHeadline: 'Farewell to a Political Veteran: Former Prime Minister General Chavalit Yongchaiyudh Dies at 94 in Bangkok',
+      },
+      ru: {
+        issueLabel: 'Выпуск № 9',
+        dateLine: 'Понедельник, 21 декабря 2026 г.',
+        leadHeadline: 'Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет',
+      },
+      zh: {
+        issueLabel: '第 9 期',
+        dateLine: '2026年12月21日 星期一',
+        leadHeadline: '泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁',
+      },
+      fr: {
+        issueLabel: 'Édition n° 9',
+        dateLine: 'Lundi 21 décembre 2026',
+        leadHeadline: 'Adieu à un vétéran de la politique : l’ex-Premier ministre général Chavalit Yongchaiyudh s’est éteint à 94 ans à Bangkok',
+      },
+      es: {
+        issueLabel: 'Edición n.º 9',
+        dateLine: 'Lunes, 21 de diciembre de 2026',
+        leadHeadline: 'Adiós a un referente político: fallece en Bangkok a los 94 años el ex primer ministro general Chavalit Yongchaiyudh',
+      },
+    },
+  },
+  {
     issueNumber: 8,
     slug: 'ausgabe-8',
     isoDate: '2026-12-20',
     dateLine: 'Sonntag, 20. Dezember 2026',
     title: 'THAILAND AKTUELL — Ausgabe Nr. 8 · Sonntag, 20. Dezember 2026',
     leadHeadline: 'Sanam Luang öffnet heute das Königliche Krematorium – Kältefront erreicht Thailand pünktlich zur Weihnachtswoche',
-    photoCount: 0,
+    photoCount: 10,
     languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
     localized: {
       de: {

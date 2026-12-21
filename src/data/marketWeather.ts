@@ -119,23 +119,23 @@ export function getLocalizedMarketLabel(row: MarketRow, lang: LangCode): string 
 }
 
 export const THAI_MARKET_DATA = {
-  asOfDate: '20.12.2026',
+  asOfDate: '21.12.2026',
   stocks: [
-    { symbol: 'SET', label: 'SET Index (Bangkok)', value: '1.441,21', change: '+1,41 (+0,10 %)', direction: 'up' as const },
-    { symbol: 'SET50', label: 'SET50 Blue Chips', value: '983,15', change: '+0,83 (+0,08 %)', direction: 'up' as const },
+    { symbol: 'SET', label: 'SET Index (Bangkok)', value: '1.448,62', change: '+7,41 (+0,51 %)', direction: 'up' as const },
+    { symbol: 'SET50', label: 'SET50 Blue Chips', value: '988,40', change: '+5,25 (+0,53 %)', direction: 'up' as const },
   ],
   fx: [
-    { symbol: 'EUR/THB', label: '1 Euro', value: '36,58 ฿', change: '+0,16 %', direction: 'up' as const },
-    { symbol: 'USD/THB', label: '1 US-Dollar', value: '34,24 ฿', change: '+0,18 %', direction: 'up' as const },
-    { symbol: 'CHF/THB', label: '1 Schweizer Franken', value: '39,37 ฿', change: '-0,13 %', direction: 'down' as const },
-    { symbol: 'GBP/THB', label: '1 Britisches Pfund', value: '43,73 ฿', change: '+0,18 %', direction: 'up' as const },
-    { symbol: 'CNY/THB', label: '1 Chinesischer Yuan', value: '5,10 ฿', change: '+0,39 %', direction: 'up' as const },
+    { symbol: 'EUR/THB', label: '1 Euro', value: '36,61 ฿', change: '+0,08 %', direction: 'up' as const },
+    { symbol: 'USD/THB', label: '1 US-Dollar', value: '34,20 ฿', change: '-0,12 %', direction: 'down' as const },
+    { symbol: 'CHF/THB', label: '1 Schweizer Franken', value: '39,45 ฿', change: '+0,20 %', direction: 'up' as const },
+    { symbol: 'GBP/THB', label: '1 Britisches Pfund', value: '43,70 ฿', change: '-0,07 %', direction: 'down' as const },
+    { symbol: 'CNY/THB', label: '1 Chinesischer Yuan', value: '5,09 ฿', change: '-0,20 %', direction: 'down' as const },
     { symbol: 'RUB/THB', label: '1 Russischer Rubel', value: '0,41 ฿', change: '0,00 %', direction: 'flat' as const },
   ],
   commodities: [
-    { symbol: 'GOLD TH', label: 'Thai-Goldbarren (96,5 % / 1 Baht)', value: '59.400 ฿', change: '+150 ฿', direction: 'up' as const },
-    { symbol: 'XAU/USD', label: 'Weltmarkt Gold (Unze)', value: '3.612,80 $', change: '+0,23 %', direction: 'up' as const },
-    { symbol: 'BRENT', label: 'Rohöl Benchmark (Barrel)', value: '90,28 $', change: '-0,19 %', direction: 'down' as const },
+    { symbol: 'GOLD TH', label: 'Thai-Goldbarren (96,5 % / 1 Baht)', value: '59.250 ฿', change: '-150 ฿', direction: 'down' as const },
+    { symbol: 'XAU/USD', label: 'Weltmarkt Gold (Unze)', value: '3.642,50 $', change: '+0,82 %', direction: 'up' as const },
+    { symbol: 'BRENT', label: 'Rohöl Benchmark (Barrel)', value: '88,06 $', change: '-2,46 %', direction: 'down' as const },
   ],
   fuel: [
     { symbol: 'G95', label: 'Gasohol 95 (PTT / Bangchak)', value: '38,19 ฿/L', change: '0,00 ฿', direction: 'flat' as const },
