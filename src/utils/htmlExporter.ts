@@ -54,6 +54,13 @@ import {
   getDefaultCurrencyForLang,
   parseFxRatesFromMarketData,
 } from './readingExperience';
+import {
+  BRIEFING_PLAYBACK_RATES,
+  BRIEFING_UI_LABELS,
+  buildAllEditionAudioItems,
+  buildDailyBriefingItems,
+  estimateQueueMinutes,
+} from './audioBriefing';
 import { SPEECH_LANG_TAGS, SPEECH_UI_LABELS } from './speechReader';
 import {
   THAILAND_ISLAND_PATHS,
@@ -907,6 +914,92 @@ export function buildStandaloneEditionHtml(
       )}</a></li>`
     )
     .join('');
+  const briefingLabels = BRIEFING_UI_LABELS[edition.lang];
+  const dailyBriefingItems = buildDailyBriefingItems(edition);
+  const allEditionAudioItems = buildAllEditionAudioItems(edition);
+  const initialBriefingApproxMin = estimateQueueMinutes(dailyBriefingItems, 'briefing', 1);
+  const initialBriefingTrack = dailyBriefingItems[0];
+
+  const serializedBriefingData = JSON.stringify({
+    labels: {
+      toolbarButtonLabel: briefingLabels.toolbarButtonLabel,
+      playQueueLabel: briefingLabels.playQueueLabel,
+      playBriefingLabel: briefingLabels.playBriefingLabel,
+      pauseLabel: briefingLabels.pauseLabel,
+      resumeLabel: briefingLabels.resumeLabel,
+      stopLabel: briefingLabels.stopLabel,
+      prevTrackLabel: briefingLabels.prevTrackLabel,
+      nextTrackLabel: briefingLabels.nextTrackLabel,
+      readyStatusLabel: briefingLabels.readyStatusLabel,
+      playingStatusLabel: briefingLabels.playingStatusLabel,
+      pausedStatusLabel: briefingLabels.pausedStatusLabel,
+      playFromHereLabel: briefingLabels.playFromHereLabel,
+      readArticleLabel: briefingLabels.readArticleLabel,
+      openDrawerLabel: briefingLabels.openDrawerLabel,
+      emptyBookmarksHeading: briefingLabels.emptyBookmarksHeading,
+      emptyBookmarksBody: briefingLabels.emptyBookmarksBody,
+      modeBriefingTemplate: briefingLabels.modeBriefingLabel(999).replace('999', '__N__'),
+      modeBookmarksTemplate: briefingLabels.modeBookmarksLabel(999).replace('999', '__N__'),
+      modeEditionTemplate: briefingLabels.modeEditionLabel(999).replace('999', '__N__'),
+      trackProgressTemplate: briefingLabels
+        .trackProgressLabel(111, 222)
+        .replace('111', '__C__')
+        .replace('222', '__T__'),
+      durationOneLabel: briefingLabels.durationApproxLabel(1),
+      durationManyTemplate: briefingLabels.durationApproxLabel(999).replace('999', '__M__'),
+    },
+    briefingItems: dailyBriefingItems.map((item) => ({
+      id: item.id,
+      anchorId: item.anchorId,
+      rubricTitle: item.rubricTitle,
+      location: item.location,
+      headline: item.headline,
+      summary: item.summary,
+      briefingSpeechText: item.briefingSpeechText,
+      readingMinutes: item.readingMinutes,
+      readingTimeText: readerLabels.readingTimeLabel(item.readingMinutes),
+    })),
+    editionItems: allEditionAudioItems.map((item) => ({
+      id: item.id,
+      anchorId: item.anchorId,
+      rubricTitle: item.rubricTitle,
+      headline: item.headline,
+      readingMinutes: item.readingMinutes,
+      readingTimeText: readerLabels.readingTimeLabel(item.readingMinutes),
+    })),
+  }).replace(/</g, '\\u003c');
+
+  const staticBriefingDigestHtml = dailyBriefingItems
+    .map(
+      (item, idx) => `<li class="briefing-card" data-briefing-item="${idx}" data-article-id="${escapeHtml(
+        item.id
+      )}" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">${String(
+        idx + 1
+      ).padStart(2, '0')}</span><span class="briefing-rubric">${escapeHtml(
+        item.rubricTitle
+      )}</span></span><span class="meta-mono">${escapeHtml(
+        item.location
+      )}</span></div><h3 class="briefing-card-headline"><a href="#${escapeHtml(
+        item.anchorId
+      )}" data-briefing-jump-link="true">${escapeHtml(item.headline)}</a></h3><p class="briefing-card-sum">${escapeHtml(
+        item.summary
+      )}</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="${idx}">▶ ${escapeHtml(
+        briefingLabels.playFromHereLabel
+      )}</button><a href="#${escapeHtml(
+        item.anchorId
+      )}" class="briefing-card-read" data-briefing-jump-link="true">${escapeHtml(
+        briefingLabels.readArticleLabel
+      )} →</a></div></li>`
+    )
+    .join('');
+
+  const staticBriefingRatesHtml = BRIEFING_PLAYBACK_RATES.map(
+    (r) =>
+      `<button type="button" class="briefing-rate-btn${r === 1 ? ' is-active' : ''}" data-briefing-rate="${r}" aria-pressed="${
+        r === 1 ? 'true' : 'false'
+      }">${r}×</button>`
+  ).join('');
+
   const floatingNavOptionsHtml = [
     ...edition.rubrics.map((r) => `<option value="${r.id}">${escapeHtml(r.title)}</option>`),
     `<option value="archiv">${escapeHtml(archiveLabels.heading)}</option>`,
@@ -1194,6 +1287,82 @@ ${hreflangLinksHtml}
     .th-map-art-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
     .th-map-art-link:hover { color:var(--accent); text-decoration:underline; }
     @media (max-width: 900px) { .th-map-grid { grid-template-columns:1fr; } .th-map-forecast-grid { grid-template-columns:1fr; } }
+    .briefing-mini-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:8px 14px; border:1px solid var(--rule); border-top:0; background:var(--ink); color:var(--paper); font-family:system-ui,sans-serif; font-size:12px; }
+    .briefing-mini-bar[hidden] { display:none !important; }
+    .briefing-mini-info { min-width:0; flex:1; display:flex; align-items:center; gap:8px; overflow:hidden; }
+    .briefing-mini-count { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#D8B48A; white-space:nowrap; }
+    .briefing-mini-rubric { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#CBC4B6; white-space:nowrap; }
+    .briefing-mini-headline { font-family:'Source Serif 4',Georgia,serif; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .briefing-mini-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .briefing-mini-btn { border:1px solid #474139; background:transparent; color:var(--paper); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; }
+    .briefing-mini-btn:hover { border-color:#D8B48A; }
+    .briefing-mini-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-mini-btn.is-primary { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:14px 18px 18px; font-family:system-ui,sans-serif; }
+    .briefing-drawer[hidden] { display:none !important; }
+    .briefing-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-head-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 10px; }
+    .briefing-head-title h2 { font-family:'Playfair Display',serif; font-size:18px; margin:0; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
+    .briefing-head-sub { font-family:'Source Serif 4',Georgia,serif; font-style:italic; font-size:12.5px; color:var(--muted); }
+    .briefing-head-right { display:flex; align-items:center; gap:8px; }
+    .briefing-dur-badge { border:1px solid var(--rule); background:var(--paper); padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); }
+    .briefing-player { margin-top:12px; padding:12px; border:1px solid var(--rule); background:var(--paper); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .briefing-player-meta { min-width:220px; flex:1; }
+    .briefing-player-badges { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:10.5px; color:var(--muted); }
+    .briefing-status-pill { border:1px solid var(--rule); background:var(--tint); padding:2px 6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+    .briefing-status-pill.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-status-pill.is-paused { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-player-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-player-headline { margin:5px 0 0; font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--ink); line-height:1.3; }
+    .briefing-player-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex-shrink:0; }
+    .briefing-transport { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--tint); }
+    .briefing-ctrl-btn { border:0; background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; padding:6px 10px; cursor:pointer; }
+    .briefing-ctrl-btn:hover:not(:disabled) { background:var(--paper); color:var(--accent); }
+    .briefing-ctrl-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .briefing-ctrl-btn.is-primary { background:var(--accent); color:#F8F5EE; border-left:1px solid var(--accent); border-right:1px solid var(--accent); text-transform:uppercase; letter-spacing:.05em; padding:6px 12px; }
+    .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#6E161B; color:#F8F5EE; }
+    .briefing-ctrl-btn.is-stop { border-left:1px solid var(--rule); color:var(--muted); }
+    .briefing-rates { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-rate-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; padding:6px 8px; cursor:pointer; }
+    .briefing-rate-btn:first-child { border-left:0; }
+    .briefing-rate-btn.is-active { background:var(--ink); color:var(--paper); }
+    .briefing-unsupported { margin:10px 0 0; padding:8px 12px; border:1px solid var(--rule); background:var(--paper); font-size:12px; color:var(--muted); }
+    .briefing-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-tab { border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:5px 10px; cursor:pointer; }
+    .briefing-tab:hover { border-color:var(--accent); color:var(--accent); }
+    .briefing-tab.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-digest-grid { list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .briefing-card { border:1px solid var(--rule); background:var(--paper); padding:11px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+    .briefing-card[data-active-track="true"] { border-color:var(--accent); border-left-width:3px; }
+    .briefing-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; }
+    .briefing-card-meta { display:inline-flex; align-items:center; gap:6px; }
+    .briefing-num { font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--muted); }
+    .briefing-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-card-headline { margin:4px 0 0; font-family:'Playfair Display',serif; font-size:14.5px; line-height:1.3; color:var(--ink); }
+    .briefing-card-headline a { color:inherit; text-decoration:none; }
+    .briefing-card-headline a:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-card-sum { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:12.5px; line-height:1.5; color:var(--muted); }
+    .briefing-card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--rule); font-size:11px; }
+    .briefing-item-play { border:1px solid var(--rule); background:var(--tint); color:var(--ink); font-family:system-ui,sans-serif; font-size:10.5px; font-weight:700; padding:3px 8px; cursor:pointer; }
+    .briefing-item-play:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .briefing-item-play.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-item-play:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-card-read { color:var(--muted); text-decoration:none; font-weight:600; }
+    .briefing-card-read:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-queue-list { list-style:none; margin:12px 0 0; padding:0; border:1px solid var(--rule); background:var(--paper); max-height:300px; overflow-y:auto; }
+    .briefing-queue-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-top:1px solid var(--rule); }
+    .briefing-queue-row:first-child { border-top:0; }
+    .briefing-queue-row[data-active-track="true"] { background:var(--tint); border-left:3px solid var(--accent); }
+    .briefing-queue-left { min-width:0; display:flex; align-items:flex-start; gap:9px; flex:1; }
+    .briefing-queue-title { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .briefing-queue-title:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-empty { margin-top:12px; padding:14px; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-empty strong { display:block; font-family:'Playfair Display',serif; font-size:15px; color:var(--ink); }
+    .briefing-empty p { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:13px; color:var(--muted); }
+    html[data-reading-theme="dark"] .briefing-mini-bar { background:#2C2823; color:#ECE6DB; }
+    html[data-reading-theme="dark"] .briefing-tab.is-active, html[data-reading-theme="dark"] .briefing-rate-btn.is-active, html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary, html[data-reading-theme="dark"] .briefing-item-play.is-playing { background:#9F2930; border-color:#9F2930; color:#F8F5EE; }
+    html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#B6333B; border-color:#B6333B; color:#F8F5EE; }
+    @media (max-width: 780px) { .briefing-digest-grid { grid-template-columns:1fr; } .briefing-mini-rubric { display:none; } }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -1471,6 +1640,9 @@ ${
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">${escapeHtml(readerLabels.matchCountLabel(totalArticlesCount, totalArticlesCount))}</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
         <div class="prefs-group">
+          <button type="button" class="prefs-btn" data-briefing-drawer-toggle="true" aria-expanded="false" aria-controls="audio-briefing-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>${escapeHtml(briefingLabels.toolbarButtonLabel)}</span><span class="meta-mono" data-briefing-toolbar-badge="true" hidden></span></button>
+        </div>
+        <div class="prefs-group">
           <button type="button" class="prefs-btn" data-map-drawer-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(mapLabels.toolbarButtonLabel)}</span></button>
         </div>
         <div class="prefs-group" role="group" aria-label="${escapeHtml(bookmarkLabels.drawerToggleLabel)}">
@@ -1494,6 +1666,62 @@ ${
         </div>
       </div>
     </div>
+
+    <div class="briefing-mini-bar no-print" data-briefing-mini-bar="true" role="region" aria-label="${escapeHtml(briefingLabels.nowPlayingLabel)}" hidden>
+      <div class="briefing-mini-info">
+        <span class="briefing-mini-count" data-briefing-mini-count="true">1/${dailyBriefingItems.length}</span>
+        <span class="briefing-mini-rubric" data-briefing-mini-rubric="true"></span>
+        <span class="briefing-mini-headline" data-briefing-mini-headline="true"></span>
+      </div>
+      <div class="briefing-mini-actions">
+        <button type="button" class="briefing-mini-btn is-primary" data-briefing-mini-play="true">❚❚ ${escapeHtml(briefingLabels.pauseLabel)}</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-next="true" aria-label="${escapeHtml(briefingLabels.nextTrackLabel)}">⏭</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-stop="true" aria-label="${escapeHtml(briefingLabels.stopLabel)}">■</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-open="true">${escapeHtml(briefingLabels.openDrawerLabel)}</button>
+      </div>
+    </div>
+
+    <section id="audio-briefing-drawer" class="briefing-drawer no-print" data-briefing-drawer="true" aria-label="${escapeHtml(briefingLabels.drawerHeading)}" hidden>
+      <div class="briefing-head">
+        <div class="briefing-head-title">
+          <h2>${escapeHtml(briefingLabels.drawerHeading)}</h2>
+          <span class="briefing-head-sub">${escapeHtml(briefingLabels.drawerSubtitle)}</span>
+        </div>
+        <div class="briefing-head-right">
+          <span class="briefing-dur-badge" data-briefing-duration="true">${escapeHtml(briefingLabels.durationApproxLabel(initialBriefingApproxMin))}</span>
+          <button type="button" class="bookmarks-drawer-btn" data-briefing-drawer-close="true" aria-label="${escapeHtml(briefingLabels.closeLabel)}">×</button>
+        </div>
+      </div>
+      <div class="briefing-player">
+        <div class="briefing-player-meta">
+          <div class="briefing-player-badges">
+            <span class="briefing-status-pill" data-briefing-status="true">${escapeHtml(briefingLabels.readyStatusLabel)}</span>
+            <span class="meta-mono" data-briefing-progress="true">${escapeHtml(briefingLabels.trackProgressLabel(1, dailyBriefingItems.length))}</span>
+            <span aria-hidden="true">·</span>
+            <span class="briefing-player-rubric" data-briefing-rubric="true">${escapeHtml(initialBriefingTrack?.rubricTitle ?? '')}</span>
+          </div>
+          <p class="briefing-player-headline" data-briefing-headline="true">${escapeHtml(initialBriefingTrack?.headline ?? '')}</p>
+        </div>
+        <div class="briefing-player-controls">
+          <div class="briefing-transport">
+            <button type="button" class="briefing-ctrl-btn" data-briefing-prev="true" aria-label="${escapeHtml(briefingLabels.prevTrackLabel)}" disabled>⏮</button>
+            <button type="button" class="briefing-ctrl-btn is-primary" data-briefing-play="true">▶ ${escapeHtml(briefingLabels.playBriefingLabel)}</button>
+            <button type="button" class="briefing-ctrl-btn" data-briefing-next="true" aria-label="${escapeHtml(briefingLabels.nextTrackLabel)}" disabled>⏭</button>
+            <button type="button" class="briefing-ctrl-btn is-stop" data-briefing-stop="true" aria-label="${escapeHtml(briefingLabels.stopLabel)}" hidden>■</button>
+          </div>
+          <div class="briefing-rates" role="group" aria-label="${escapeHtml(briefingLabels.speedLabel)}">${staticBriefingRatesHtml}</div>
+        </div>
+      </div>
+      <p class="briefing-unsupported" data-briefing-unsupported="true" hidden>${escapeHtml(briefingLabels.unsupportedNotice)}</p>
+      <div class="briefing-tabs" role="tablist" aria-label="${escapeHtml(briefingLabels.modeTabsAriaLabel)}">
+        <button type="button" role="tab" aria-selected="true" class="briefing-tab is-active" data-briefing-tab="briefing">${escapeHtml(briefingLabels.modeBriefingLabel(dailyBriefingItems.length))}</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="bookmarks">${escapeHtml(briefingLabels.modeBookmarksLabel(0))}</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="edition">${escapeHtml(briefingLabels.modeEditionLabel(allEditionAudioItems.length))}</button>
+      </div>
+      <div class="briefing-empty" data-briefing-empty="true" hidden><strong>${escapeHtml(briefingLabels.emptyBookmarksHeading)}</strong><p>${escapeHtml(briefingLabels.emptyBookmarksBody)}</p></div>
+      <ol class="briefing-digest-grid" data-briefing-digest-grid="true">${staticBriefingDigestHtml}</ol>
+      <ol class="briefing-queue-list" data-briefing-queue-list="true" hidden></ol>
+    </section>
 
     <section id="bookmarks-drawer-panel" class="bookmarks-drawer no-print" data-bookmarks-drawer="true" aria-label="${escapeHtml(bookmarkLabels.drawerHeading)}" hidden>
       <div class="bookmarks-drawer-head">
@@ -1665,7 +1893,9 @@ ${consentBannerAndModalHtml}
       var READER_UI = ${serializedReaderUi};
       var BOOKMARKS_UI = ${serializedBookmarksUi};
       var SPEECH_UI = ${serializedSpeechUi};
+      var BRIEFING_DATA = ${serializedBriefingData};
       var THAILAND_MAP_DATA = ${serializedMapPayload};
+      var SPEECH_CONTROLLER = null;
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = '${SHARED_MEDIA_STORAGE_KEY}';
       var VIDEO_KEY = '${SHARED_VIDEO_STORAGE_KEY}';
@@ -2161,6 +2391,7 @@ ${consentBannerAndModalHtml}
           drawerOpen = Boolean(nextOpen);
           if (drawerOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
           }
           if (drawerEl) {
             if (drawerOpen) drawerEl.removeAttribute('hidden');
@@ -2275,6 +2506,7 @@ ${consentBannerAndModalHtml}
               });
             }
           }
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:bookmarks-updated', { detail: bookmarkedIds.slice() }));
         }
 
         function applyEditionSearch() {
@@ -2592,6 +2824,34 @@ ${consentBannerAndModalHtml}
           return null;
         }
 
+        var queueActive = false;
+        var queueMode = null;
+        var queueTracks = [];
+        var queueIndex = 0;
+        var rate = 1;
+        var stateListeners = [];
+
+        function getSpeechState() {
+          return {
+            activeId: activeId,
+            status: status,
+            supported: true,
+            queueActive: queueActive,
+            queueMode: queueMode,
+            queueIndex: queueIndex,
+            queueTotal: queueTracks.length,
+            rate: rate,
+          };
+        }
+
+        function notifySpeechState() {
+          syncButtons();
+          var snapshot = getSpeechState();
+          for (var i = 0; i < stateListeners.length; i++) {
+            try { stateListeners[i](snapshot); } catch (e) {}
+          }
+        }
+
         function syncButtons() {
           document.querySelectorAll('[data-speech-toggle]').forEach(function (btn) {
             var id = btn.getAttribute('data-speech-toggle');
@@ -2619,22 +2879,51 @@ ${consentBannerAndModalHtml}
           status = 'idle';
           chunks = [];
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           try { synth.cancel(); } catch (e) {}
-          syncButtons();
+          notifySpeechState();
+        }
+
+        function startQueueTrack(trackIdx, myToken) {
+          if (myToken !== token) return;
+          while (trackIdx < queueTracks.length) {
+            var tr = queueTracks[trackIdx];
+            var nextChunks = splitChunks(tr.text, 220);
+            if (nextChunks.length > 0) {
+              queueActive = true;
+              queueIndex = trackIdx;
+              activeId = tr.id;
+              chunks = nextChunks;
+              chunkIndex = 0;
+              status = 'playing';
+              notifySpeechState();
+              speakChunk(0, myToken);
+              return;
+            }
+            trackIdx += 1;
+          }
+          stopSpeech();
         }
 
         function speakChunk(idx, myToken) {
           if (myToken !== token) return;
           if (idx >= chunks.length) {
+            if (queueActive && queueIndex + 1 < queueTracks.length) {
+              startQueueTrack(queueIndex + 1, myToken);
+              return;
+            }
             stopSpeech();
             return;
           }
           chunkIndex = idx;
           status = 'playing';
-          syncButtons();
+          notifySpeechState();
           var utt = new window.SpeechSynthesisUtterance(chunks[idx]);
           utt.lang = SPEECH_UI.langTag;
-          utt.rate = 1;
+          utt.rate = rate;
           utt.pitch = 1;
           var v = pickVoice();
           if (v) utt.voice = v;
@@ -2649,6 +2938,24 @@ ${consentBannerAndModalHtml}
           synth.speak(utt);
         }
 
+        function pauseCurrent() {
+          status = 'paused';
+          notifySpeechState();
+          try { if (synth.pause) synth.pause(); } catch (err) {}
+        }
+
+        function resumeCurrent() {
+          if (synth.paused && synth.resume) {
+            status = 'playing';
+            notifySpeechState();
+            try { synth.resume(); return; } catch (err) {}
+          }
+          token += 1;
+          var resumeToken = token;
+          try { synth.cancel(); } catch (err) {}
+          speakChunk(chunkIndex, resumeToken);
+        }
+
         function extractArticleText(articleEl) {
           var pieces = [];
           var h3 = articleEl.querySelector('h3');
@@ -2660,6 +2967,60 @@ ${consentBannerAndModalHtml}
           });
           return pieces.join(' ').trim();
         }
+
+        SPEECH_CONTROLLER = {
+          getState: getSpeechState,
+          extractArticleTextById: function (articleId) {
+            var el = document.querySelector('article[data-article-id="' + articleId + '"]');
+            return el ? extractArticleText(el) : '';
+          },
+          subscribe: function (fn) {
+            stateListeners.push(fn);
+            fn(getSpeechState());
+          },
+          playQueue: function (tracks, startIdx, mode) {
+            if (!tracks || !tracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            queueTracks = tracks.slice();
+            queueMode = mode;
+            queueActive = true;
+            var safeIdx = Math.max(0, Math.min(startIdx || 0, queueTracks.length - 1));
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(safeIdx, myToken);
+          },
+          togglePlayPause: function () {
+            if (status === 'playing') pauseCurrent();
+            else if (status === 'paused') resumeCurrent();
+          },
+          nextTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            if (queueIndex + 1 >= queueTracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(queueIndex + 1, myToken);
+          },
+          prevTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            var targetIdx = queueIndex > 0 ? queueIndex - 1 : 0;
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(targetIdx, myToken);
+          },
+          setRate: function (nextRate) {
+            rate = Math.max(0.5, Math.min(2, Number(nextRate) || 1));
+            notifySpeechState();
+            if (status === 'playing' && chunks.length) {
+              token += 1;
+              var myToken = token;
+              try { synth.cancel(); } catch (e) {}
+              speakChunk(chunkIndex, myToken);
+            }
+          },
+          stop: stopSpeech,
+        };
 
         document.addEventListener('click', function (e) {
           var stopTarget = e.target && e.target.closest ? e.target.closest('[data-speech-stop]') : null;
@@ -2673,22 +3034,12 @@ ${consentBannerAndModalHtml}
           if (!id) return;
 
           if (activeId === id && status === 'playing') {
-            status = 'paused';
-            syncButtons();
-            try { if (synth.pause) synth.pause(); } catch (err) {}
+            pauseCurrent();
             return;
           }
 
           if (activeId === id && status === 'paused') {
-            if (synth.paused && synth.resume) {
-              status = 'playing';
-              syncButtons();
-              try { synth.resume(); return; } catch (err) {}
-            }
-            token += 1;
-            var resumeToken = token;
-            try { synth.cancel(); } catch (err) {}
-            speakChunk(chunkIndex, resumeToken);
+            resumeCurrent();
             return;
           }
 
@@ -2703,9 +3054,13 @@ ${consentBannerAndModalHtml}
           activeId = id;
           chunks = nextChunks;
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           status = 'playing';
           try { synth.cancel(); } catch (err) {}
-          syncButtons();
+          notifySpeechState();
           speakChunk(0, playToken);
         });
 
@@ -2877,6 +3232,7 @@ ${consentBannerAndModalHtml}
           mapOpen = Boolean(next);
           if (mapOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
             drawer.removeAttribute('hidden');
           } else {
             drawer.setAttribute('hidden', '');
@@ -3050,6 +3406,380 @@ ${consentBannerAndModalHtml}
         selectRegion(activeId);
       }
 
+      function initAudioBriefing() {
+        var drawer = document.querySelector('[data-briefing-drawer="true"]');
+        if (!drawer || !BRIEFING_DATA) return;
+        var toggleBtn = document.querySelector('[data-briefing-drawer-toggle="true"]');
+        var toolbarBadge = document.querySelector('[data-briefing-toolbar-badge="true"]');
+        var closeBtn = drawer.querySelector('[data-briefing-drawer-close="true"]');
+        var durationEl = drawer.querySelector('[data-briefing-duration="true"]');
+        var statusEl = drawer.querySelector('[data-briefing-status="true"]');
+        var progressEl = drawer.querySelector('[data-briefing-progress="true"]');
+        var rubricEl = drawer.querySelector('[data-briefing-rubric="true"]');
+        var headlineEl = drawer.querySelector('[data-briefing-headline="true"]');
+        var prevBtn = drawer.querySelector('[data-briefing-prev="true"]');
+        var playBtn = drawer.querySelector('[data-briefing-play="true"]');
+        var nextBtn = drawer.querySelector('[data-briefing-next="true"]');
+        var stopBtn = drawer.querySelector('[data-briefing-stop="true"]');
+        var unsupportedEl = drawer.querySelector('[data-briefing-unsupported="true"]');
+        var emptyEl = drawer.querySelector('[data-briefing-empty="true"]');
+        var digestGrid = drawer.querySelector('[data-briefing-digest-grid="true"]');
+        var queueList = drawer.querySelector('[data-briefing-queue-list="true"]');
+        var tabs = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-tab]'));
+        var rateBtns = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-rate]'));
+
+        var miniBar = document.querySelector('[data-briefing-mini-bar="true"]');
+        var miniCount = document.querySelector('[data-briefing-mini-count="true"]');
+        var miniRubric = document.querySelector('[data-briefing-mini-rubric="true"]');
+        var miniHeadline = document.querySelector('[data-briefing-mini-headline="true"]');
+        var miniPlayBtn = document.querySelector('[data-briefing-mini-play="true"]');
+        var miniNextBtn = document.querySelector('[data-briefing-mini-next="true"]');
+        var miniStopBtn = document.querySelector('[data-briefing-mini-stop="true"]');
+        var miniOpenBtn = document.querySelector('[data-briefing-mini-open="true"]');
+
+        var L = BRIEFING_DATA.labels;
+        var editionById = {};
+        (BRIEFING_DATA.editionItems || []).forEach(function (it) { editionById[it.id] = it; });
+
+        var drawerOpen = false;
+        var activeMode = 'briefing';
+        var bookmarkedIds = [];
+        var rateVal = 1;
+        var speechState = SPEECH_CONTROLLER
+          ? SPEECH_CONTROLLER.getState()
+          : { activeId: null, status: 'idle', supported: false, queueActive: false, queueMode: null, queueIndex: 0, queueTotal: 0, rate: 1 };
+
+        function readSavedBookmarkIds() {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            var parsed = raw ? JSON.parse(raw) : {};
+            var list = parsed && Array.isArray(parsed[BOOKMARKS_UI.issueSlug]) ? parsed[BOOKMARKS_UI.issueSlug] : [];
+            return list.filter(function (id) { return Boolean(editionById[id]); });
+          } catch (e) {
+            return [];
+          }
+        }
+        bookmarkedIds = readSavedBookmarkIds();
+
+        function getItemsForMode(mode) {
+          if (mode === 'briefing') return BRIEFING_DATA.briefingItems || [];
+          if (mode === 'edition') return BRIEFING_DATA.editionItems || [];
+          var out = [];
+          for (var i = 0; i < bookmarkedIds.length; i++) {
+            if (editionById[bookmarkedIds[i]]) out.push(editionById[bookmarkedIds[i]]);
+          }
+          return out;
+        }
+
+        function formatApproxMinutes(items, mode, rate) {
+          if (!items.length) return '';
+          var r = rate > 0.25 ? rate : 1;
+          var mins = 1;
+          if (mode === 'briefing') {
+            var chars = 0;
+            for (var i = 0; i < items.length; i++) chars += (items[i].briefingSpeechText || '').length;
+            mins = Math.max(1, Math.round(chars / (950 * r)));
+          } else {
+            var sum = 0;
+            for (var j = 0; j < items.length; j++) sum += Math.max(1, items[j].readingMinutes || 1);
+            mins = Math.max(1, Math.round(sum / r));
+          }
+          return mins <= 1 ? L.durationOneLabel : L.durationManyTemplate.replace('__M__', String(mins));
+        }
+
+        function setBriefingOpen(next) {
+          drawerOpen = Boolean(next);
+          if (drawerOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            drawer.removeAttribute('hidden');
+          } else {
+            drawer.setAttribute('hidden', '');
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+            toggleBtn.classList.toggle('is-drawer-open', drawerOpen);
+          }
+          renderAll();
+        }
+
+        function jumpToAnchor(anchorId) {
+          setBriefingOpen(false);
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:clear-edition-filters'));
+          if (anchorId) {
+            var target = document.getElementById(anchorId.replace(/^#/, ''));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+
+        function startQueueFrom(mode, startIdx) {
+          if (!SPEECH_CONTROLLER) return;
+          var items = getItemsForMode(mode);
+          if (!items.length) return;
+          var tracks = items.map(function (it) {
+            var text = mode === 'briefing'
+              ? it.briefingSpeechText
+              : (SPEECH_CONTROLLER.extractArticleTextById(it.id) || it.headline);
+            return { id: it.id, text: text };
+          });
+          SPEECH_CONTROLLER.playQueue(tracks, startIdx, mode);
+        }
+
+        function renderQueueList(items) {
+          if (!queueList) return;
+          queueList.textContent = '';
+          var playingThisMode = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+          items.forEach(function (it, idx) {
+            var isCur = playingThisMode && speechState.queueIndex === idx && speechState.activeId === it.id;
+            var isPlaying = isCur && speechState.status === 'playing';
+            var li = document.createElement('li');
+            li.className = 'briefing-queue-row';
+            li.setAttribute('data-active-track', isCur ? 'true' : 'false');
+            var left = document.createElement('div');
+            left.className = 'briefing-queue-left';
+            var pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'briefing-item-play' + (isPlaying ? ' is-playing' : '');
+            pBtn.textContent = isPlaying ? '❚❚' : '▶';
+            pBtn.setAttribute('aria-label', (isPlaying ? L.pauseLabel : L.playFromHereLabel) + ': ' + it.headline);
+            pBtn.disabled = !speechState.supported;
+            pBtn.addEventListener('click', function () {
+              if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+              else startQueueFrom(activeMode, idx);
+            });
+            var info = document.createElement('div');
+            info.style.minWidth = '0';
+            var meta = document.createElement('div');
+            meta.className = 'briefing-card-meta';
+            meta.style.fontSize = '10px';
+            var num = document.createElement('span');
+            num.className = 'briefing-num';
+            num.textContent = String(idx + 1).padStart(2, '0');
+            var rub = document.createElement('span');
+            rub.className = 'briefing-rubric';
+            rub.textContent = it.rubricTitle;
+            var rt = document.createElement('span');
+            rt.className = 'meta-mono';
+            rt.textContent = '· ' + it.readingTimeText;
+            meta.appendChild(num);
+            meta.appendChild(rub);
+            meta.appendChild(rt);
+            var titleLink = document.createElement('a');
+            titleLink.className = 'briefing-queue-title';
+            titleLink.setAttribute('href', '#' + it.anchorId);
+            titleLink.setAttribute('data-briefing-jump-link', 'true');
+            titleLink.textContent = it.headline;
+            info.appendChild(meta);
+            info.appendChild(titleLink);
+            left.appendChild(pBtn);
+            left.appendChild(info);
+            var readLink = document.createElement('a');
+            readLink.className = 'briefing-card-read';
+            readLink.setAttribute('href', '#' + it.anchorId);
+            readLink.setAttribute('data-briefing-jump-link', 'true');
+            readLink.textContent = L.readArticleLabel + ' →';
+            li.appendChild(left);
+            li.appendChild(readLink);
+            queueList.appendChild(li);
+          });
+        }
+
+        function renderAll() {
+          var items = getItemsForMode(activeMode);
+          var isAnyQueue = speechState.queueActive && (speechState.status === 'playing' || speechState.status === 'paused');
+          var isCurModeQueue = isAnyQueue && speechState.queueMode === activeMode;
+          var activeSourceItems = isAnyQueue ? getItemsForMode(speechState.queueMode) : items;
+          var activeItem = isAnyQueue ? (activeSourceItems[speechState.queueIndex] || items[0] || null) : (items[0] || null);
+          var dispNum = isAnyQueue ? (speechState.queueIndex + 1) : (items.length ? 1 : 0);
+          var dispTotal = isAnyQueue ? speechState.queueTotal : items.length;
+
+          // Update tabs & counts
+          tabs.forEach(function (t) {
+            var m = t.getAttribute('data-briefing-tab');
+            var on = m === activeMode;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (m === 'briefing') t.textContent = L.modeBriefingTemplate.replace('__N__', String((BRIEFING_DATA.briefingItems || []).length));
+            else if (m === 'bookmarks') t.textContent = L.modeBookmarksTemplate.replace('__N__', String(bookmarkedIds.length));
+            else if (m === 'edition') t.textContent = L.modeEditionTemplate.replace('__N__', String((BRIEFING_DATA.editionItems || []).length));
+          });
+
+          if (toolbarBadge) {
+            if (isAnyQueue) {
+              toolbarBadge.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              toolbarBadge.removeAttribute('hidden');
+            } else {
+              toolbarBadge.setAttribute('hidden', '');
+            }
+          }
+          if (toggleBtn) toggleBtn.classList.toggle('is-active', isAnyQueue && !drawerOpen);
+
+          if (durationEl) {
+            var durText = formatApproxMinutes(items, activeMode, rateVal);
+            durationEl.textContent = durText;
+            if (durText) durationEl.removeAttribute('hidden');
+            else durationEl.setAttribute('hidden', '');
+          }
+          if (unsupportedEl) {
+            if (!speechState.supported) unsupportedEl.removeAttribute('hidden');
+            else unsupportedEl.setAttribute('hidden', '');
+          }
+          if (statusEl) {
+            statusEl.classList.toggle('is-playing', isAnyQueue && speechState.status === 'playing');
+            statusEl.classList.toggle('is-paused', isAnyQueue && speechState.status === 'paused');
+            statusEl.textContent = (isAnyQueue && speechState.status === 'playing')
+              ? L.playingStatusLabel
+              : ((isAnyQueue && speechState.status === 'paused') ? L.pausedStatusLabel : L.readyStatusLabel);
+          }
+          if (progressEl) {
+            progressEl.textContent = dispTotal > 0
+              ? L.trackProgressTemplate.replace('__C__', String(dispNum)).replace('__T__', String(dispTotal))
+              : '';
+          }
+          if (rubricEl) rubricEl.textContent = activeItem ? activeItem.rubricTitle : '';
+          if (headlineEl) headlineEl.textContent = activeItem ? activeItem.headline : L.emptyBookmarksHeading;
+
+          if (prevBtn) prevBtn.disabled = !isAnyQueue || speechState.queueIndex <= 0;
+          if (nextBtn) nextBtn.disabled = !isAnyQueue || speechState.queueIndex + 1 >= speechState.queueTotal;
+          if (stopBtn) {
+            if (isAnyQueue) stopBtn.removeAttribute('hidden');
+            else stopBtn.setAttribute('hidden', '');
+          }
+          if (playBtn) {
+            playBtn.disabled = !speechState.supported || !items.length;
+            if (isCurModeQueue && speechState.status === 'playing') playBtn.textContent = '❚❚ ' + L.pauseLabel;
+            else if (isCurModeQueue && speechState.status === 'paused') playBtn.textContent = '▶ ' + L.resumeLabel;
+            else playBtn.textContent = '▶ ' + (activeMode === 'briefing' ? L.playBriefingLabel : L.playQueueLabel);
+          }
+
+          rateBtns.forEach(function (rb) {
+            var v = Number(rb.getAttribute('data-briefing-rate'));
+            var on = Math.abs(v - rateVal) < 0.01;
+            rb.classList.toggle('is-active', on);
+            rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+
+          if (!items.length) {
+            if (emptyEl) emptyEl.removeAttribute('hidden');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else if (activeMode === 'briefing') {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) {
+              digestGrid.removeAttribute('hidden');
+              digestGrid.querySelectorAll('[data-briefing-item]').forEach(function (card) {
+                var idx = Number(card.getAttribute('data-briefing-item'));
+                var aid = card.getAttribute('data-article-id');
+                var isCur = isCurModeQueue && speechState.queueIndex === idx && speechState.activeId === aid;
+                var isPl = isCur && speechState.status === 'playing';
+                card.setAttribute('data-active-track', isCur ? 'true' : 'false');
+                var btn = card.querySelector('[data-briefing-play-item]');
+                if (btn) {
+                  btn.disabled = !speechState.supported;
+                  btn.classList.toggle('is-playing', isPl);
+                  btn.textContent = isPl ? ('❚❚ ' + L.pauseLabel) : ('▶ ' + L.playFromHereLabel);
+                }
+              });
+            }
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) {
+              queueList.removeAttribute('hidden');
+              renderQueueList(items);
+            }
+          }
+
+          // Collapsed Now-Playing mini strip
+          if (miniBar) {
+            if (isAnyQueue && !drawerOpen && activeItem) {
+              miniBar.removeAttribute('hidden');
+              if (miniCount) miniCount.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              if (miniRubric) miniRubric.textContent = activeItem.rubricTitle;
+              if (miniHeadline) miniHeadline.textContent = activeItem.headline;
+              if (miniPlayBtn) {
+                miniPlayBtn.textContent = speechState.status === 'playing'
+                  ? ('❚❚ ' + L.pauseLabel)
+                  : ('▶ ' + L.resumeLabel);
+              }
+              if (miniNextBtn) miniNextBtn.disabled = speechState.queueIndex + 1 >= speechState.queueTotal;
+            } else {
+              miniBar.setAttribute('hidden', '');
+            }
+          }
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { setBriefingOpen(!drawerOpen); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setBriefingOpen(false); });
+        if (miniOpenBtn) miniOpenBtn.addEventListener('click', function () { setBriefingOpen(true); });
+        window.addEventListener('thailand-aktuell:close-briefing-drawer', function () { setBriefingOpen(false); });
+        window.addEventListener('thailand-aktuell:bookmarks-updated', function (ev) {
+          bookmarkedIds = (ev && Array.isArray(ev.detail)) ? ev.detail.slice() : readSavedBookmarkIds();
+          renderAll();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drawerOpen) setBriefingOpen(false);
+        });
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            activeMode = t.getAttribute('data-briefing-tab') || 'briefing';
+            renderAll();
+          });
+        });
+
+        rateBtns.forEach(function (rb) {
+          rb.addEventListener('click', function () {
+            rateVal = Number(rb.getAttribute('data-briefing-rate')) || 1;
+            if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.setRate(rateVal);
+            else renderAll();
+          });
+        });
+
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            var isCurModeQueue = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+            if (isCurModeQueue && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom(activeMode, 0);
+          });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.prevTrack(); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (stopBtn) stopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+        if (miniPlayBtn) miniPlayBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause(); });
+        if (miniNextBtn) miniNextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (miniStopBtn) miniStopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+
+        drawer.addEventListener('click', function (e) {
+          var playItemBtn = e.target && e.target.closest ? e.target.closest('[data-briefing-play-item]') : null;
+          if (playItemBtn) {
+            var idx = Number(playItemBtn.getAttribute('data-briefing-play-item'));
+            var card = playItemBtn.closest('[data-briefing-item]');
+            var aid = card ? card.getAttribute('data-article-id') : '';
+            var isCur = speechState.queueActive && speechState.queueMode === 'briefing' && speechState.queueIndex === idx && speechState.activeId === aid;
+            if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom('briefing', idx);
+            return;
+          }
+          var jumpLink = e.target && e.target.closest ? e.target.closest('[data-briefing-jump-link="true"]') : null;
+          if (jumpLink) {
+            e.preventDefault();
+            jumpToAnchor(jumpLink.getAttribute('href') || '');
+          }
+        });
+
+        if (SPEECH_CONTROLLER) {
+          SPEECH_CONTROLLER.subscribe(function (nextState) {
+            speechState = nextState;
+            rateVal = nextState.rate || rateVal;
+            renderAll();
+          });
+        } else {
+          renderAll();
+        }
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -3058,6 +3788,7 @@ ${consentBannerAndModalHtml}
       initArticleShareCopy();
       initFloatingQuickNav();
       initArticleSpeech();
+      initAudioBriefing();
       initReadingPreferences();
       initBahtConverter();
       initThailandMap();

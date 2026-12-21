@@ -291,6 +291,12 @@ html[data-reading-theme="dark"] input::placeholder {
 html[data-reading-theme="dark"] img {
   opacity: 0.94;
 }
+html[data-reading-theme="dark"] #audio-briefing-drawer [role="tab"][aria-selected="true"],
+html[data-reading-theme="dark"] #audio-briefing-drawer [data-testid^="briefing-rate-"][aria-pressed="true"] {
+  background-color: #9f2930 !important;
+  border-color: #9f2930 !important;
+  color: #f8f5ee !important;
+}
 
 /* ==========================================================================
    INTERACTIVE THAILAND BROADSHEET MAP (Paper / Sepia / Dark themes)

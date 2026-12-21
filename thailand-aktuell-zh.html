@@ -255,6 +255,82 @@
     .th-map-art-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
     .th-map-art-link:hover { color:var(--accent); text-decoration:underline; }
     @media (max-width: 900px) { .th-map-grid { grid-template-columns:1fr; } .th-map-forecast-grid { grid-template-columns:1fr; } }
+    .briefing-mini-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:8px 14px; border:1px solid var(--rule); border-top:0; background:var(--ink); color:var(--paper); font-family:system-ui,sans-serif; font-size:12px; }
+    .briefing-mini-bar[hidden] { display:none !important; }
+    .briefing-mini-info { min-width:0; flex:1; display:flex; align-items:center; gap:8px; overflow:hidden; }
+    .briefing-mini-count { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#D8B48A; white-space:nowrap; }
+    .briefing-mini-rubric { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#CBC4B6; white-space:nowrap; }
+    .briefing-mini-headline { font-family:'Source Serif 4',Georgia,serif; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .briefing-mini-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .briefing-mini-btn { border:1px solid #474139; background:transparent; color:var(--paper); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; }
+    .briefing-mini-btn:hover { border-color:#D8B48A; }
+    .briefing-mini-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-mini-btn.is-primary { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:14px 18px 18px; font-family:system-ui,sans-serif; }
+    .briefing-drawer[hidden] { display:none !important; }
+    .briefing-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-head-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 10px; }
+    .briefing-head-title h2 { font-family:'Playfair Display',serif; font-size:18px; margin:0; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
+    .briefing-head-sub { font-family:'Source Serif 4',Georgia,serif; font-style:italic; font-size:12.5px; color:var(--muted); }
+    .briefing-head-right { display:flex; align-items:center; gap:8px; }
+    .briefing-dur-badge { border:1px solid var(--rule); background:var(--paper); padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); }
+    .briefing-player { margin-top:12px; padding:12px; border:1px solid var(--rule); background:var(--paper); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .briefing-player-meta { min-width:220px; flex:1; }
+    .briefing-player-badges { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:10.5px; color:var(--muted); }
+    .briefing-status-pill { border:1px solid var(--rule); background:var(--tint); padding:2px 6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+    .briefing-status-pill.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-status-pill.is-paused { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-player-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-player-headline { margin:5px 0 0; font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--ink); line-height:1.3; }
+    .briefing-player-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex-shrink:0; }
+    .briefing-transport { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--tint); }
+    .briefing-ctrl-btn { border:0; background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; padding:6px 10px; cursor:pointer; }
+    .briefing-ctrl-btn:hover:not(:disabled) { background:var(--paper); color:var(--accent); }
+    .briefing-ctrl-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .briefing-ctrl-btn.is-primary { background:var(--accent); color:#F8F5EE; border-left:1px solid var(--accent); border-right:1px solid var(--accent); text-transform:uppercase; letter-spacing:.05em; padding:6px 12px; }
+    .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#6E161B; color:#F8F5EE; }
+    .briefing-ctrl-btn.is-stop { border-left:1px solid var(--rule); color:var(--muted); }
+    .briefing-rates { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-rate-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; padding:6px 8px; cursor:pointer; }
+    .briefing-rate-btn:first-child { border-left:0; }
+    .briefing-rate-btn.is-active { background:var(--ink); color:var(--paper); }
+    .briefing-unsupported { margin:10px 0 0; padding:8px 12px; border:1px solid var(--rule); background:var(--paper); font-size:12px; color:var(--muted); }
+    .briefing-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-tab { border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:5px 10px; cursor:pointer; }
+    .briefing-tab:hover { border-color:var(--accent); color:var(--accent); }
+    .briefing-tab.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-digest-grid { list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .briefing-card { border:1px solid var(--rule); background:var(--paper); padding:11px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+    .briefing-card[data-active-track="true"] { border-color:var(--accent); border-left-width:3px; }
+    .briefing-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; }
+    .briefing-card-meta { display:inline-flex; align-items:center; gap:6px; }
+    .briefing-num { font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--muted); }
+    .briefing-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-card-headline { margin:4px 0 0; font-family:'Playfair Display',serif; font-size:14.5px; line-height:1.3; color:var(--ink); }
+    .briefing-card-headline a { color:inherit; text-decoration:none; }
+    .briefing-card-headline a:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-card-sum { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:12.5px; line-height:1.5; color:var(--muted); }
+    .briefing-card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--rule); font-size:11px; }
+    .briefing-item-play { border:1px solid var(--rule); background:var(--tint); color:var(--ink); font-family:system-ui,sans-serif; font-size:10.5px; font-weight:700; padding:3px 8px; cursor:pointer; }
+    .briefing-item-play:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .briefing-item-play.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-item-play:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-card-read { color:var(--muted); text-decoration:none; font-weight:600; }
+    .briefing-card-read:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-queue-list { list-style:none; margin:12px 0 0; padding:0; border:1px solid var(--rule); background:var(--paper); max-height:300px; overflow-y:auto; }
+    .briefing-queue-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-top:1px solid var(--rule); }
+    .briefing-queue-row:first-child { border-top:0; }
+    .briefing-queue-row[data-active-track="true"] { background:var(--tint); border-left:3px solid var(--accent); }
+    .briefing-queue-left { min-width:0; display:flex; align-items:flex-start; gap:9px; flex:1; }
+    .briefing-queue-title { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .briefing-queue-title:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-empty { margin-top:12px; padding:14px; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-empty strong { display:block; font-family:'Playfair Display',serif; font-size:15px; color:var(--ink); }
+    .briefing-empty p { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:13px; color:var(--muted); }
+    html[data-reading-theme="dark"] .briefing-mini-bar { background:#2C2823; color:#ECE6DB; }
+    html[data-reading-theme="dark"] .briefing-tab.is-active, html[data-reading-theme="dark"] .briefing-rate-btn.is-active, html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary, html[data-reading-theme="dark"] .briefing-item-play.is-playing { background:#9F2930; border-color:#9F2930; color:#F8F5EE; }
+    html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#B6333B; border-color:#B6333B; color:#F8F5EE; }
+    @media (max-width: 780px) { .briefing-digest-grid { grid-template-columns:1fr; } .briefing-mini-rubric { display:none; } }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -511,6 +587,9 @@
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">共 40 篇报道</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
         <div class="prefs-group">
+          <button type="button" class="prefs-btn" data-briefing-drawer-toggle="true" aria-expanded="false" aria-controls="audio-briefing-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>每日简报</span><span class="meta-mono" data-briefing-toolbar-badge="true" hidden></span></button>
+        </div>
+        <div class="prefs-group">
           <button type="button" class="prefs-btn" data-map-drawer-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>地图</span></button>
         </div>
         <div class="prefs-group" role="group" aria-label="收藏夹">
@@ -529,6 +608,62 @@
         </div>
       </div>
     </div>
+
+    <div class="briefing-mini-bar no-print" data-briefing-mini-bar="true" role="region" aria-label="音频连播" hidden>
+      <div class="briefing-mini-info">
+        <span class="briefing-mini-count" data-briefing-mini-count="true">1/8</span>
+        <span class="briefing-mini-rubric" data-briefing-mini-rubric="true"></span>
+        <span class="briefing-mini-headline" data-briefing-mini-headline="true"></span>
+      </div>
+      <div class="briefing-mini-actions">
+        <button type="button" class="briefing-mini-btn is-primary" data-briefing-mini-play="true">❚❚ 暂停</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-next="true" aria-label="下一篇">⏭</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-stop="true" aria-label="停止">■</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-open="true">打开简报</button>
+      </div>
+    </div>
+
+    <section id="audio-briefing-drawer" class="briefing-drawer no-print" data-briefing-drawer="true" aria-label="60秒每日简报与连播队列" hidden>
+      <div class="briefing-head">
+        <div class="briefing-head-title">
+          <h2>60秒每日简报与连播队列</h2>
+          <span class="briefing-head-sub">速览8大板块头条 — 或连续收听整期报纸</span>
+        </div>
+        <div class="briefing-head-right">
+          <span class="briefing-dur-badge" data-briefing-duration="true">约 1 分钟</span>
+          <button type="button" class="bookmarks-drawer-btn" data-briefing-drawer-close="true" aria-label="关闭简报">×</button>
+        </div>
+      </div>
+      <div class="briefing-player">
+        <div class="briefing-player-meta">
+          <div class="briefing-player-badges">
+            <span class="briefing-status-pill" data-briefing-status="true">就绪</span>
+            <span class="meta-mono" data-briefing-progress="true">第 1 / 8 篇</span>
+            <span aria-hidden="true">·</span>
+            <span class="briefing-player-rubric" data-briefing-rubric="true">泰国全国</span>
+          </div>
+          <p class="briefing-player-headline" data-briefing-headline="true">泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁</p>
+        </div>
+        <div class="briefing-player-controls">
+          <div class="briefing-transport">
+            <button type="button" class="briefing-ctrl-btn" data-briefing-prev="true" aria-label="上一篇" disabled>⏮</button>
+            <button type="button" class="briefing-ctrl-btn is-primary" data-briefing-play="true">▶ 收听简报</button>
+            <button type="button" class="briefing-ctrl-btn" data-briefing-next="true" aria-label="下一篇" disabled>⏭</button>
+            <button type="button" class="briefing-ctrl-btn is-stop" data-briefing-stop="true" aria-label="停止" hidden>■</button>
+          </div>
+          <div class="briefing-rates" role="group" aria-label="语速"><button type="button" class="briefing-rate-btn" data-briefing-rate="0.85" aria-pressed="false">0.85×</button><button type="button" class="briefing-rate-btn is-active" data-briefing-rate="1" aria-pressed="true">1×</button><button type="button" class="briefing-rate-btn" data-briefing-rate="1.15" aria-pressed="false">1.15×</button><button type="button" class="briefing-rate-btn" data-briefing-rate="1.3" aria-pressed="false">1.3×</button></div>
+        </div>
+      </div>
+      <p class="briefing-unsupported" data-briefing-unsupported="true" hidden>当前浏览器不支持语音朗读，您仍可阅读文字版60秒简报。</p>
+      <div class="briefing-tabs" role="tablist" aria-label="选择收听队列">
+        <button type="button" role="tab" aria-selected="true" class="briefing-tab is-active" data-briefing-tab="briefing">60秒简报 (8)</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="bookmarks">收藏夹 (0)</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="edition">整期连播 (40)</button>
+      </div>
+      <div class="briefing-empty" data-briefing-empty="true" hidden><strong>收藏夹暂无文章</strong><p>点击任意文章旁的“收藏”，即可创建您的专属连播列表。</p></div>
+      <ol class="briefing-digest-grid" data-briefing-digest-grid="true"><li class="briefing-card" data-briefing-item="0" data-article-id="nat-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">01</span><span class="briefing-rubric">泰国全国</span></span><span class="meta-mono">曼谷</span></div><h3 class="briefing-card-headline"><a href="#article-nat-1" data-briefing-jump-link="true">泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁</a></h3><p class="briefing-card-sum">这位泰国第 22 任总理兼前陆军总司令在朱拉隆功国王纪念医院安详离世——其政治生涯与 1997 年亚洲金融风暴紧密相连</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="0">▶ 从此篇播放</button><a href="#article-nat-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="1" data-article-id="bkk-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">02</span><span class="briefing-rubric">曼谷</span></span><span class="meta-mono">曼谷</span></div><h3 class="briefing-card-headline"><a href="#article-bkk-1" data-briefing-jump-link="true">跨年高速公路免收通行费，BTS 绿线与金线移交 MRTA 方案送上内阁桌面</a></h3><p class="briefing-card-sum">元旦假期首都多条快速路抬杆放行缓解返乡拥堵，同时政府推动将核心轻轨线路统一收归地铁局管理</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="1">▶ 从此篇播放</button><a href="#article-bkk-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="2" data-article-id="pty-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">03</span><span class="briefing-rubric">芭堤雅</span></span><span class="meta-mono">芭堤雅</span></div><h3 class="briefing-card-headline"><a href="#article-pty-1" data-briefing-jump-link="true">步行街 55,660 泰铢天价账单引热议，市政府同步清理六巷与二路违占人行道</a></h3><p class="briefing-card-sum">意大利游客天价酒水单震撼全城，市政官员火速整治商铺占道与乱停乱放，力保圣诞跨年客流高峰口碑</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="2">▶ 从此篇播放</button><a href="#article-pty-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="3" data-article-id="samui-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">04</span><span class="briefing-rubric">苏梅岛</span></span><span class="meta-mono">苏梅岛 / 素叻他尼</span></div><h3 class="briefing-card-headline"><a href="#article-samui-1" data-briefing-jump-link="true">泰国湾掀两至三米巨浪：当局要求小型船只留港避风至平安夜，大型渡轮视海况灵活开航</a></h3><p class="briefing-card-sum">气象局 TMD 针对苏梅岛、帕岸岛与涛岛海域发布大浪预警，需衔接航班的旅客务请预留充裕缓冲时间</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="3">▶ 从此篇播放</button><a href="#article-samui-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="4" data-article-id="chang-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">05</span><span class="briefing-rubric">象岛</span></span><span class="meta-mono">象岛 / 达叻</span></div><h3 class="briefing-card-headline"><a href="#article-chang-1" data-briefing-jump-link="true">白沙海滩平安夜“比基尼跑”点燃热情，象岛、阁骨岛与麦岛入住率冲破九成</a></h3><p class="briefing-card-sum">达叻群岛十二月旅游表现抢眼，创意沙滩运动叠加干爽晴好天气，吸引大批欧陆与国际避寒客</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="4">▶ 从此篇播放</button><a href="#article-chang-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="5" data-article-id="phuket-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">06</span><span class="briefing-rubric">普吉岛</span></span><span class="meta-mono">普吉岛</span></div><h3 class="briefing-card-headline"><a href="#article-phuket-1" data-briefing-jump-link="true">56 亿泰铢狂欢红利落袋：EDC 电音节收官，普吉启用 33 国机场 E-Gate 并为查龙—芭东新路追加 3,300 万预算</a></h3><p class="briefing-card-sum">国际电音盛事为岛内注入强劲消费潮，机场生物识别通关提速，屡次流标的山岭新路获预算加码</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="5">▶ 从此篇播放</button><a href="#article-phuket-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="6" data-article-id="cm-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">07</span><span class="briefing-rubric">清迈</span></span><span class="meta-mono">清迈</span></div><h3 class="briefing-card-headline"><a href="#article-cm-1" data-briefing-jump-link="true">零火情村庄奖励五万泰铢：清迈提前打响 2027“超级厄尔尼诺”山火与雾霾保卫战</a></h3><p class="briefing-card-sum">府级部门以真金白银激励林缘社区，并上线全新实时热点追踪系统，力争把来年旱季火患掐灭在萌芽</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="6">▶ 从此篇播放</button><a href="#article-cm-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li><li class="briefing-card" data-briefing-item="7" data-article-id="isaan-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">08</span><span class="briefing-rubric">依善地区</span></span><span class="meta-mono">孔敬 / 呵叻</span></div><h3 class="briefing-card-headline"><a href="#article-isaan-1" data-briefing-jump-link="true">清晨 14 度叠加凛冽阵风：强冷空气猛击依善，东北全境各府拉响低温与防火双警报</a></h3><p class="briefing-card-sum">气象局 TMD 实测东北普降四至六度，各地加紧发放御寒棉被并提醒防范室内炭火窒息与干燥野火</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="7">▶ 从此篇播放</button><a href="#article-isaan-1" class="briefing-card-read" data-briefing-jump-link="true">阅读全文 →</a></div></li></ol>
+      <ol class="briefing-queue-list" data-briefing-queue-list="true" hidden></ol>
+    </section>
 
     <section id="bookmarks-drawer-panel" class="bookmarks-drawer no-print" data-bookmarks-drawer="true" aria-label="本期已收藏文章" hidden>
       <div class="bookmarks-drawer-head">
@@ -2574,7 +2709,9 @@
       var READER_UI = {"totalLabel":"共 40 篇报道","filteredTemplate":"显示 __V__ / 40 篇报道","totalCount":40,"noMatchHeading":"本期未找到匹配报道","noMatchBody":"本期 40 篇报道中没有与当前关键词相符的内容。","resetSearchLabel":"显示全部报道","sectionIds":["ueberregional","bangkok","pattaya","koh-samui","koh-chang","phuket","chiang-mai","isaan","archiv","impressum"]};
       var BOOKMARKS_UI = {"storageKey":"thailand_aktuell_bookmarks_v1","issueSlug":"ausgabe-9","bookmarkLabel":"收藏","bookmarkedLabel":"已收藏","filterOnlyLabel":"仅看收藏","showAllLabel":"全部文章","removeLabel":"移除","emptyFilterHeading":"当前筛选下没有已收藏的文章","emptyFilterBody":"您的收藏夹目前为空，或没有已收藏的文章符合当前搜索关键词。","savedOneLabel":"已收藏 1 篇","savedManyTemplate":"已收藏 __N__ 篇","savedZeroLabel":"已收藏 0 篇"};
       var SPEECH_UI = {"langTag":"zh-CN","langCode":"zh","listenLabel":"朗读","pauseLabel":"暂停","resumeLabel":"继续","stopLabel":"停止"};
+      var BRIEFING_DATA = {"labels":{"toolbarButtonLabel":"每日简报","playQueueLabel":"播放","playBriefingLabel":"收听简报","pauseLabel":"暂停","resumeLabel":"继续","stopLabel":"停止","prevTrackLabel":"上一篇","nextTrackLabel":"下一篇","readyStatusLabel":"就绪","playingStatusLabel":"播放中","pausedStatusLabel":"已暂停","playFromHereLabel":"从此篇播放","readArticleLabel":"阅读全文","openDrawerLabel":"打开简报","emptyBookmarksHeading":"收藏夹暂无文章","emptyBookmarksBody":"点击任意文章旁的“收藏”，即可创建您的专属连播列表。","modeBriefingTemplate":"60秒简报 (__N__)","modeBookmarksTemplate":"收藏夹 (__N__)","modeEditionTemplate":"整期连播 (__N__)","trackProgressTemplate":"第 __C__ / __T__ 篇","durationOneLabel":"约 1 分钟","durationManyTemplate":"约 __M__ 分钟"},"briefingItems":[{"id":"nat-1","anchorId":"article-nat-1","rubricTitle":"泰国全国","location":"曼谷","headline":"泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁","summary":"这位泰国第 22 任总理兼前陆军总司令在朱拉隆功国王纪念医院安详离世——其政治生涯与 1997 年亚洲金融风暴紧密相连","briefingSpeechText":"泰国全国: 泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁. 这位泰国第 22 任总理兼前陆军总司令在朱拉隆功国王纪念医院安详离世——其政治生涯与 1997 年亚洲金融风暴紧密相连.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-1","anchorId":"article-bkk-1","rubricTitle":"曼谷","location":"曼谷","headline":"跨年高速公路免收通行费，BTS 绿线与金线移交 MRTA 方案送上内阁桌面","summary":"元旦假期首都多条快速路抬杆放行缓解返乡拥堵，同时政府推动将核心轻轨线路统一收归地铁局管理","briefingSpeechText":"曼谷: 跨年高速公路免收通行费，BTS 绿线与金线移交 MRTA 方案送上内阁桌面. 元旦假期首都多条快速路抬杆放行缓解返乡拥堵，同时政府推动将核心轻轨线路统一收归地铁局管理.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-1","anchorId":"article-pty-1","rubricTitle":"芭堤雅","location":"芭堤雅","headline":"步行街 55,660 泰铢天价账单引热议，市政府同步清理六巷与二路违占人行道","summary":"意大利游客天价酒水单震撼全城，市政官员火速整治商铺占道与乱停乱放，力保圣诞跨年客流高峰口碑","briefingSpeechText":"芭堤雅: 步行街 55,660 泰铢天价账单引热议，市政府同步清理六巷与二路违占人行道. 意大利游客天价酒水单震撼全城，市政官员火速整治商铺占道与乱停乱放，力保圣诞跨年客流高峰口碑.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"samui-1","anchorId":"article-samui-1","rubricTitle":"苏梅岛","location":"苏梅岛 / 素叻他尼","headline":"泰国湾掀两至三米巨浪：当局要求小型船只留港避风至平安夜，大型渡轮视海况灵活开航","summary":"气象局 TMD 针对苏梅岛、帕岸岛与涛岛海域发布大浪预警，需衔接航班的旅客务请预留充裕缓冲时间","briefingSpeechText":"苏梅岛: 泰国湾掀两至三米巨浪：当局要求小型船只留港避风至平安夜，大型渡轮视海况灵活开航. 气象局 TMD 针对苏梅岛、帕岸岛与涛岛海域发布大浪预警，需衔接航班的旅客务请预留充裕缓冲时间.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"chang-1","anchorId":"article-chang-1","rubricTitle":"象岛","location":"象岛 / 达叻","headline":"白沙海滩平安夜“比基尼跑”点燃热情，象岛、阁骨岛与麦岛入住率冲破九成","summary":"达叻群岛十二月旅游表现抢眼，创意沙滩运动叠加干爽晴好天气，吸引大批欧陆与国际避寒客","briefingSpeechText":"象岛: 白沙海滩平安夜“比基尼跑”点燃热情，象岛、阁骨岛与麦岛入住率冲破九成. 达叻群岛十二月旅游表现抢眼，创意沙滩运动叠加干爽晴好天气，吸引大批欧陆与国际避寒客.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"phuket-1","anchorId":"article-phuket-1","rubricTitle":"普吉岛","location":"普吉岛","headline":"56 亿泰铢狂欢红利落袋：EDC 电音节收官，普吉启用 33 国机场 E-Gate 并为查龙—芭东新路追加 3,300 万预算","summary":"国际电音盛事为岛内注入强劲消费潮，机场生物识别通关提速，屡次流标的山岭新路获预算加码","briefingSpeechText":"普吉岛: 56 亿泰铢狂欢红利落袋：EDC 电音节收官，普吉启用 33 国机场 E-Gate 并为查龙—芭东新路追加 3,300 万预算. 国际电音盛事为岛内注入强劲消费潮，机场生物识别通关提速，屡次流标的山岭新路获预算加码.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"cm-1","anchorId":"article-cm-1","rubricTitle":"清迈","location":"清迈","headline":"零火情村庄奖励五万泰铢：清迈提前打响 2027“超级厄尔尼诺”山火与雾霾保卫战","summary":"府级部门以真金白银激励林缘社区，并上线全新实时热点追踪系统，力争把来年旱季火患掐灭在萌芽","briefingSpeechText":"清迈: 零火情村庄奖励五万泰铢：清迈提前打响 2027“超级厄尔尼诺”山火与雾霾保卫战. 府级部门以真金白银激励林缘社区，并上线全新实时热点追踪系统，力争把来年旱季火患掐灭在萌芽.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"isaan-1","anchorId":"article-isaan-1","rubricTitle":"依善地区","location":"孔敬 / 呵叻","headline":"清晨 14 度叠加凛冽阵风：强冷空气猛击依善，东北全境各府拉响低温与防火双警报","summary":"气象局 TMD 实测东北普降四至六度，各地加紧发放御寒棉被并提醒防范室内炭火窒息与干燥野火","briefingSpeechText":"依善地区: 清晨 14 度叠加凛冽阵风：强冷空气猛击依善，东北全境各府拉响低温与防火双警报. 气象局 TMD 实测东北普降四至六度，各地加紧发放御寒棉被并提醒防范室内炭火窒息与干燥野火.","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"}],"editionItems":[{"id":"nat-1","anchorId":"article-nat-1","rubricTitle":"泰国全国","headline":"泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"nat-2","anchorId":"article-nat-2","rubricTitle":"泰国全国","headline":"“洗衣机护照”与六小时排队谣言：素万那普击碎边检传闻，并向 33 国旅客开放自动通关 E-Gate","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"nat-3","anchorId":"article-nat-3","rubricTitle":"泰国全国","headline":"海外剧组狂砸 101 亿泰铢：泰国影视取景创历史新高，提前一月超额完成年度目标","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"nat-4","anchorId":"article-nat-4","rubricTitle":"泰国全国","headline":"全国登革热病例突破 4.15 万例：泰国卫生部门在十大重点府拉响防蚊警报","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"nat-5","anchorId":"article-nat-5","rubricTitle":"泰国全国","headline":"450 泰铢入境费再遭业界质疑：酒店协会 THA 与旅行社协会 ATTA 担忧时机与保险方案","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-1","anchorId":"article-bkk-1","rubricTitle":"曼谷","headline":"跨年高速公路免收通行费，BTS 绿线与金线移交 MRTA 方案送上内阁桌面","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-2","anchorId":"article-bkk-2","rubricTitle":"曼谷","headline":"国际刑警红通嫌犯与 590 万泰铢未申报现金：素万那普机场接连上演双重截获","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-3","anchorId":"article-bkk-3","rubricTitle":"曼谷","headline":"湄南河畔终于畅快深呼吸：强劲东北风吹散曼谷雾霾罩，清晨迎来 22 度清爽空气","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-4","anchorId":"article-bkk-4","rubricTitle":"曼谷","headline":"王家田皇家火化亭开放次日人潮井然，拉差帕颂商圈同期点亮璀璨圣诞灯海","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"bkk-5","anchorId":"article-bkk-5","rubricTitle":"曼谷","headline":"节前道路安全大整治打响：曼谷警方严查酒驾、头盔与安全带，强化长途客运筛查","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-1","anchorId":"article-pty-1","rubricTitle":"芭堤雅","headline":"步行街 55,660 泰铢天价账单引热议，市政府同步清理六巷与二路违占人行道","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-2","anchorId":"article-pty-2","rubricTitle":"芭堤雅","headline":"酒店大堂精准收网：芭堤雅警方抓获两名纽约通缉电诈嫌犯及一名国际刑警谋杀逃犯","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-3","anchorId":"article-pty-3","rubricTitle":"芭堤雅","headline":"直播砸瓶丢掉签证：俄罗斯网红因涉暴力直播被泰国撤销签证并列入黑名单","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-4","anchorId":"article-pty-4","rubricTitle":"芭堤雅","headline":"南芭堤雅路 Tukcom 附近发生游客遇袭事件：警方全面加派圣诞周市中心巡逻","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"pty-5","anchorId":"article-pty-5","rubricTitle":"芭堤雅","headline":"31 度海风中的椰林圣诞：欧陆侨民与冬季度假客共庆芭堤雅与中天海滩佳节周","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"samui-1","anchorId":"article-samui-1","rubricTitle":"苏梅岛","headline":"泰国湾掀两至三米巨浪：当局要求小型船只留港避风至平安夜，大型渡轮视海况灵活开航","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"samui-2","anchorId":"article-samui-2","rubricTitle":"苏梅岛","headline":"帕岸岛平安夜满月派对引爆渡轮客流，苏梅多家奢华度假村强制圣诞晚宴附加费最高达 1.4 万泰铢","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"samui-3","anchorId":"article-samui-3","rubricTitle":"苏梅岛","headline":"帕岸岛查处无证居家“密宗按摩”窝点：旅游警方逮捕涉案俄罗斯籍经营者","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"samui-4","anchorId":"article-samui-4","rubricTitle":"苏梅岛","headline":"那通码头明年一月启动全面升级：苏梅岛汲取 180 毫米暴雨教训补齐港口与排涝短板","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"samui-5","anchorId":"article-samui-5","rubricTitle":"苏梅岛","headline":"风浪难挡圣诞热情：为何苏梅岛顶峰周酒店与航班依旧全线飘红","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"chang-1","anchorId":"article-chang-1","rubricTitle":"象岛","headline":"白沙海滩平安夜“比基尼跑”点燃热情，象岛、阁骨岛与麦岛入住率冲破九成","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"chang-2","anchorId":"article-chang-2","rubricTitle":"象岛","headline":"达叻至象岛跨海大桥再掀辩论：终结渡轮长龙，还是守住雨林净土？","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"chang-3","anchorId":"article-chang-3","rubricTitle":"象岛","headline":"内陆边检严密不扰海岛宁静：达叻与尖竹汶稳健区隔边境管控与海滨度假","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"chang-4","anchorId":"article-chang-4","rubricTitle":"象岛","headline":"干爽东风带来清澈能见度：象岛国家公园与阁兰岛浮潜迎来绝佳窗口，巡护严护珊瑚礁","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"chang-5","anchorId":"article-chang-5","rubricTitle":"象岛","headline":"圣诞跨年渡轮高峰预警：达叻运营商提醒 12 月 24 日与 31 日提前抵达奥塔玛查码头","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"phuket-1","anchorId":"article-phuket-1","rubricTitle":"普吉岛","headline":"56 亿泰铢狂欢红利落袋：EDC 电音节收官，普吉启用 33 国机场 E-Gate 并为查龙—芭东新路追加 3,300 万预算","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"phuket-2","anchorId":"article-phuket-2","rubricTitle":"普吉岛","headline":"卡马拉爆出公地批建弊案：国家反贪委 NACC 认定前地方官员涉嫌违法发放建筑许可","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"phuket-3","anchorId":"article-phuket-3","rubricTitle":"普吉岛","headline":"监控追缉外籍“霸王餐”二人组，夜查飙车党登记十二名未成年人：普吉警方双线出击","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"phuket-4","anchorId":"article-phuket-4","rubricTitle":"普吉岛","headline":"芭东 11 死致命火灾满月仍缺官方结论：社会各界强烈要求彻查真相、公开起火原因","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"phuket-5","anchorId":"article-phuket-5","rubricTitle":"普吉岛","headline":"普吉以北传来喜讯：攀牙海滩发现本季第三窝珍稀棱皮龟蛋","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"cm-1","anchorId":"article-cm-1","rubricTitle":"清迈","headline":"零火情村庄奖励五万泰铢：清迈提前打响 2027“超级厄尔尼诺”山火与雾霾保卫战","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"cm-2","anchorId":"article-cm-2","rubricTitle":"清迈","headline":"界河砷含量超标 28 倍：泰国敦促中方核查缅北约 50 处矿场，并携手 UN-FAO 启动 30 点土壤修复","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"cm-3","anchorId":"article-cm-3","rubricTitle":"清迈","headline":"为墨西哥馅饼加肉费推搡员工遭终身拉黑、山甘烹民宅失火伤及夫妇：清迈周末风波不断","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"cm-4","anchorId":"article-cm-4","rubricTitle":"清迈","headline":"慢悠悠离家又慢悠悠回家：拜县出逃水豚凭本能自寻归途，逗乐全泰网友","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"cm-5","anchorId":"article-cm-5","rubricTitle":"清迈","headline":"峰顶 5 度、古城 16 度：强冷空气将泰北点化为泰国人心中的冬日童话","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"isaan-1","anchorId":"article-isaan-1","rubricTitle":"依善地区","headline":"清晨 14 度叠加凛冽阵风：强冷空气猛击依善，东北全境各府拉响低温与防火双警报","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"isaan-2","anchorId":"article-isaan-2","rubricTitle":"依善地区","headline":"泰老中敲定 2030 年建成廊开—万象纯铁路湄公河新桥，依善高铁与双轨建设稳步提速","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"isaan-3","anchorId":"article-isaan-3","rubricTitle":"依善地区","headline":"“空巴联运”上线：亚航联手国营巴士 BKS 推出 2,500 泰铢起一票通，依善直连老挝更省心","readingMinutes":2,"readingTimeText":"约 2 分钟阅读"},{"id":"isaan-4","anchorId":"article-isaan-4","rubricTitle":"依善地区","headline":"武里南庙会打耳洞险致耳廓软骨重度感染：医生急呼远离冬季集市无消毒流动摊","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"},{"id":"isaan-5","anchorId":"article-isaan-5","rubricTitle":"依善地区","headline":"呵叻、孔敬与乌隆他尼的宁静冬日：泰东北严阵以待数十万跨年返乡大军","readingMinutes":1,"readingTimeText":"约 1 分钟阅读"}]};
       var THAILAND_MAP_DATA = {"regions":[{"rubricId":"ueberregional","title":"泰国全国","shortLabel":"泰国全国","subtitle":"国家政务、出入境、宏观经济、公共卫生与全国焦点","editionPage":"第 1–2 版","currentC":30,"weatherSummary":"泰国气象局（TMD）报告来自中国的强冷空气达到峰值：依善地区清晨跌至 14–17 °C，北部高山降至 5 °C；与此同时，泰国湾南部至 12 月 24 日仍将出现 2 至 3 米以上大浪。","days":[{"dayLabel":"周一 21.12.","conditionKey":"cool-clear","conditionText":"北部与依善大风降温","highC":30,"lowC":14,"rainPct":10},{"dayLabel":"周二 22.12.","conditionKey":"cool-clear","conditionText":"干爽清新，阳光明媚","highC":30,"lowC":15,"rainPct":10},{"dayLabel":"周三 23.12.","conditionKey":"sun","conditionText":"气温缓升，海湾仍有浪","highC":31,"lowC":16,"rainPct":15}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“泰国全国”栏目","articles":[{"id":"nat-1","anchorId":"article-nat-1","kicker":"讣告与当代史","location":"曼谷","headline":"泰国政坛一代元老谢幕：前总理差瓦立·永猜裕上将在曼谷逝世，享年 94 岁","readingTimeText":"约 2 分钟阅读"},{"id":"nat-2","anchorId":"article-nat-2","kicker":"出入境与机场","location":"曼谷 / 素万那普","headline":"“洗衣机护照”与六小时排队谣言：素万那普击碎边检传闻，并向 33 国旅客开放自动通关 E-Gate","readingTimeText":"约 2 分钟阅读"},{"id":"nat-3","anchorId":"article-nat-3","kicker":"影视与经济","location":"曼谷","headline":"海外剧组狂砸 101 亿泰铢：泰国影视取景创历史新高，提前一月超额完成年度目标","readingTimeText":"约 2 分钟阅读"},{"id":"nat-4","anchorId":"article-nat-4","kicker":"健康与防疫","location":"暖武里 / 曼谷","headline":"全国登革热病例突破 4.15 万例：泰国卫生部门在十大重点府拉响防蚊警报","readingTimeText":"约 2 分钟阅读"},{"id":"nat-5","anchorId":"article-nat-5","kicker":"旅游与金融市场","location":"曼谷","headline":"450 泰铢入境费再遭业界质疑：酒店协会 THA 与旅行社协会 ATTA 担忧时机与保险方案","readingTimeText":"约 2 分钟阅读"}]},{"rubricId":"bangkok","title":"曼谷","shortLabel":"曼谷","subtitle":"首都都会、轨道交通、空气治理与城市脉动","editionPage":"第 3 版","currentC":31,"weatherSummary":"冷空气正式抵达首都：强劲东北风吹散湄南河上空的灰霾，清晨气温降至凉爽的 22 °C，白天气候干爽宜人，最高约 31 °C。","days":[{"dayLabel":"周一 21.12.","conditionKey":"cool-clear","conditionText":"清风拂面，空气通透","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"周二 22.12.","conditionKey":"sun","conditionText":"晴朗，清晨 21 °C","highC":31,"lowC":21,"rainPct":5},{"dayLabel":"周三 23.12.","conditionKey":"partly-cloudy","conditionText":"温和少雨，体感舒适","highC":32,"lowC":22,"rainPct":10}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“曼谷”栏目","articles":[{"id":"bkk-1","anchorId":"article-bkk-1","kicker":"交通与市政","location":"曼谷","headline":"跨年高速公路免收通行费，BTS 绿线与金线移交 MRTA 方案送上内阁桌面","readingTimeText":"约 2 分钟阅读"},{"id":"bkk-2","anchorId":"article-bkk-2","kicker":"机场与缉查","location":"曼谷 / 素万那普","headline":"国际刑警红通嫌犯与 590 万泰铢未申报现金：素万那普机场接连上演双重截获","readingTimeText":"约 2 分钟阅读"},{"id":"bkk-3","anchorId":"article-bkk-3","kicker":"天气与空气质量","location":"曼谷","headline":"湄南河畔终于畅快深呼吸：强劲东北风吹散曼谷雾霾罩，清晨迎来 22 度清爽空气","readingTimeText":"约 2 分钟阅读"},{"id":"bkk-4","anchorId":"article-bkk-4","kicker":"城市生活与追思","location":"曼谷","headline":"王家田皇家火化亭开放次日人潮井然，拉差帕颂商圈同期点亮璀璨圣诞灯海","readingTimeText":"约 2 分钟阅读"},{"id":"bkk-5","anchorId":"article-bkk-5","kicker":"交通安全与警务","location":"曼谷","headline":"节前道路安全大整治打响：曼谷警方严查酒驾、头盔与安全带，强化长途客运筛查","readingTimeText":"约 2 分钟阅读"}]},{"rubricId":"pattaya","title":"芭堤雅","shortLabel":"芭堤雅","subtitle":"东海岸旅游、市容整治、夜经济与东部经济走廊","editionPage":"第 4 版","currentC":31,"weatherSummary":"东海岸迎来标准干爽旺季好天气：阳光明媚，白天 31 °C，温和东北风吹拂海湾，晚间 22 °C 清爽宜人。","days":[{"dayLabel":"周一 21.12.","conditionKey":"sun","conditionText":"晴朗，清新海风","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"周二 22.12.","conditionKey":"sun","conditionText":"干爽晴好，少云","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"周三 23.12.","conditionKey":"partly-cloudy","conditionText":"晴间多云，微风","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“芭堤雅”栏目","articles":[{"id":"pty-1","anchorId":"article-pty-1","kicker":"市容与夜生活","location":"芭堤雅","headline":"步行街 55,660 泰铢天价账单引热议，市政府同步清理六巷与二路违占人行道","readingTimeText":"约 2 分钟阅读"},{"id":"pty-2","anchorId":"article-pty-2","kicker":"警务与跨国追逃","location":"芭堤雅 / 邦拉蒙","headline":"酒店大堂精准收网：芭堤雅警方抓获两名纽约通缉电诈嫌犯及一名国际刑警谋杀逃犯","readingTimeText":"约 2 分钟阅读"},{"id":"pty-3","anchorId":"article-pty-3","kicker":"移民法与网络秩序","location":"芭堤雅","headline":"直播砸瓶丢掉签证：俄罗斯网红因涉暴力直播被泰国撤销签证并列入黑名单","readingTimeText":"约 2 分钟阅读"},{"id":"pty-4","anchorId":"article-pty-4","kicker":"治安与街面巡逻","location":"芭堤雅","headline":"南芭堤雅路 Tukcom 附近发生游客遇袭事件：警方全面加派圣诞周市中心巡逻","readingTimeText":"约 2 分钟阅读"},{"id":"pty-5","anchorId":"article-pty-5","kicker":"社区与旺季生活","location":"芭堤雅 / 中天海滩","headline":"31 度海风中的椰林圣诞：欧陆侨民与冬季度假客共庆芭堤雅与中天海滩佳节周","readingTimeText":"约 2 分钟阅读"}]},{"rubricId":"koh-samui","title":"苏梅岛","shortLabel":"苏梅岛","subtitle":"海湾群岛、渡轮航运、节庆旅游与海岛基建","editionPage":"第 5 版","currentC":29,"weatherSummary":"泰国湾南部东北季风增强：据 TMD 预报，海浪达 2 至 3 米（雷雨区更高），小型船只禁航至 12 月 24 日，其间仍穿插多云转晴时段。","days":[{"dayLabel":"周一 21.12.","conditionKey":"rain","conditionText":"2–3 米大浪，阵风阵雨","highC":29,"lowC":24,"rainPct":55},{"dayLabel":"周二 22.12.","conditionKey":"rain","conditionText":"风大浪高，多云间雨","highC":29,"lowC":24,"rainPct":50},{"dayLabel":"周三 23.12.","conditionKey":"partly-cloudy","conditionText":"渐转明朗，海面仍有涌浪","highC":30,"lowC":24,"rainPct":35}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“苏梅岛”栏目","articles":[{"id":"samui-1","anchorId":"article-samui-1","kicker":"海况与航运","location":"苏梅岛 / 素叻他尼","headline":"泰国湾掀两至三米巨浪：当局要求小型船只留港避风至平安夜，大型渡轮视海况灵活开航","readingTimeText":"约 2 分钟阅读"},{"id":"samui-2","anchorId":"article-samui-2","kicker":"节庆与消费","location":"苏梅岛 / 帕岸岛","headline":"帕岸岛平安夜满月派对引爆渡轮客流，苏梅多家奢华度假村强制圣诞晚宴附加费最高达 1.4 万泰铢","readingTimeText":"约 2 分钟阅读"},{"id":"samui-3","anchorId":"article-samui-3","kicker":"警务与非法经营","location":"帕岸岛 / 苏梅岛","headline":"帕岸岛查处无证居家“密宗按摩”窝点：旅游警方逮捕涉案俄罗斯籍经营者","readingTimeText":"约 1 分钟阅读"},{"id":"samui-4","anchorId":"article-samui-4","kicker":"基建与防洪","location":"苏梅岛","headline":"那通码头明年一月启动全面升级：苏梅岛汲取 180 毫米暴雨教训补齐港口与排涝短板","readingTimeText":"约 2 分钟阅读"},{"id":"samui-5","anchorId":"article-samui-5","kicker":"旅游与换季窗口","location":"苏梅岛","headline":"风浪难挡圣诞热情：为何苏梅岛顶峰周酒店与航班依旧全线飘红","readingTimeText":"约 1 分钟阅读"}]},{"rubricId":"koh-chang","title":"象岛","shortLabel":"象岛","subtitle":"达叻群岛、海洋公园、渡轮航线与东海湾","editionPage":"第 6 版","currentC":31,"weatherSummary":"东泰国湾迎来绝佳海岛气候：干爽高压系统为象岛、麦岛与阁骨岛送上充足阳光、舒适 31 °C 与清新通透的东风。","days":[{"dayLabel":"周一 21.12.","conditionKey":"sun","conditionText":"晴朗，清新东风","highC":31,"lowC":23,"rainPct":10},{"dayLabel":"周二 22.12.","conditionKey":"sun","conditionText":"干爽通透，海湾平静","highC":31,"lowC":22,"rainPct":10},{"dayLabel":"周三 23.12.","conditionKey":"partly-cloudy","conditionText":"阳光充沛，晚间舒适","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“象岛”栏目","articles":[{"id":"chang-1","anchorId":"article-chang-1","kicker":"旅游与节庆","location":"象岛 / 达叻","headline":"白沙海滩平安夜“比基尼跑”点燃热情，象岛、阁骨岛与麦岛入住率冲破九成","readingTimeText":"约 2 分钟阅读"},{"id":"chang-2","anchorId":"article-chang-2","kicker":"基建与热议","location":"象岛 / 达叻","headline":"达叻至象岛跨海大桥再掀辩论：终结渡轮长龙，还是守住雨林净土？","readingTimeText":"约 2 分钟阅读"},{"id":"chang-3","anchorId":"article-chang-3","kicker":"区域与安全","location":"达叻 / 尖竹汶","headline":"内陆边检严密不扰海岛宁静：达叻与尖竹汶稳健区隔边境管控与海滨度假","readingTimeText":"约 1 分钟阅读"},{"id":"chang-4","anchorId":"article-chang-4","kicker":"国家公园与海洋","location":"象岛 / 阁兰岛","headline":"干爽东风带来清澈能见度：象岛国家公园与阁兰岛浮潜迎来绝佳窗口，巡护严护珊瑚礁","readingTimeText":"约 1 分钟阅读"},{"id":"chang-5","anchorId":"article-chang-5","kicker":"渡轮与出行提示","location":"林茂 / 象岛","headline":"圣诞跨年渡轮高峰预警：达叻运营商提醒 12 月 24 日与 31 日提前抵达奥塔玛查码头","readingTimeText":"约 1 分钟阅读"}]},{"rubricId":"phuket","title":"普吉岛","shortLabel":"普吉岛","subtitle":"安达曼海岸、交通基建、经济活力与海岛治理","editionPage":"第 7 版","currentC":32,"weatherSummary":"安达曼海岸维持稳定晴好旺季格局：阳光明媚，午后约 32 °C，空气较干爽；出海船只仍需留意局部阵风变化。","days":[{"dayLabel":"周一 21.12.","conditionKey":"sun","conditionText":"晴朗，舒适微风","highC":32,"lowC":25,"rainPct":10},{"dayLabel":"周二 22.12.","conditionKey":"sun","conditionText":"阳光充足，晚间温暖","highC":32,"lowC":24,"rainPct":10},{"dayLabel":"周三 23.12.","conditionKey":"partly-cloudy","conditionText":"晴间少云，体感佳","highC":32,"lowC":25,"rainPct":15}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“普吉岛”栏目","articles":[{"id":"phuket-1","anchorId":"article-phuket-1","kicker":"经济与基建","location":"普吉岛","headline":"56 亿泰铢狂欢红利落袋：EDC 电音节收官，普吉启用 33 国机场 E-Gate 并为查龙—芭东新路追加 3,300 万预算","readingTimeText":"约 2 分钟阅读"},{"id":"phuket-2","anchorId":"article-phuket-2","kicker":"司法与反腐","location":"卡马拉 / 普吉岛","headline":"卡马拉爆出公地批建弊案：国家反贪委 NACC 认定前地方官员涉嫌违法发放建筑许可","readingTimeText":"约 1 分钟阅读"},{"id":"phuket-3","anchorId":"article-phuket-3","kicker":"警务与治安","location":"普吉岛","headline":"监控追缉外籍“霸王餐”二人组，夜查飙车党登记十二名未成年人：普吉警方双线出击","readingTimeText":"约 1 分钟阅读"},{"id":"phuket-4","anchorId":"article-phuket-4","kicker":"消防与问责","location":"芭东 / 普吉岛","headline":"芭东 11 死致命火灾满月仍缺官方结论：社会各界强烈要求彻查真相、公开起火原因","readingTimeText":"约 1 分钟阅读"},{"id":"phuket-5","anchorId":"article-phuket-5","kicker":"自然保护与安达曼海","location":"攀牙 / 普吉岛","headline":"普吉以北传来喜讯：攀牙海滩发现本季第三窝珍稀棱皮龟蛋","readingTimeText":"约 1 分钟阅读"}]},{"rubricId":"chiang-mai","title":"清迈","shortLabel":"清迈","subtitle":"泰北冬韵、环保治理、兰纳文化与边境生态","editionPage":"第 8 版","currentC":28,"weatherSummary":"迷人的泰北冬日：清晨河谷清凉 15–17 °C，茵他侬山等高海拔峰顶低至 5–15 °C，局部有晨雾，午后晴朗温暖约 28–29 °C。","days":[{"dayLabel":"周一 21.12.","conditionKey":"cool-clear","conditionText":"早间清凉，山顶寒冷","highC":29,"lowC":16,"rainPct":10},{"dayLabel":"周二 22.12.","conditionKey":"cool-clear","conditionText":"晴朗，清晨 15 °C","highC":29,"lowC":15,"rainPct":5},{"dayLabel":"周三 23.12.","conditionKey":"sun","conditionText":"晴朗干爽，体感极佳","highC":30,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“清迈”栏目","articles":[{"id":"cm-1","anchorId":"article-cm-1","kicker":"环保与防霾","location":"清迈","headline":"零火情村庄奖励五万泰铢：清迈提前打响 2027“超级厄尔尼诺”山火与雾霾保卫战","readingTimeText":"约 2 分钟阅读"},{"id":"cm-2","anchorId":"article-cm-2","kicker":"生态与外交","location":"清莱 / 清迈","headline":"界河砷含量超标 28 倍：泰国敦促中方核查缅北约 50 处矿场，并携手 UN-FAO 启动 30 点土壤修复","readingTimeText":"约 2 分钟阅读"},{"id":"cm-3","anchorId":"article-cm-3","kicker":"城市纪事","location":"清迈","headline":"为墨西哥馅饼加肉费推搡员工遭终身拉黑、山甘烹民宅失火伤及夫妇：清迈周末风波不断","readingTimeText":"约 2 分钟阅读"},{"id":"cm-4","anchorId":"article-cm-4","kicker":"夜丰颂与拜县","location":"拜县 / 夜丰颂","headline":"慢悠悠离家又慢悠悠回家：拜县出逃水豚凭本能自寻归途，逗乐全泰网友","readingTimeText":"约 2 分钟阅读"},{"id":"cm-5","anchorId":"article-cm-5","kicker":"冬游与气候","location":"清迈 / 茵他侬山","headline":"峰顶 5 度、古城 16 度：强冷空气将泰北点化为泰国人心中的冬日童话","readingTimeText":"约 1 分钟阅读"}]},{"rubricId":"isaan","title":"依善地区","shortLabel":"伊桑","subtitle":"泰东北寒潮、中老泰铁路、湄公河互联与民生百态","editionPage":"第 9 版","currentC":27,"weatherSummary":"全国降温幅度最剧烈地区：强冷空气令依善骤降 4 至 6 °C，清晨低至 14–17 °C 并伴随强阵风，东北全境各府均处于低温警示状态。","days":[{"dayLabel":"周一 21.12.","conditionKey":"cool-clear","conditionText":"低温预警，14 °C，大风","highC":27,"lowC":14,"rainPct":5},{"dayLabel":"周二 22.12.","conditionKey":"cool-clear","conditionText":"干爽清冽，晴空万里","highC":28,"lowC":15,"rainPct":5},{"dayLabel":"周三 23.12.","conditionKey":"sun","conditionText":"阳光充足，缓慢回暖","highC":29,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 篇报道","jumpText":"前往“伊桑”栏目","articles":[{"id":"isaan-1","anchorId":"article-isaan-1","kicker":"寒潮与预警","location":"孔敬 / 呵叻","headline":"清晨 14 度叠加凛冽阵风：强冷空气猛击依善，东北全境各府拉响低温与防火双警报","readingTimeText":"约 2 分钟阅读"},{"id":"isaan-2","anchorId":"article-isaan-2","kicker":"铁路与区域互联","location":"廊开 / 呵叻","headline":"泰老中敲定 2030 年建成廊开—万象纯铁路湄公河新桥，依善高铁与双轨建设稳步提速","readingTimeText":"约 2 分钟阅读"},{"id":"isaan-3","anchorId":"article-isaan-3","kicker":"跨境出行","location":"乌隆他尼 / 廊开","headline":"“空巴联运”上线：亚航联手国营巴士 BKS 推出 2,500 泰铢起一票通，依善直连老挝更省心","readingTimeText":"约 2 分钟阅读"},{"id":"isaan-4","anchorId":"article-isaan-4","kicker":"健康与生活","location":"武里南","headline":"武里南庙会打耳洞险致耳廓软骨重度感染：医生急呼远离冬季集市无消毒流动摊","readingTimeText":"约 1 分钟阅读"},{"id":"isaan-5","anchorId":"article-isaan-5","kicker":"节庆与返乡潮","location":"呵叻 / 乌隆他尼","headline":"呵叻、孔敬与乌隆他尼的宁静冬日：泰东北严阵以待数十万跨年返乡大军","readingTimeText":"约 1 分钟阅读"}]}],"rainChanceShort":"降水","initialRegionId":"bangkok"};
+      var SPEECH_CONTROLLER = null;
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue9_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue9_video_v1';
@@ -3058,6 +3195,7 @@
           drawerOpen = Boolean(nextOpen);
           if (drawerOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
           }
           if (drawerEl) {
             if (drawerOpen) drawerEl.removeAttribute('hidden');
@@ -3172,6 +3310,7 @@
               });
             }
           }
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:bookmarks-updated', { detail: bookmarkedIds.slice() }));
         }
 
         function applyEditionSearch() {
@@ -3489,6 +3628,34 @@
           return null;
         }
 
+        var queueActive = false;
+        var queueMode = null;
+        var queueTracks = [];
+        var queueIndex = 0;
+        var rate = 1;
+        var stateListeners = [];
+
+        function getSpeechState() {
+          return {
+            activeId: activeId,
+            status: status,
+            supported: true,
+            queueActive: queueActive,
+            queueMode: queueMode,
+            queueIndex: queueIndex,
+            queueTotal: queueTracks.length,
+            rate: rate,
+          };
+        }
+
+        function notifySpeechState() {
+          syncButtons();
+          var snapshot = getSpeechState();
+          for (var i = 0; i < stateListeners.length; i++) {
+            try { stateListeners[i](snapshot); } catch (e) {}
+          }
+        }
+
         function syncButtons() {
           document.querySelectorAll('[data-speech-toggle]').forEach(function (btn) {
             var id = btn.getAttribute('data-speech-toggle');
@@ -3516,22 +3683,51 @@
           status = 'idle';
           chunks = [];
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           try { synth.cancel(); } catch (e) {}
-          syncButtons();
+          notifySpeechState();
+        }
+
+        function startQueueTrack(trackIdx, myToken) {
+          if (myToken !== token) return;
+          while (trackIdx < queueTracks.length) {
+            var tr = queueTracks[trackIdx];
+            var nextChunks = splitChunks(tr.text, 220);
+            if (nextChunks.length > 0) {
+              queueActive = true;
+              queueIndex = trackIdx;
+              activeId = tr.id;
+              chunks = nextChunks;
+              chunkIndex = 0;
+              status = 'playing';
+              notifySpeechState();
+              speakChunk(0, myToken);
+              return;
+            }
+            trackIdx += 1;
+          }
+          stopSpeech();
         }
 
         function speakChunk(idx, myToken) {
           if (myToken !== token) return;
           if (idx >= chunks.length) {
+            if (queueActive && queueIndex + 1 < queueTracks.length) {
+              startQueueTrack(queueIndex + 1, myToken);
+              return;
+            }
             stopSpeech();
             return;
           }
           chunkIndex = idx;
           status = 'playing';
-          syncButtons();
+          notifySpeechState();
           var utt = new window.SpeechSynthesisUtterance(chunks[idx]);
           utt.lang = SPEECH_UI.langTag;
-          utt.rate = 1;
+          utt.rate = rate;
           utt.pitch = 1;
           var v = pickVoice();
           if (v) utt.voice = v;
@@ -3546,6 +3742,24 @@
           synth.speak(utt);
         }
 
+        function pauseCurrent() {
+          status = 'paused';
+          notifySpeechState();
+          try { if (synth.pause) synth.pause(); } catch (err) {}
+        }
+
+        function resumeCurrent() {
+          if (synth.paused && synth.resume) {
+            status = 'playing';
+            notifySpeechState();
+            try { synth.resume(); return; } catch (err) {}
+          }
+          token += 1;
+          var resumeToken = token;
+          try { synth.cancel(); } catch (err) {}
+          speakChunk(chunkIndex, resumeToken);
+        }
+
         function extractArticleText(articleEl) {
           var pieces = [];
           var h3 = articleEl.querySelector('h3');
@@ -3557,6 +3771,60 @@
           });
           return pieces.join(' ').trim();
         }
+
+        SPEECH_CONTROLLER = {
+          getState: getSpeechState,
+          extractArticleTextById: function (articleId) {
+            var el = document.querySelector('article[data-article-id="' + articleId + '"]');
+            return el ? extractArticleText(el) : '';
+          },
+          subscribe: function (fn) {
+            stateListeners.push(fn);
+            fn(getSpeechState());
+          },
+          playQueue: function (tracks, startIdx, mode) {
+            if (!tracks || !tracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            queueTracks = tracks.slice();
+            queueMode = mode;
+            queueActive = true;
+            var safeIdx = Math.max(0, Math.min(startIdx || 0, queueTracks.length - 1));
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(safeIdx, myToken);
+          },
+          togglePlayPause: function () {
+            if (status === 'playing') pauseCurrent();
+            else if (status === 'paused') resumeCurrent();
+          },
+          nextTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            if (queueIndex + 1 >= queueTracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(queueIndex + 1, myToken);
+          },
+          prevTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            var targetIdx = queueIndex > 0 ? queueIndex - 1 : 0;
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(targetIdx, myToken);
+          },
+          setRate: function (nextRate) {
+            rate = Math.max(0.5, Math.min(2, Number(nextRate) || 1));
+            notifySpeechState();
+            if (status === 'playing' && chunks.length) {
+              token += 1;
+              var myToken = token;
+              try { synth.cancel(); } catch (e) {}
+              speakChunk(chunkIndex, myToken);
+            }
+          },
+          stop: stopSpeech,
+        };
 
         document.addEventListener('click', function (e) {
           var stopTarget = e.target && e.target.closest ? e.target.closest('[data-speech-stop]') : null;
@@ -3570,22 +3838,12 @@
           if (!id) return;
 
           if (activeId === id && status === 'playing') {
-            status = 'paused';
-            syncButtons();
-            try { if (synth.pause) synth.pause(); } catch (err) {}
+            pauseCurrent();
             return;
           }
 
           if (activeId === id && status === 'paused') {
-            if (synth.paused && synth.resume) {
-              status = 'playing';
-              syncButtons();
-              try { synth.resume(); return; } catch (err) {}
-            }
-            token += 1;
-            var resumeToken = token;
-            try { synth.cancel(); } catch (err) {}
-            speakChunk(chunkIndex, resumeToken);
+            resumeCurrent();
             return;
           }
 
@@ -3600,9 +3858,13 @@
           activeId = id;
           chunks = nextChunks;
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           status = 'playing';
           try { synth.cancel(); } catch (err) {}
-          syncButtons();
+          notifySpeechState();
           speakChunk(0, playToken);
         });
 
@@ -3772,6 +4034,7 @@
           mapOpen = Boolean(next);
           if (mapOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
             drawer.removeAttribute('hidden');
           } else {
             drawer.setAttribute('hidden', '');
@@ -3945,6 +4208,380 @@
         selectRegion(activeId);
       }
 
+      function initAudioBriefing() {
+        var drawer = document.querySelector('[data-briefing-drawer="true"]');
+        if (!drawer || !BRIEFING_DATA) return;
+        var toggleBtn = document.querySelector('[data-briefing-drawer-toggle="true"]');
+        var toolbarBadge = document.querySelector('[data-briefing-toolbar-badge="true"]');
+        var closeBtn = drawer.querySelector('[data-briefing-drawer-close="true"]');
+        var durationEl = drawer.querySelector('[data-briefing-duration="true"]');
+        var statusEl = drawer.querySelector('[data-briefing-status="true"]');
+        var progressEl = drawer.querySelector('[data-briefing-progress="true"]');
+        var rubricEl = drawer.querySelector('[data-briefing-rubric="true"]');
+        var headlineEl = drawer.querySelector('[data-briefing-headline="true"]');
+        var prevBtn = drawer.querySelector('[data-briefing-prev="true"]');
+        var playBtn = drawer.querySelector('[data-briefing-play="true"]');
+        var nextBtn = drawer.querySelector('[data-briefing-next="true"]');
+        var stopBtn = drawer.querySelector('[data-briefing-stop="true"]');
+        var unsupportedEl = drawer.querySelector('[data-briefing-unsupported="true"]');
+        var emptyEl = drawer.querySelector('[data-briefing-empty="true"]');
+        var digestGrid = drawer.querySelector('[data-briefing-digest-grid="true"]');
+        var queueList = drawer.querySelector('[data-briefing-queue-list="true"]');
+        var tabs = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-tab]'));
+        var rateBtns = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-rate]'));
+
+        var miniBar = document.querySelector('[data-briefing-mini-bar="true"]');
+        var miniCount = document.querySelector('[data-briefing-mini-count="true"]');
+        var miniRubric = document.querySelector('[data-briefing-mini-rubric="true"]');
+        var miniHeadline = document.querySelector('[data-briefing-mini-headline="true"]');
+        var miniPlayBtn = document.querySelector('[data-briefing-mini-play="true"]');
+        var miniNextBtn = document.querySelector('[data-briefing-mini-next="true"]');
+        var miniStopBtn = document.querySelector('[data-briefing-mini-stop="true"]');
+        var miniOpenBtn = document.querySelector('[data-briefing-mini-open="true"]');
+
+        var L = BRIEFING_DATA.labels;
+        var editionById = {};
+        (BRIEFING_DATA.editionItems || []).forEach(function (it) { editionById[it.id] = it; });
+
+        var drawerOpen = false;
+        var activeMode = 'briefing';
+        var bookmarkedIds = [];
+        var rateVal = 1;
+        var speechState = SPEECH_CONTROLLER
+          ? SPEECH_CONTROLLER.getState()
+          : { activeId: null, status: 'idle', supported: false, queueActive: false, queueMode: null, queueIndex: 0, queueTotal: 0, rate: 1 };
+
+        function readSavedBookmarkIds() {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            var parsed = raw ? JSON.parse(raw) : {};
+            var list = parsed && Array.isArray(parsed[BOOKMARKS_UI.issueSlug]) ? parsed[BOOKMARKS_UI.issueSlug] : [];
+            return list.filter(function (id) { return Boolean(editionById[id]); });
+          } catch (e) {
+            return [];
+          }
+        }
+        bookmarkedIds = readSavedBookmarkIds();
+
+        function getItemsForMode(mode) {
+          if (mode === 'briefing') return BRIEFING_DATA.briefingItems || [];
+          if (mode === 'edition') return BRIEFING_DATA.editionItems || [];
+          var out = [];
+          for (var i = 0; i < bookmarkedIds.length; i++) {
+            if (editionById[bookmarkedIds[i]]) out.push(editionById[bookmarkedIds[i]]);
+          }
+          return out;
+        }
+
+        function formatApproxMinutes(items, mode, rate) {
+          if (!items.length) return '';
+          var r = rate > 0.25 ? rate : 1;
+          var mins = 1;
+          if (mode === 'briefing') {
+            var chars = 0;
+            for (var i = 0; i < items.length; i++) chars += (items[i].briefingSpeechText || '').length;
+            mins = Math.max(1, Math.round(chars / (950 * r)));
+          } else {
+            var sum = 0;
+            for (var j = 0; j < items.length; j++) sum += Math.max(1, items[j].readingMinutes || 1);
+            mins = Math.max(1, Math.round(sum / r));
+          }
+          return mins <= 1 ? L.durationOneLabel : L.durationManyTemplate.replace('__M__', String(mins));
+        }
+
+        function setBriefingOpen(next) {
+          drawerOpen = Boolean(next);
+          if (drawerOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            drawer.removeAttribute('hidden');
+          } else {
+            drawer.setAttribute('hidden', '');
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+            toggleBtn.classList.toggle('is-drawer-open', drawerOpen);
+          }
+          renderAll();
+        }
+
+        function jumpToAnchor(anchorId) {
+          setBriefingOpen(false);
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:clear-edition-filters'));
+          if (anchorId) {
+            var target = document.getElementById(anchorId.replace(/^#/, ''));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+
+        function startQueueFrom(mode, startIdx) {
+          if (!SPEECH_CONTROLLER) return;
+          var items = getItemsForMode(mode);
+          if (!items.length) return;
+          var tracks = items.map(function (it) {
+            var text = mode === 'briefing'
+              ? it.briefingSpeechText
+              : (SPEECH_CONTROLLER.extractArticleTextById(it.id) || it.headline);
+            return { id: it.id, text: text };
+          });
+          SPEECH_CONTROLLER.playQueue(tracks, startIdx, mode);
+        }
+
+        function renderQueueList(items) {
+          if (!queueList) return;
+          queueList.textContent = '';
+          var playingThisMode = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+          items.forEach(function (it, idx) {
+            var isCur = playingThisMode && speechState.queueIndex === idx && speechState.activeId === it.id;
+            var isPlaying = isCur && speechState.status === 'playing';
+            var li = document.createElement('li');
+            li.className = 'briefing-queue-row';
+            li.setAttribute('data-active-track', isCur ? 'true' : 'false');
+            var left = document.createElement('div');
+            left.className = 'briefing-queue-left';
+            var pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'briefing-item-play' + (isPlaying ? ' is-playing' : '');
+            pBtn.textContent = isPlaying ? '❚❚' : '▶';
+            pBtn.setAttribute('aria-label', (isPlaying ? L.pauseLabel : L.playFromHereLabel) + ': ' + it.headline);
+            pBtn.disabled = !speechState.supported;
+            pBtn.addEventListener('click', function () {
+              if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+              else startQueueFrom(activeMode, idx);
+            });
+            var info = document.createElement('div');
+            info.style.minWidth = '0';
+            var meta = document.createElement('div');
+            meta.className = 'briefing-card-meta';
+            meta.style.fontSize = '10px';
+            var num = document.createElement('span');
+            num.className = 'briefing-num';
+            num.textContent = String(idx + 1).padStart(2, '0');
+            var rub = document.createElement('span');
+            rub.className = 'briefing-rubric';
+            rub.textContent = it.rubricTitle;
+            var rt = document.createElement('span');
+            rt.className = 'meta-mono';
+            rt.textContent = '· ' + it.readingTimeText;
+            meta.appendChild(num);
+            meta.appendChild(rub);
+            meta.appendChild(rt);
+            var titleLink = document.createElement('a');
+            titleLink.className = 'briefing-queue-title';
+            titleLink.setAttribute('href', '#' + it.anchorId);
+            titleLink.setAttribute('data-briefing-jump-link', 'true');
+            titleLink.textContent = it.headline;
+            info.appendChild(meta);
+            info.appendChild(titleLink);
+            left.appendChild(pBtn);
+            left.appendChild(info);
+            var readLink = document.createElement('a');
+            readLink.className = 'briefing-card-read';
+            readLink.setAttribute('href', '#' + it.anchorId);
+            readLink.setAttribute('data-briefing-jump-link', 'true');
+            readLink.textContent = L.readArticleLabel + ' →';
+            li.appendChild(left);
+            li.appendChild(readLink);
+            queueList.appendChild(li);
+          });
+        }
+
+        function renderAll() {
+          var items = getItemsForMode(activeMode);
+          var isAnyQueue = speechState.queueActive && (speechState.status === 'playing' || speechState.status === 'paused');
+          var isCurModeQueue = isAnyQueue && speechState.queueMode === activeMode;
+          var activeSourceItems = isAnyQueue ? getItemsForMode(speechState.queueMode) : items;
+          var activeItem = isAnyQueue ? (activeSourceItems[speechState.queueIndex] || items[0] || null) : (items[0] || null);
+          var dispNum = isAnyQueue ? (speechState.queueIndex + 1) : (items.length ? 1 : 0);
+          var dispTotal = isAnyQueue ? speechState.queueTotal : items.length;
+
+          // Update tabs & counts
+          tabs.forEach(function (t) {
+            var m = t.getAttribute('data-briefing-tab');
+            var on = m === activeMode;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (m === 'briefing') t.textContent = L.modeBriefingTemplate.replace('__N__', String((BRIEFING_DATA.briefingItems || []).length));
+            else if (m === 'bookmarks') t.textContent = L.modeBookmarksTemplate.replace('__N__', String(bookmarkedIds.length));
+            else if (m === 'edition') t.textContent = L.modeEditionTemplate.replace('__N__', String((BRIEFING_DATA.editionItems || []).length));
+          });
+
+          if (toolbarBadge) {
+            if (isAnyQueue) {
+              toolbarBadge.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              toolbarBadge.removeAttribute('hidden');
+            } else {
+              toolbarBadge.setAttribute('hidden', '');
+            }
+          }
+          if (toggleBtn) toggleBtn.classList.toggle('is-active', isAnyQueue && !drawerOpen);
+
+          if (durationEl) {
+            var durText = formatApproxMinutes(items, activeMode, rateVal);
+            durationEl.textContent = durText;
+            if (durText) durationEl.removeAttribute('hidden');
+            else durationEl.setAttribute('hidden', '');
+          }
+          if (unsupportedEl) {
+            if (!speechState.supported) unsupportedEl.removeAttribute('hidden');
+            else unsupportedEl.setAttribute('hidden', '');
+          }
+          if (statusEl) {
+            statusEl.classList.toggle('is-playing', isAnyQueue && speechState.status === 'playing');
+            statusEl.classList.toggle('is-paused', isAnyQueue && speechState.status === 'paused');
+            statusEl.textContent = (isAnyQueue && speechState.status === 'playing')
+              ? L.playingStatusLabel
+              : ((isAnyQueue && speechState.status === 'paused') ? L.pausedStatusLabel : L.readyStatusLabel);
+          }
+          if (progressEl) {
+            progressEl.textContent = dispTotal > 0
+              ? L.trackProgressTemplate.replace('__C__', String(dispNum)).replace('__T__', String(dispTotal))
+              : '';
+          }
+          if (rubricEl) rubricEl.textContent = activeItem ? activeItem.rubricTitle : '';
+          if (headlineEl) headlineEl.textContent = activeItem ? activeItem.headline : L.emptyBookmarksHeading;
+
+          if (prevBtn) prevBtn.disabled = !isAnyQueue || speechState.queueIndex <= 0;
+          if (nextBtn) nextBtn.disabled = !isAnyQueue || speechState.queueIndex + 1 >= speechState.queueTotal;
+          if (stopBtn) {
+            if (isAnyQueue) stopBtn.removeAttribute('hidden');
+            else stopBtn.setAttribute('hidden', '');
+          }
+          if (playBtn) {
+            playBtn.disabled = !speechState.supported || !items.length;
+            if (isCurModeQueue && speechState.status === 'playing') playBtn.textContent = '❚❚ ' + L.pauseLabel;
+            else if (isCurModeQueue && speechState.status === 'paused') playBtn.textContent = '▶ ' + L.resumeLabel;
+            else playBtn.textContent = '▶ ' + (activeMode === 'briefing' ? L.playBriefingLabel : L.playQueueLabel);
+          }
+
+          rateBtns.forEach(function (rb) {
+            var v = Number(rb.getAttribute('data-briefing-rate'));
+            var on = Math.abs(v - rateVal) < 0.01;
+            rb.classList.toggle('is-active', on);
+            rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+
+          if (!items.length) {
+            if (emptyEl) emptyEl.removeAttribute('hidden');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else if (activeMode === 'briefing') {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) {
+              digestGrid.removeAttribute('hidden');
+              digestGrid.querySelectorAll('[data-briefing-item]').forEach(function (card) {
+                var idx = Number(card.getAttribute('data-briefing-item'));
+                var aid = card.getAttribute('data-article-id');
+                var isCur = isCurModeQueue && speechState.queueIndex === idx && speechState.activeId === aid;
+                var isPl = isCur && speechState.status === 'playing';
+                card.setAttribute('data-active-track', isCur ? 'true' : 'false');
+                var btn = card.querySelector('[data-briefing-play-item]');
+                if (btn) {
+                  btn.disabled = !speechState.supported;
+                  btn.classList.toggle('is-playing', isPl);
+                  btn.textContent = isPl ? ('❚❚ ' + L.pauseLabel) : ('▶ ' + L.playFromHereLabel);
+                }
+              });
+            }
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) {
+              queueList.removeAttribute('hidden');
+              renderQueueList(items);
+            }
+          }
+
+          // Collapsed Now-Playing mini strip
+          if (miniBar) {
+            if (isAnyQueue && !drawerOpen && activeItem) {
+              miniBar.removeAttribute('hidden');
+              if (miniCount) miniCount.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              if (miniRubric) miniRubric.textContent = activeItem.rubricTitle;
+              if (miniHeadline) miniHeadline.textContent = activeItem.headline;
+              if (miniPlayBtn) {
+                miniPlayBtn.textContent = speechState.status === 'playing'
+                  ? ('❚❚ ' + L.pauseLabel)
+                  : ('▶ ' + L.resumeLabel);
+              }
+              if (miniNextBtn) miniNextBtn.disabled = speechState.queueIndex + 1 >= speechState.queueTotal;
+            } else {
+              miniBar.setAttribute('hidden', '');
+            }
+          }
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { setBriefingOpen(!drawerOpen); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setBriefingOpen(false); });
+        if (miniOpenBtn) miniOpenBtn.addEventListener('click', function () { setBriefingOpen(true); });
+        window.addEventListener('thailand-aktuell:close-briefing-drawer', function () { setBriefingOpen(false); });
+        window.addEventListener('thailand-aktuell:bookmarks-updated', function (ev) {
+          bookmarkedIds = (ev && Array.isArray(ev.detail)) ? ev.detail.slice() : readSavedBookmarkIds();
+          renderAll();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drawerOpen) setBriefingOpen(false);
+        });
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            activeMode = t.getAttribute('data-briefing-tab') || 'briefing';
+            renderAll();
+          });
+        });
+
+        rateBtns.forEach(function (rb) {
+          rb.addEventListener('click', function () {
+            rateVal = Number(rb.getAttribute('data-briefing-rate')) || 1;
+            if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.setRate(rateVal);
+            else renderAll();
+          });
+        });
+
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            var isCurModeQueue = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+            if (isCurModeQueue && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom(activeMode, 0);
+          });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.prevTrack(); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (stopBtn) stopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+        if (miniPlayBtn) miniPlayBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause(); });
+        if (miniNextBtn) miniNextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (miniStopBtn) miniStopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+
+        drawer.addEventListener('click', function (e) {
+          var playItemBtn = e.target && e.target.closest ? e.target.closest('[data-briefing-play-item]') : null;
+          if (playItemBtn) {
+            var idx = Number(playItemBtn.getAttribute('data-briefing-play-item'));
+            var card = playItemBtn.closest('[data-briefing-item]');
+            var aid = card ? card.getAttribute('data-article-id') : '';
+            var isCur = speechState.queueActive && speechState.queueMode === 'briefing' && speechState.queueIndex === idx && speechState.activeId === aid;
+            if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom('briefing', idx);
+            return;
+          }
+          var jumpLink = e.target && e.target.closest ? e.target.closest('[data-briefing-jump-link="true"]') : null;
+          if (jumpLink) {
+            e.preventDefault();
+            jumpToAnchor(jumpLink.getAttribute('href') || '');
+          }
+        });
+
+        if (SPEECH_CONTROLLER) {
+          SPEECH_CONTROLLER.subscribe(function (nextState) {
+            speechState = nextState;
+            rateVal = nextState.rate || rateVal;
+            renderAll();
+          });
+        } else {
+          renderAll();
+        }
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -3953,6 +4590,7 @@
       initArticleShareCopy();
       initFloatingQuickNav();
       initArticleSpeech();
+      initAudioBriefing();
       initReadingPreferences();
       initBahtConverter();
       initThailandMap();

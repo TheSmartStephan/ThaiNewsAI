@@ -41,6 +41,15 @@ import {
   buildEditionJsonLd,
 } from './articleSeo';
 import {
+  BRIEFING_PLAYBACK_RATES,
+  BRIEFING_UI_LABELS,
+  buildAllEditionAudioItems,
+  buildAudioQueueForMode,
+  buildDailyBriefingItems,
+  estimateQueueMinutes,
+  getSpeechTextForQueueMode,
+} from './audioBriefing';
+import {
   BOOKMARK_UI_LABELS,
   getIssueBookmarks,
   loadBookmarksForIssue,
@@ -1661,5 +1670,191 @@ test('interactive Thailand map renders accurate regions, pins, weather, and head
     }
   }
 });
+
+test('25. 60-Second Daily Briefing & continuous audio queue work across app logic, speech controller, and all 7 static HTML editions', () => {
+  const rootDir = process.cwd();
+
+  // 1. Briefing & queue builders across all 7 languages
+  assert.deepEqual([...BRIEFING_PLAYBACK_RATES], [0.85, 1, 1.15, 1.3]);
+  for (const lang of LANGUAGES) {
+    const edition = EDITIONS[lang.code];
+    const labels = BRIEFING_UI_LABELS[lang.code];
+    assert.ok(labels.drawerHeading.length > 0, `${lang.code}: Missing briefing drawerHeading`);
+    assert.ok(labels.toolbarButtonLabel.length > 0, `${lang.code}: Missing briefing toolbarButtonLabel`);
+
+    const briefingItems = buildDailyBriefingItems(edition);
+    assert.equal(briefingItems.length, 8, `${lang.code}: Briefing must include 1 lead story per rubric (8 total)`);
+    for (const item of briefingItems) {
+      assert.ok(item.id.length > 0);
+      assert.ok(item.anchorId.length > 0);
+      assert.ok(item.headline.length > 5);
+      assert.ok(item.summary.length > 10);
+      assert.ok(item.briefingSpeechText.includes(item.rubricTitle));
+      assert.ok(item.fullSpeechText.includes(item.headline));
+      assert.equal(getSpeechTextForQueueMode(item, 'briefing'), item.briefingSpeechText);
+      assert.equal(getSpeechTextForQueueMode(item, 'edition'), item.fullSpeechText);
+    }
+
+    const allItems = buildAllEditionAudioItems(edition);
+    assert.equal(allItems.length, 40, `${lang.code}: Full edition queue should include all 40 articles`);
+
+    const briefingQueue = buildAudioQueueForMode(edition, 'briefing', []);
+    assert.equal(briefingQueue.length, 8);
+    assert.ok(estimateQueueMinutes(briefingQueue, 'briefing') >= 1);
+
+    const emptyBookmarkQueue = buildAudioQueueForMode(edition, 'bookmarks', []);
+    assert.equal(emptyBookmarkQueue.length, 0);
+
+    const pickedIds = [allItems[12].id, allItems[3].id, 'non-existent-id'];
+    const bookmarkQueue = buildAudioQueueForMode(edition, 'bookmarks', pickedIds);
+    assert.equal(bookmarkQueue.length, 2, `${lang.code}: Bookmark queue preserves existing saved articles`);
+    assert.equal(bookmarkQueue[0].id, pickedIds[0]);
+    assert.equal(bookmarkQueue[1].id, pickedIds[1]);
+
+    const editionQueue = buildAudioQueueForMode(edition, 'edition', []);
+    assert.equal(editionQueue.length, 40);
+    assert.ok(estimateQueueMinutes(editionQueue, 'edition') > estimateQueueMinutes(briefingQueue, 'briefing'));
+  }
+
+  // 2. Speech controller continuous queue playback, auto-advance, next/prev, rate, and single-article handoff
+  const spoken: SpeechSynthesisUtteranceLike[] = [];
+  let cancelCount = 0;
+  let pauseCount = 0;
+  let resumeCount = 0;
+  const fakeSynth: SpeechSynthesisLike = {
+    speaking: false,
+    paused: false,
+    getVoices: () => [{ lang: 'de-DE', name: 'Google Deutsch', localService: true }],
+    speak(utterance) {
+      spoken.push(utterance);
+      fakeSynth.speaking = true;
+      fakeSynth.paused = false;
+    },
+    cancel() {
+      cancelCount += 1;
+      fakeSynth.speaking = false;
+      fakeSynth.paused = false;
+    },
+    pause() {
+      pauseCount += 1;
+      fakeSynth.paused = true;
+    },
+    resume() {
+      resumeCount += 1;
+      fakeSynth.paused = false;
+    },
+  };
+  const createUtterance = (text: string): SpeechSynthesisUtteranceLike => ({
+    text,
+    lang: '',
+    rate: 1,
+    pitch: 1,
+    voice: null,
+    onend: null,
+    onerror: null,
+  });
+
+  const controller = createArticleSpeechController({
+    getSynthesis: () => fakeSynth,
+    createUtterance,
+  });
+
+  const sampleTracks = [
+    { id: 'track-1', text: 'Erste Meldung aus Bangkok.' },
+    { id: 'track-2', text: 'Zweite Meldung aus Phuket.' },
+    { id: 'track-3', text: 'Dritte Meldung aus Chiang Mai.' },
+  ];
+
+  controller.playQueue(sampleTracks, 0, 'de', 'briefing');
+  assert.equal(controller.getState().queueActive, true);
+  assert.equal(controller.getState().queueMode, 'briefing');
+  assert.equal(controller.getState().queueIndex, 0);
+  assert.equal(controller.getState().queueTotal, 3);
+  assert.equal(controller.getState().activeArticleId, 'track-1');
+  assert.equal(controller.getState().status, 'playing');
+  assert.equal(spoken.length, 1);
+
+  // Auto-advance from track 1 to track 2 when final chunk finishes
+  spoken[0].onend?.();
+  assert.equal(controller.getState().queueIndex, 1);
+  assert.equal(controller.getState().activeArticleId, 'track-2');
+  assert.equal(controller.getState().status, 'playing');
+  assert.equal(spoken.length, 2);
+
+  // Explicit nextTrack -> track 3, then prevTrack -> track 2
+  controller.nextTrack();
+  assert.equal(controller.getState().queueIndex, 2);
+  assert.equal(controller.getState().activeArticleId, 'track-3');
+  controller.prevTrack();
+  assert.equal(controller.getState().queueIndex, 1);
+  assert.equal(controller.getState().activeArticleId, 'track-2');
+
+  // Playback speed change applies immediately to restarted utterance
+  controller.setRate(1.3);
+  assert.equal(controller.getState().rate, 1.3);
+  assert.equal(spoken[spoken.length - 1].rate, 1.3);
+
+  // Pause & resume via togglePlayPause
+  controller.togglePlayPause();
+  assert.equal(controller.getState().status, 'paused');
+  assert.equal(pauseCount, 1);
+  controller.togglePlayPause();
+  assert.equal(controller.getState().status, 'playing');
+  assert.equal(resumeCount, 1);
+
+  // Advance to last track and complete queue -> cleanly returns to idle
+  controller.nextTrack();
+  assert.equal(controller.getState().queueIndex, 2);
+  spoken[spoken.length - 1].onend?.();
+  assert.equal(controller.getState().status, 'idle');
+  assert.equal(controller.getState().queueActive, false);
+  assert.equal(controller.getState().activeArticleId, null);
+  assert.equal(controller.getState().rate, 1.3);
+
+  // Single-article playback exits active queue while preserving rate
+  controller.playQueue(sampleTracks, 0, 'de', 'edition');
+  assert.equal(controller.getState().queueActive, true);
+  controller.toggleArticle('solo-article', 'Einzelner Artikel im Direktmodus.', 'de');
+  assert.equal(controller.getState().queueActive, false);
+  assert.equal(controller.getState().activeArticleId, 'solo-article');
+  assert.equal(controller.getState().rate, 1.3);
+  assert.ok(cancelCount >= 3);
+
+  // 3. Parity check across all 7 static HTML editions
+  for (const lang of LANGUAGES) {
+    const labels = BRIEFING_UI_LABELS[lang.code];
+    const html = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-9/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.match(html, /data-briefing-drawer-toggle="true"/, `${lang.code}: Missing briefing toolbar toggle`);
+    assert.match(html, /data-briefing-drawer="true"/, `${lang.code}: Missing briefing drawer`);
+    assert.match(html, /data-briefing-mini-bar="true"/, `${lang.code}: Missing collapsed Now-Playing mini-bar`);
+    assert.equal(
+      (html.match(/data-briefing-item="/g) ?? []).length,
+      8,
+      `${lang.code}: Static HTML should render 8 briefing digest items`
+    );
+    assert.equal(
+      (html.match(/data-briefing-tab="/g) ?? []).length,
+      3,
+      `${lang.code}: Static HTML should render 3 queue mode tabs`
+    );
+    assert.equal(
+      (html.match(/data-briefing-rate="/g) ?? []).length,
+      4,
+      `${lang.code}: Static HTML should render 4 playback speed buttons`
+    );
+    const escapedHeading = labels.drawerHeading.replace(/&/g, '&amp;');
+    assert.ok(html.includes(escapedHeading), `${lang.code}: Missing localized briefing drawerHeading`);
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(
+        () => new vm.Script(m[1]),
+        `${lang.code}: Inline script syntax error after adding Audio Briefing`
+      );
+    }
+  }
+});
+
 
 

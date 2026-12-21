@@ -50,6 +50,14 @@ import {
   type ReadingTheme,
 } from './utils/readingExperience';
 import {
+  buildAllEditionAudioItems,
+  buildAudioQueueForMode,
+  buildDailyBriefingItems,
+  getSpeechTextForQueueMode,
+  type BriefingPlaybackRate,
+  type BriefingQueueMode,
+} from './utils/audioBriefing';
+import {
   createArticleSpeechController,
   type ArticleSpeechController,
   type ArticleSpeechState,
@@ -81,6 +89,8 @@ export default function App() {
   );
   const [bookmarksOnly, setBookmarksOnly] = useState<boolean>(false);
   const [mapDrawerOpen, setMapDrawerOpen] = useState<boolean>(false);
+  const [briefingDrawerOpen, setBriefingDrawerOpen] = useState<boolean>(false);
+  const [briefingMode, setBriefingMode] = useState<BriefingQueueMode>('briefing');
   const [readingPrefs, setReadingPrefs] = useState<ReadingPreferences>(() => loadReadingPrefs());
   const speechControllerRef = useRef<ArticleSpeechController | null>(null);
   const [speechState, setSpeechState] = useState<ArticleSpeechState>(() => ({
@@ -92,6 +102,11 @@ export default function App() {
       typeof window !== 'undefined' &&
       'speechSynthesis' in window &&
       typeof window.SpeechSynthesisUtterance !== 'undefined',
+    queueActive: false,
+    queueMode: null,
+    queueIndex: 0,
+    queueTotal: 0,
+    rate: 1,
   }));
 
   useEffect(() => {
@@ -111,6 +126,32 @@ export default function App() {
 
   function handleStopArticleSpeech() {
     speechControllerRef.current?.stop();
+  }
+
+  function handlePlayQueueFromIndex(mode: BriefingQueueMode, startIndex: number) {
+    const items = buildAudioQueueForMode(edition, mode, bookmarkedIds);
+    if (items.length === 0) return;
+    const tracks = items.map((item) => ({
+      id: item.id,
+      text: getSpeechTextForQueueMode(item, mode),
+    }));
+    speechControllerRef.current?.playQueue(tracks, startIndex, activeLang, mode, speechState.rate);
+  }
+
+  function handleToggleQueuePlayPause() {
+    speechControllerRef.current?.togglePlayPause();
+  }
+
+  function handlePrevQueueTrack() {
+    speechControllerRef.current?.prevTrack();
+  }
+
+  function handleNextQueueTrack() {
+    speechControllerRef.current?.nextTrack();
+  }
+
+  function handleChangeSpeechRate(rate: BriefingPlaybackRate) {
+    speechControllerRef.current?.setRate(rate);
   }
 
   useEffect(() => {
@@ -149,6 +190,12 @@ export default function App() {
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const archiveLabels = ARCHIVE_LABELS[activeLang];
   const mapRegions = useMemo(() => buildThailandMapRegions(edition), [edition]);
+  const briefingItems = useMemo(() => buildDailyBriefingItems(edition), [edition]);
+  const editionAudioItems = useMemo(() => buildAllEditionAudioItems(edition), [edition]);
+  const bookmarkAudioItems = useMemo(
+    () => buildAudioQueueForMode(edition, 'bookmarks', bookmarkedIds),
+    [edition, bookmarkedIds]
+  );
 
   function handleJumpFromMap(anchorId: string) {
     if (editionSearchQuery.trim() || bookmarksOnly) {
@@ -576,7 +623,10 @@ export default function App() {
           uploadedPhotoCount={Object.keys(sharedImages).length}
           isLiveReadOnly={isLiveReadOnly}
           mapOpen={mapDrawerOpen}
-          onToggleMap={() => setMapDrawerOpen((prev) => !prev)}
+          onToggleMap={() => {
+            setBriefingDrawerOpen(false);
+            setMapDrawerOpen((prev) => !prev);
+          }}
           onPrintPdf={handlePrintPdf}
           onExportCurrentHtml={handleExportCurrentHtml}
           onExportWebZip={handleExportWebZip}
@@ -599,7 +649,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Full-Text Live Search, Interactive Thailand Map, Reading List & Comfort Controls */}
+        {/* Full-Text Live Search, 60-Sec Briefing, Interactive Thailand Map, Reading List & Comfort Controls */}
         <EditionSearchBar
           activeLang={activeLang}
           query={editionSearchQuery}
@@ -616,8 +666,29 @@ export default function App() {
           onClearBookmarks={handleClearBookmarks}
           mapRegions={mapRegions}
           mapOpen={mapDrawerOpen}
-          onToggleMap={() => setMapDrawerOpen((prev) => !prev)}
+          onToggleMap={() => {
+            setBriefingDrawerOpen(false);
+            setMapDrawerOpen((prev) => !prev);
+          }}
           onCloseMap={() => setMapDrawerOpen(false)}
+          briefingOpen={briefingDrawerOpen}
+          briefingMode={briefingMode}
+          briefingItems={briefingItems}
+          bookmarkAudioItems={bookmarkAudioItems}
+          editionAudioItems={editionAudioItems}
+          speechState={speechState}
+          onToggleBriefing={() => {
+            setMapDrawerOpen(false);
+            setBriefingDrawerOpen((prev) => !prev);
+          }}
+          onCloseBriefing={() => setBriefingDrawerOpen(false)}
+          onChangeBriefingMode={setBriefingMode}
+          onPlayQueueFromIndex={handlePlayQueueFromIndex}
+          onToggleQueuePlayPause={handleToggleQueuePlayPause}
+          onPrevQueueTrack={handlePrevQueueTrack}
+          onNextQueueTrack={handleNextQueueTrack}
+          onStopSpeech={handleStopArticleSpeech}
+          onChangeSpeechRate={handleChangeSpeechRate}
           onJumpToAnchor={handleJumpFromMap}
         />
 

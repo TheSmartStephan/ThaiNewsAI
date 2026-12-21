@@ -8,6 +8,16 @@ export interface ArticleSpeechState {
   chunkIndex: number;
   totalChunks: number;
   supported: boolean;
+  queueActive: boolean;
+  queueMode: 'briefing' | 'bookmarks' | 'edition' | null;
+  queueIndex: number;
+  queueTotal: number;
+  rate: number;
+}
+
+export interface SpeechQueueTrack {
+  id: string;
+  text: string;
 }
 
 export interface SpeechUiLabels {
@@ -263,13 +273,25 @@ export interface ArticleSpeechController {
   getState: () => ArticleSpeechState;
   subscribe: (listener: (state: ArticleSpeechState) => void) => () => void;
   toggleArticle: (articleId: string, text: string, lang: LangCode) => void;
+  playQueue: (
+    tracks: readonly SpeechQueueTrack[],
+    startIndex: number,
+    lang: LangCode,
+    mode: 'briefing' | 'bookmarks' | 'edition',
+    rate?: number
+  ) => void;
+  togglePlayPause: () => void;
+  nextTrack: () => void;
+  prevTrack: () => void;
+  setRate: (rate: number) => void;
   stop: () => void;
   dispose: () => void;
 }
 
 /**
- * Creates a single-active-article Web Speech API playback controller with chunk chaining,
- * reliable Play/Pause/Resume (including fallback when native pause is unsupported), and Stop.
+ * Creates a Web Speech API playback controller supporting both single-article narration
+ * and continuous multi-article audio queues (60-Second Briefing, Reading List, Full Edition),
+ * with sentence chunk chaining, playback speed control, and reliable Play/Pause/Resume/Skip/Stop.
  */
 export function createArticleSpeechController(options?: {
   getSynthesis?: () => SpeechSynthesisLike | null;
@@ -292,6 +314,7 @@ export function createArticleSpeechController(options?: {
   const listeners = new Set<(state: ArticleSpeechState) => void>();
   let sessionToken = 0;
   let chunks: string[] = [];
+  let queueTracks: SpeechQueueTrack[] = [];
   let activeLang: LangCode = 'de';
   let state: ArticleSpeechState = {
     activeArticleId: null,
@@ -299,6 +322,11 @@ export function createArticleSpeechController(options?: {
     chunkIndex: 0,
     totalChunks: 0,
     supported: Boolean(getSynthesis()),
+    queueActive: false,
+    queueMode: null,
+    queueIndex: 0,
+    queueTotal: 0,
+    rate: 1,
   };
 
   function emit(next: Partial<ArticleSpeechState>) {
@@ -308,13 +336,59 @@ export function createArticleSpeechController(options?: {
     }
   }
 
+  function resetToIdle() {
+    chunks = [];
+    queueTracks = [];
+    emit({
+      activeArticleId: null,
+      status: 'idle',
+      chunkIndex: 0,
+      totalChunks: 0,
+      queueActive: false,
+      queueMode: null,
+      queueIndex: 0,
+      queueTotal: 0,
+    });
+  }
+
+  function startQueueTrackAt(trackIndex: number, token: number) {
+    const synth = getSynthesis();
+    if (!synth || token !== sessionToken) return;
+
+    while (trackIndex < queueTracks.length) {
+      const candidate = queueTracks[trackIndex];
+      const nextChunks = splitSpeechChunks(candidate.text);
+      if (nextChunks.length > 0) {
+        chunks = nextChunks;
+        emit({
+          activeArticleId: candidate.id,
+          status: 'playing',
+          chunkIndex: 0,
+          totalChunks: nextChunks.length,
+          queueActive: true,
+          queueIndex: trackIndex,
+          queueTotal: queueTracks.length,
+          supported: true,
+        });
+        speakChunkAt(0, token);
+        return;
+      }
+      trackIndex += 1;
+    }
+
+    resetToIdle();
+  }
+
   function speakChunkAt(index: number, token: number) {
     const synth = getSynthesis();
     if (!synth || token !== sessionToken) return;
 
     if (index >= chunks.length) {
-      chunks = [];
-      emit({ activeArticleId: null, status: 'idle', chunkIndex: 0, totalChunks: 0 });
+      if (state.queueActive && state.queueIndex + 1 < queueTracks.length) {
+        startQueueTrackAt(state.queueIndex + 1, token);
+        return;
+      }
+      resetToIdle();
       return;
     }
 
@@ -322,7 +396,7 @@ export function createArticleSpeechController(options?: {
 
     const utterance = createUtterance(chunks[index]);
     utterance.lang = SPEECH_LANG_TAGS[activeLang];
-    utterance.rate = 1;
+    utterance.rate = state.rate;
     utterance.pitch = 1;
     try {
       const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
@@ -342,8 +416,7 @@ export function createArticleSpeechController(options?: {
       if (token !== sessionToken) return;
       // Only reset if this utterance was actively playing (not cancelled for pause/stop)
       if (state.status === 'playing') {
-        chunks = [];
-        emit({ activeArticleId: null, status: 'idle', chunkIndex: 0, totalChunks: 0 });
+        resetToIdle();
       }
     };
 
@@ -353,6 +426,7 @@ export function createArticleSpeechController(options?: {
   function stop() {
     sessionToken += 1;
     chunks = [];
+    queueTracks = [];
     const synth = getSynthesis();
     if (synth) {
       try {
@@ -361,8 +435,50 @@ export function createArticleSpeechController(options?: {
         // Ignore cancel errors
       }
     }
-    if (state.activeArticleId !== null || state.status !== 'idle') {
-      emit({ activeArticleId: null, status: 'idle', chunkIndex: 0, totalChunks: 0 });
+    if (state.activeArticleId !== null || state.status !== 'idle' || state.queueActive) {
+      resetToIdle();
+    }
+  }
+
+  function pauseCurrent() {
+    const synth = getSynthesis();
+    emit({ status: 'paused' });
+    try {
+      if (synth && typeof synth.pause === 'function') {
+        synth.pause();
+      }
+    } catch {
+      // Fallback handled on resume
+    }
+  }
+
+  function resumeCurrent() {
+    const synth = getSynthesis();
+    if (!synth) return;
+    if (synth.paused && typeof synth.resume === 'function') {
+      emit({ status: 'playing' });
+      try {
+        synth.resume();
+        return;
+      } catch {
+        // Fall through to chunk replay
+      }
+    }
+    sessionToken += 1;
+    const token = sessionToken;
+    try {
+      synth.cancel();
+    } catch {
+      // Ignore
+    }
+    speakChunkAt(state.chunkIndex, token);
+  }
+
+  function togglePlayPause() {
+    if (state.status === 'playing') {
+      pauseCurrent();
+    } else if (state.status === 'paused') {
+      resumeCurrent();
     }
   }
 
@@ -373,49 +489,26 @@ export function createArticleSpeechController(options?: {
       return;
     }
 
-    // Same article currently playing -> pause
+    // Same article currently playing (in single-article or queue mode) -> pause
     if (state.activeArticleId === articleId && state.status === 'playing') {
-      emit({ status: 'paused' });
-      try {
-        if (typeof synth.pause === 'function') {
-          synth.pause();
-        }
-      } catch {
-        // Fallback handled on resume
-      }
+      pauseCurrent();
       return;
     }
 
     // Same article currently paused -> resume
     if (state.activeArticleId === articleId && state.status === 'paused') {
-      if (synth.paused && typeof synth.resume === 'function') {
-        emit({ status: 'playing' });
-        try {
-          synth.resume();
-          return;
-        } catch {
-          // Fall through to chunk replay
-        }
-      }
-      // Reliable fallback when native synth.pause() is unsupported or lost queue
-      sessionToken += 1;
-      const token = sessionToken;
-      try {
-        synth.cancel();
-      } catch {
-        // Ignore
-      }
-      speakChunkAt(state.chunkIndex, token);
+      resumeCurrent();
       return;
     }
 
-    // New article (or idle) -> stop any previous speech and start fresh
+    // New article (or idle) -> exit queue mode and start fresh single-article playback
     const nextChunks = splitSpeechChunks(text);
     if (nextChunks.length === 0) return;
 
     sessionToken += 1;
     const token = sessionToken;
     chunks = nextChunks;
+    queueTracks = [];
     activeLang = lang;
 
     try {
@@ -429,9 +522,105 @@ export function createArticleSpeechController(options?: {
       status: 'playing',
       chunkIndex: 0,
       totalChunks: nextChunks.length,
+      queueActive: false,
+      queueMode: null,
+      queueIndex: 0,
+      queueTotal: 0,
       supported: true,
     });
     speakChunkAt(0, token);
+  }
+
+  function playQueue(
+    tracks: readonly SpeechQueueTrack[],
+    startIndex: number,
+    lang: LangCode,
+    mode: 'briefing' | 'bookmarks' | 'edition',
+    rate?: number
+  ) {
+    const synth = getSynthesis();
+    if (!synth) {
+      emit({ supported: false });
+      return;
+    }
+
+    const validTracks = tracks.filter((t) => t.id && t.text.trim().length > 0);
+    if (validTracks.length === 0) {
+      stop();
+      return;
+    }
+
+    const clampedStart = Math.max(0, Math.min(startIndex, validTracks.length - 1));
+    const nextRate = typeof rate === 'number' && rate >= 0.5 && rate <= 2 ? rate : state.rate;
+
+    sessionToken += 1;
+    const token = sessionToken;
+    queueTracks = [...validTracks];
+    activeLang = lang;
+
+    try {
+      synth.cancel();
+    } catch {
+      // Ignore
+    }
+
+    emit({
+      queueActive: true,
+      queueMode: mode,
+      queueIndex: clampedStart,
+      queueTotal: queueTracks.length,
+      rate: nextRate,
+      supported: true,
+    });
+    startQueueTrackAt(clampedStart, token);
+  }
+
+  function nextTrack() {
+    if (!state.queueActive || queueTracks.length === 0) return;
+    if (state.queueIndex + 1 >= queueTracks.length) {
+      stop();
+      return;
+    }
+    const synth = getSynthesis();
+    sessionToken += 1;
+    const token = sessionToken;
+    try {
+      synth?.cancel();
+    } catch {
+      // Ignore
+    }
+    startQueueTrackAt(state.queueIndex + 1, token);
+  }
+
+  function prevTrack() {
+    if (!state.queueActive || queueTracks.length === 0) return;
+    const targetIdx = state.queueIndex > 0 ? state.queueIndex - 1 : 0;
+    const synth = getSynthesis();
+    sessionToken += 1;
+    const token = sessionToken;
+    try {
+      synth?.cancel();
+    } catch {
+      // Ignore
+    }
+    startQueueTrackAt(targetIdx, token);
+  }
+
+  function setRate(nextRate: number) {
+    const clamped = Math.max(0.5, Math.min(2, Number(nextRate) || 1));
+    emit({ rate: clamped });
+    // If currently playing, immediately apply the new rate from the current chunk
+    if (state.status === 'playing' && chunks.length > 0) {
+      const synth = getSynthesis();
+      sessionToken += 1;
+      const token = sessionToken;
+      try {
+        synth?.cancel();
+      } catch {
+        // Ignore
+      }
+      speakChunkAt(state.chunkIndex, token);
+    }
   }
 
   const handleBeforeUnload = () => {
@@ -451,6 +640,11 @@ export function createArticleSpeechController(options?: {
       };
     },
     toggleArticle,
+    playQueue,
+    togglePlayPause,
+    nextTrack,
+    prevTrack,
+    setRate,
     stop,
     dispose: () => {
       stop();

@@ -1,6 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, BookOpen, Clock, Filter, MapPin, Moon, Search, Sun, Trash2, X } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  Clock,
+  Filter,
+  Headphones,
+  MapPin,
+  Moon,
+  Pause,
+  Play,
+  Search,
+  SkipForward,
+  Square,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { LangCode } from '../data/types';
+import {
+  BRIEFING_UI_LABELS,
+  type BriefingItem,
+  type BriefingPlaybackRate,
+  type BriefingQueueMode,
+} from '../utils/audioBriefing';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
 import { READER_UI_LABELS } from '../utils/readerTools';
 import {
@@ -10,7 +32,9 @@ import {
   type ReadingPreferences,
   type ReadingTheme,
 } from '../utils/readingExperience';
+import type { ArticleSpeechState } from '../utils/speechReader';
 import { THAILAND_MAP_UI_LABELS, type ThailandMapRegionSummary } from '../utils/thailandMap';
+import { AudioBriefingDrawer } from './AudioBriefingDrawer';
 import { ThailandMapDrawer } from './ThailandMapDrawer';
 
 export interface BookmarkedArticleItem {
@@ -39,6 +63,21 @@ interface EditionSearchBarProps {
   mapOpen: boolean;
   onToggleMap: () => void;
   onCloseMap: () => void;
+  briefingOpen: boolean;
+  briefingMode: BriefingQueueMode;
+  briefingItems: BriefingItem[];
+  bookmarkAudioItems: BriefingItem[];
+  editionAudioItems: BriefingItem[];
+  speechState: ArticleSpeechState;
+  onToggleBriefing: () => void;
+  onCloseBriefing: () => void;
+  onChangeBriefingMode: (mode: BriefingQueueMode) => void;
+  onPlayQueueFromIndex: (mode: BriefingQueueMode, startIndex: number) => void;
+  onToggleQueuePlayPause: () => void;
+  onPrevQueueTrack: () => void;
+  onNextQueueTrack: () => void;
+  onStopSpeech: () => void;
+  onChangeSpeechRate: (rate: BriefingPlaybackRate) => void;
   onJumpToAnchor?: (anchorId: string) => void;
 }
 
@@ -71,6 +110,21 @@ export function EditionSearchBar({
   mapOpen,
   onToggleMap,
   onCloseMap,
+  briefingOpen,
+  briefingMode,
+  briefingItems,
+  bookmarkAudioItems,
+  editionAudioItems,
+  speechState,
+  onToggleBriefing,
+  onCloseBriefing,
+  onChangeBriefingMode,
+  onPlayQueueFromIndex,
+  onToggleQueuePlayPause,
+  onPrevQueueTrack,
+  onNextQueueTrack,
+  onStopSpeech,
+  onChangeSpeechRate,
   onJumpToAnchor,
 }: EditionSearchBarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -78,16 +132,27 @@ export function EditionSearchBar({
   const prefsLabels = READING_PREFS_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const mapLabels = THAILAND_MAP_UI_LABELS[activeLang];
+  const briefingLabels = BRIEFING_UI_LABELS[activeLang];
   const isFiltering = query.trim().length > 0 || bookmarksOnly;
   const isMinFont = readingPrefs.fontSize === READING_FONT_SIZES[0];
   const isMaxFont = readingPrefs.fontSize === READING_FONT_SIZES[READING_FONT_SIZES.length - 1];
   const savedCount = bookmarkedArticles.length;
+  const isQueueActive =
+    speechState.queueActive && (speechState.status === 'playing' || speechState.status === 'paused');
+
+  const activeQueueItem: BriefingItem | null = isQueueActive
+    ? (speechState.queueMode === 'briefing'
+        ? briefingItems
+        : speechState.queueMode === 'bookmarks'
+          ? bookmarkAudioItems
+          : editionAudioItems)[speechState.queueIndex] ?? null
+    : null;
 
   useEffect(() => {
-    if (mapOpen) {
+    if (mapOpen || briefingOpen) {
       setDrawerOpen(false);
     }
-  }, [mapOpen]);
+  }, [mapOpen, briefingOpen]);
 
   return (
     <div className="no-print mb-5">
@@ -144,11 +209,43 @@ export function EditionSearchBar({
             |
           </span>
 
+          {/* 60-Second Briefing & Audio Queue Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              if (mapOpen) onCloseMap();
+              onToggleBriefing();
+            }}
+            aria-expanded={briefingOpen}
+            aria-controls="audio-briefing-drawer"
+            data-testid="briefing-drawer-toggle"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-sans font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              briefingOpen
+                ? 'border-[#161412] bg-[#161412] text-[#F8F5EE]'
+                : isQueueActive
+                  ? 'border-[#8B1E24] bg-[#8B1E24] text-[#F8F5EE]'
+                  : 'border-[#CBC4B6] bg-[#F8F5EE] text-[#161412] hover:bg-[#EFECE3]'
+            }`}
+          >
+            <Headphones
+              className={`w-3 h-3 shrink-0 ${briefingOpen || isQueueActive ? '' : 'text-[#8B1E24]'}`}
+              aria-hidden="true"
+            />
+            <span>{briefingLabels.toolbarButtonLabel}</span>
+            {isQueueActive && (
+              <span className="font-mono text-[10px] leading-none">
+                {speechState.queueIndex + 1}/{speechState.queueTotal}
+              </span>
+            )}
+          </button>
+
           {/* Interactive Thailand Map Toggle */}
           <button
             type="button"
             onClick={() => {
               setDrawerOpen(false);
+              if (briefingOpen) onCloseBriefing();
               onToggleMap();
             }}
             aria-expanded={mapOpen}
@@ -169,8 +266,9 @@ export function EditionSearchBar({
             <button
               type="button"
               onClick={() => {
-                if (!drawerOpen && mapOpen) {
-                  onCloseMap();
+                if (!drawerOpen) {
+                  if (mapOpen) onCloseMap();
+                  if (briefingOpen) onCloseBriefing();
                 }
                 setDrawerOpen((prev) => !prev);
               }}
@@ -406,6 +504,103 @@ export function EditionSearchBar({
             </ul>
           )}
         </section>
+      )}
+
+      {/* Compact Collapsed Now-Playing Strip (visible only while audio queue plays & drawer is closed) */}
+      {isQueueActive && !briefingOpen && activeQueueItem && (
+        <div
+          data-testid="briefing-mini-bar"
+          role="region"
+          aria-label={briefingLabels.nowPlayingLabel}
+          className="border-x border-b border-[#CBC4B6] bg-[#161412] text-[#F8F5EE] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="min-w-0 flex items-center gap-2 text-xs font-sans">
+            <Headphones className="w-3.5 h-3.5 text-[#D8B48A] shrink-0" aria-hidden="true" />
+            <span className="font-mono text-[11px] text-[#D8B48A] whitespace-nowrap">
+              {speechState.queueIndex + 1}/{speechState.queueTotal}
+            </span>
+            <span className="font-semibold uppercase tracking-[0.08em] text-[10px] text-[#CBC4B6] hidden sm:inline whitespace-nowrap">
+              {activeQueueItem.rubricTitle}
+            </span>
+            <span className="truncate font-serif text-xs sm:text-[13px] text-[#F8F5EE]">
+              {activeQueueItem.headline}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleQueuePlayPause}
+              aria-label={
+                speechState.status === 'playing'
+                  ? briefingLabels.pauseLabel
+                  : briefingLabels.resumeLabel
+              }
+              data-testid="briefing-mini-play-pause"
+              className="inline-flex items-center gap-1 px-2 py-1 border border-[#8B1E24] bg-[#8B1E24] text-[#F8F5EE] hover:bg-[#6E161B] text-[11px] font-sans font-semibold cursor-pointer"
+            >
+              {speechState.status === 'playing' ? (
+                <Pause className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <Play className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>
+                {speechState.status === 'playing'
+                  ? briefingLabels.pauseLabel
+                  : briefingLabels.resumeLabel}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onNextQueueTrack}
+              disabled={speechState.queueIndex + 1 >= speechState.queueTotal}
+              aria-label={briefingLabels.nextTrackLabel}
+              className="p-1 border border-[#474139] text-[#F8F5EE] hover:border-[#D8B48A] disabled:opacity-40 cursor-pointer"
+            >
+              <SkipForward className="w-3 h-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onStopSpeech}
+              aria-label={briefingLabels.stopLabel}
+              className="p-1 border border-[#474139] text-[#CBC4B6] hover:text-white cursor-pointer"
+            >
+              <Square className="w-3 h-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                if (mapOpen) onCloseMap();
+                onToggleBriefing();
+              }}
+              className="px-2 py-1 border border-[#474139] text-[11px] font-sans font-semibold text-[#F8F5EE] hover:border-[#D8B48A] cursor-pointer"
+            >
+              {briefingLabels.openDrawerLabel}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible 60-Second Briefing & Audio Queue Drawer */}
+      {briefingOpen && (
+        <AudioBriefingDrawer
+          activeLang={activeLang}
+          mode={briefingMode}
+          onChangeMode={onChangeBriefingMode}
+          briefingItems={briefingItems}
+          bookmarkItems={bookmarkAudioItems}
+          editionItems={editionAudioItems}
+          speechState={speechState}
+          onPlayQueueFromIndex={onPlayQueueFromIndex}
+          onTogglePlayPause={onToggleQueuePlayPause}
+          onPrevTrack={onPrevQueueTrack}
+          onNextTrack={onNextQueueTrack}
+          onStopSpeech={onStopSpeech}
+          onChangeRate={onChangeSpeechRate}
+          onClose={onCloseBriefing}
+          onJumpToAnchor={onJumpToAnchor}
+        />
       )}
 
       {/* Collapsible Interactive Thailand Map Drawer */}

@@ -255,6 +255,82 @@
     .th-map-art-link { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
     .th-map-art-link:hover { color:var(--accent); text-decoration:underline; }
     @media (max-width: 900px) { .th-map-grid { grid-template-columns:1fr; } .th-map-forecast-grid { grid-template-columns:1fr; } }
+    .briefing-mini-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:8px 14px; border:1px solid var(--rule); border-top:0; background:var(--ink); color:var(--paper); font-family:system-ui,sans-serif; font-size:12px; }
+    .briefing-mini-bar[hidden] { display:none !important; }
+    .briefing-mini-info { min-width:0; flex:1; display:flex; align-items:center; gap:8px; overflow:hidden; }
+    .briefing-mini-count { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#D8B48A; white-space:nowrap; }
+    .briefing-mini-rubric { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#CBC4B6; white-space:nowrap; }
+    .briefing-mini-headline { font-family:'Source Serif 4',Georgia,serif; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .briefing-mini-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .briefing-mini-btn { border:1px solid #474139; background:transparent; color:var(--paper); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:4px 8px; cursor:pointer; }
+    .briefing-mini-btn:hover { border-color:#D8B48A; }
+    .briefing-mini-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-mini-btn.is-primary { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-drawer { border:1px solid var(--rule); border-top:0; background:var(--tint); padding:14px 18px 18px; font-family:system-ui,sans-serif; }
+    .briefing-drawer[hidden] { display:none !important; }
+    .briefing-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-head-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 10px; }
+    .briefing-head-title h2 { font-family:'Playfair Display',serif; font-size:18px; margin:0; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
+    .briefing-head-sub { font-family:'Source Serif 4',Georgia,serif; font-style:italic; font-size:12.5px; color:var(--muted); }
+    .briefing-head-right { display:flex; align-items:center; gap:8px; }
+    .briefing-dur-badge { border:1px solid var(--rule); background:var(--paper); padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); }
+    .briefing-player { margin-top:12px; padding:12px; border:1px solid var(--rule); background:var(--paper); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .briefing-player-meta { min-width:220px; flex:1; }
+    .briefing-player-badges { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:10.5px; color:var(--muted); }
+    .briefing-status-pill { border:1px solid var(--rule); background:var(--tint); padding:2px 6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+    .briefing-status-pill.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-status-pill.is-paused { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-player-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-player-headline { margin:5px 0 0; font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--ink); line-height:1.3; }
+    .briefing-player-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex-shrink:0; }
+    .briefing-transport { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--tint); }
+    .briefing-ctrl-btn { border:0; background:transparent; color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:700; padding:6px 10px; cursor:pointer; }
+    .briefing-ctrl-btn:hover:not(:disabled) { background:var(--paper); color:var(--accent); }
+    .briefing-ctrl-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .briefing-ctrl-btn.is-primary { background:var(--accent); color:#F8F5EE; border-left:1px solid var(--accent); border-right:1px solid var(--accent); text-transform:uppercase; letter-spacing:.05em; padding:6px 12px; }
+    .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#6E161B; color:#F8F5EE; }
+    .briefing-ctrl-btn.is-stop { border-left:1px solid var(--rule); color:var(--muted); }
+    .briefing-rates { display:inline-flex; align-items:center; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-rate-btn { border:0; border-left:1px solid var(--rule); background:transparent; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; padding:6px 8px; cursor:pointer; }
+    .briefing-rate-btn:first-child { border-left:0; }
+    .briefing-rate-btn.is-active { background:var(--ink); color:var(--paper); }
+    .briefing-unsupported { margin:10px 0 0; padding:8px 12px; border:1px solid var(--rule); background:var(--paper); font-size:12px; color:var(--muted); }
+    .briefing-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-bottom:12px; border-bottom:1px solid var(--rule); }
+    .briefing-tab { border:1px solid var(--rule); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:5px 10px; cursor:pointer; }
+    .briefing-tab:hover { border-color:var(--accent); color:var(--accent); }
+    .briefing-tab.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    .briefing-digest-grid { list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .briefing-card { border:1px solid var(--rule); background:var(--paper); padding:11px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+    .briefing-card[data-active-track="true"] { border-color:var(--accent); border-left-width:3px; }
+    .briefing-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; }
+    .briefing-card-meta { display:inline-flex; align-items:center; gap:6px; }
+    .briefing-num { font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--muted); }
+    .briefing-rubric { font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .briefing-card-headline { margin:4px 0 0; font-family:'Playfair Display',serif; font-size:14.5px; line-height:1.3; color:var(--ink); }
+    .briefing-card-headline a { color:inherit; text-decoration:none; }
+    .briefing-card-headline a:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-card-sum { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:12.5px; line-height:1.5; color:var(--muted); }
+    .briefing-card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--rule); font-size:11px; }
+    .briefing-item-play { border:1px solid var(--rule); background:var(--tint); color:var(--ink); font-family:system-ui,sans-serif; font-size:10.5px; font-weight:700; padding:3px 8px; cursor:pointer; }
+    .briefing-item-play:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .briefing-item-play.is-playing { border-color:var(--accent); background:var(--accent); color:#F8F5EE; }
+    .briefing-item-play:disabled { opacity:.4; cursor:not-allowed; }
+    .briefing-card-read { color:var(--muted); text-decoration:none; font-weight:600; }
+    .briefing-card-read:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-queue-list { list-style:none; margin:12px 0 0; padding:0; border:1px solid var(--rule); background:var(--paper); max-height:300px; overflow-y:auto; }
+    .briefing-queue-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-top:1px solid var(--rule); }
+    .briefing-queue-row:first-child { border-top:0; }
+    .briefing-queue-row[data-active-track="true"] { background:var(--tint); border-left:3px solid var(--accent); }
+    .briefing-queue-left { min-width:0; display:flex; align-items:flex-start; gap:9px; flex:1; }
+    .briefing-queue-title { display:block; margin-top:2px; font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.3; }
+    .briefing-queue-title:hover { color:var(--accent); text-decoration:underline; }
+    .briefing-empty { margin-top:12px; padding:14px; border:1px solid var(--rule); background:var(--paper); }
+    .briefing-empty strong { display:block; font-family:'Playfair Display',serif; font-size:15px; color:var(--ink); }
+    .briefing-empty p { margin:4px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:13px; color:var(--muted); }
+    html[data-reading-theme="dark"] .briefing-mini-bar { background:#2C2823; color:#ECE6DB; }
+    html[data-reading-theme="dark"] .briefing-tab.is-active, html[data-reading-theme="dark"] .briefing-rate-btn.is-active, html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary, html[data-reading-theme="dark"] .briefing-item-play.is-playing { background:#9F2930; border-color:#9F2930; color:#F8F5EE; }
+    html[data-reading-theme="dark"] .briefing-ctrl-btn.is-primary:hover:not(:disabled) { background:#B6333B; border-color:#B6333B; color:#F8F5EE; }
+    @media (max-width: 780px) { .briefing-digest-grid { grid-template-columns:1fr; } .briefing-mini-rubric { display:none; } }
     .edition-search-empty { margin:24px 0; padding:28px 20px; background:var(--tint); border:1px solid var(--rule); text-align:center; }
     .edition-search-empty h3 { font-family:'Playfair Display',serif; font-size:21px; margin:0 0 8px; }
     .edition-search-empty p { margin:0 0 14px; font-size:14px; color:var(--muted); }
@@ -523,6 +599,9 @@
         <span class="edition-search-count meta-mono" data-edition-search-count="true" aria-live="polite">40 статей</span>
         <span class="search-bar-sep" aria-hidden="true">|</span>
         <div class="prefs-group">
+          <button type="button" class="prefs-btn" data-briefing-drawer-toggle="true" aria-expanded="false" aria-controls="audio-briefing-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>Брифинг</span><span class="meta-mono" data-briefing-toolbar-badge="true" hidden></span></button>
+        </div>
+        <div class="prefs-group">
           <button type="button" class="prefs-btn" data-map-drawer-toggle="true" aria-expanded="false" aria-controls="thailand-map-drawer"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--accent)" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Карта</span></button>
         </div>
         <div class="prefs-group" role="group" aria-label="Закладки">
@@ -541,6 +620,62 @@
         </div>
       </div>
     </div>
+
+    <div class="briefing-mini-bar no-print" data-briefing-mini-bar="true" role="region" aria-label="Аудиоочередь" hidden>
+      <div class="briefing-mini-info">
+        <span class="briefing-mini-count" data-briefing-mini-count="true">1/8</span>
+        <span class="briefing-mini-rubric" data-briefing-mini-rubric="true"></span>
+        <span class="briefing-mini-headline" data-briefing-mini-headline="true"></span>
+      </div>
+      <div class="briefing-mini-actions">
+        <button type="button" class="briefing-mini-btn is-primary" data-briefing-mini-play="true">❚❚ Пауза</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-next="true" aria-label="Следующая статья">⏭</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-stop="true" aria-label="Стоп">■</button>
+        <button type="button" class="briefing-mini-btn" data-briefing-mini-open="true">Открыть брифинг</button>
+      </div>
+    </div>
+
+    <section id="audio-briefing-drawer" class="briefing-drawer no-print" data-briefing-drawer="true" aria-label="Брифинг за 60 секунд и аудиоочередь" hidden>
+      <div class="briefing-head">
+        <div class="briefing-head-title">
+          <h2>Брифинг за 60 секунд и аудиоочередь</h2>
+          <span class="briefing-head-sub">8 главных тем номера кратко — или непрерывное прослушивание выпуска</span>
+        </div>
+        <div class="briefing-head-right">
+          <span class="briefing-dur-badge" data-briefing-duration="true">~2 мин.</span>
+          <button type="button" class="bookmarks-drawer-btn" data-briefing-drawer-close="true" aria-label="Закрыть брифинг">×</button>
+        </div>
+      </div>
+      <div class="briefing-player">
+        <div class="briefing-player-meta">
+          <div class="briefing-player-badges">
+            <span class="briefing-status-pill" data-briefing-status="true">Готово</span>
+            <span class="meta-mono" data-briefing-progress="true">Материал 1 из 8</span>
+            <span aria-hidden="true">·</span>
+            <span class="briefing-player-rubric" data-briefing-rubric="true">ТАИЛАНД — СТРАНА</span>
+          </div>
+          <p class="briefing-player-headline" data-briefing-headline="true">Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет</p>
+        </div>
+        <div class="briefing-player-controls">
+          <div class="briefing-transport">
+            <button type="button" class="briefing-ctrl-btn" data-briefing-prev="true" aria-label="Предыдущая статья" disabled>⏮</button>
+            <button type="button" class="briefing-ctrl-btn is-primary" data-briefing-play="true">▶ Слушать брифинг</button>
+            <button type="button" class="briefing-ctrl-btn" data-briefing-next="true" aria-label="Следующая статья" disabled>⏭</button>
+            <button type="button" class="briefing-ctrl-btn is-stop" data-briefing-stop="true" aria-label="Стоп" hidden>■</button>
+          </div>
+          <div class="briefing-rates" role="group" aria-label="Скорость"><button type="button" class="briefing-rate-btn" data-briefing-rate="0.85" aria-pressed="false">0.85×</button><button type="button" class="briefing-rate-btn is-active" data-briefing-rate="1" aria-pressed="true">1×</button><button type="button" class="briefing-rate-btn" data-briefing-rate="1.15" aria-pressed="false">1.15×</button><button type="button" class="briefing-rate-btn" data-briefing-rate="1.3" aria-pressed="false">1.3×</button></div>
+        </div>
+      </div>
+      <p class="briefing-unsupported" data-briefing-unsupported="true" hidden>Озвучивание не поддерживается этим браузером — краткий обзор доступен для чтения.</p>
+      <div class="briefing-tabs" role="tablist" aria-label="Выбрать аудиоочередь">
+        <button type="button" role="tab" aria-selected="true" class="briefing-tab is-active" data-briefing-tab="briefing">Брифинг 60 сек. (8)</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="bookmarks">Закладки (0)</button>
+        <button type="button" role="tab" aria-selected="false" class="briefing-tab" data-briefing-tab="edition">Весь выпуск (40)</button>
+      </div>
+      <div class="briefing-empty" data-briefing-empty="true" hidden><strong>В списке закладок пока пусто</strong><p>Нажмите «Сохранить» у нужных статей, чтобы составить личную аудиоочередь.</p></div>
+      <ol class="briefing-digest-grid" data-briefing-digest-grid="true"><li class="briefing-card" data-briefing-item="0" data-article-id="nat-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">01</span><span class="briefing-rubric">ТАИЛАНД — СТРАНА</span></span><span class="meta-mono">Бангкок</span></div><h3 class="briefing-card-headline"><a href="#article-nat-1" data-briefing-jump-link="true">Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет</a></h3><p class="briefing-card-sum">22-й премьер-министр королевства и экс-главнокомандующий армией умер в больнице короля Чулалонгкорна — его имя навсегда связано с кризисом 1997 года</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="0">▶ Слушать отсюда</button><a href="#article-nat-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="1" data-article-id="bkk-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">02</span><span class="briefing-rubric">БАНГКОК</span></span><span class="meta-mono">Бангкок</span></div><h3 class="briefing-card-headline"><a href="#article-bkk-1" data-briefing-jump-link="true">Бесплатные скоростные трассы на Новый год — и борьба за передачу линий BTS Green и Gold под крыло MRTA</a></h3><p class="briefing-card-sum">Водителям откроют бесплатный проезд по ключевым платным магистралям для разгрузки выезда из столицы, а в кабмине готовят реформу управления надземным метро</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="1">▶ Слушать отсюда</button><a href="#article-bkk-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="2" data-article-id="pty-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">03</span><span class="briefing-rubric">ПАТТАЙЯ</span></span><span class="meta-mono">Паттайя</span></div><h3 class="briefing-card-headline"><a href="#article-pty-1" data-briefing-jump-link="true">Счёт на 55 660 батов на Уокинг-стрит и зачистка тротуаров на Сой 6: Паттайя наводит порядок перед праздниками</a></h3><p class="briefing-card-sum">Астрономический чек итальянского туриста вызвал широкий резонанс, а мэрия вышла в рейд вдоль Секонд-роуд и Сой 6 против захвата пешеходных зон</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="2">▶ Слушать отсюда</button><a href="#article-pty-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="3" data-article-id="samui-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">04</span><span class="briefing-rubric">САМУИ</span></span><span class="meta-mono">Самуи / Сураттхани</span></div><h3 class="briefing-card-headline"><a href="#article-samui-1" data-briefing-jump-link="true">Трёхметровые волны в заливе: малые суда оставили в гаванях до сочельника, крупные паромы идут по погоде</a></h3><p class="briefing-card-sum">Метеослужба TMD предупреждает о штормовом море вокруг Самуи, Пангана и Ко Тао — пассажирам со стыковочными рейсами советуют брать солидный запас времени</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="3">▶ Слушать отсюда</button><a href="#article-samui-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="4" data-article-id="chang-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">05</span><span class="briefing-rubric">КО ЧАНГ</span></span><span class="meta-mono">Ко Чанг / Трат</span></div><h3 class="briefing-card-headline"><a href="#article-chang-1" data-briefing-jump-link="true">Рождественский забег на песке: Ко Чанг зовёт на «Bikini Run» в сочельник при загрузке отелей свыше 90 процентов</a></h3><p class="briefing-card-sum">«Остров слона», Ко Куд и Ко Мак проводят блестящий декабрь — яркие спортивные акции и сухая солнечная погода притягивают зимних гостей</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="4">▶ Слушать отсюда</button><a href="#article-chang-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="5" data-article-id="phuket-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">06</span><span class="briefing-rubric">ПХУКЕТ</span></span><span class="meta-mono">Пхукет</span></div><h3 class="briefing-card-headline"><a href="#article-phuket-1" data-briefing-jump-link="true">5,6 миллиарда батов для острова: после финала EDC Пхукет запускает E-Gate в аэропорту и добавляет 33 миллиона на дорогу Чалонг — Патонг</a></h3><p class="briefing-card-sum">Музыкальный мегафестиваль принёс мощный импульс экономике, биометрические ворота ускоряют прилёт, а забуксовавший дорожный тендер получил доплату</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="5">▶ Слушать отсюда</button><a href="#article-phuket-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="6" data-article-id="cm-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">07</span><span class="briefing-rubric">ЧИАНГМАЙ</span></span><span class="meta-mono">Чиангмай</span></div><h3 class="briefing-card-headline"><a href="#article-cm-1" data-briefing-jump-link="true">50 000 батов премии за ноль пожаров: Чиангмай запускает раннюю оборону от супер-Эль-Ниньо и смога 2027 года</a></h3><p class="briefing-card-sum">Власти делают ставку на денежное поощрение лесных деревень и новую систему спутникового отслеживания очагов в реальном времени</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="6">▶ Слушать отсюда</button><a href="#article-cm-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li><li class="briefing-card" data-briefing-item="7" data-article-id="isaan-1" data-active-track="false"><div class="briefing-card-top"><span class="briefing-card-meta"><span class="briefing-num">08</span><span class="briefing-rubric">ИСАН</span></span><span class="meta-mono">Кхонкэн / Накхонратчасима</span></div><h3 class="briefing-card-headline"><a href="#article-isaan-1" data-briefing-jump-link="true">14 градусов и пронизывающие порывы: холодный фронт обрушился на Исан — предупреждения объявлены во всех провинциях</a></h3><p class="briefing-card-sum">Метеослужба TMD фиксирует падение температур на четыре-шесть градусов по всему Северо-Востоку — власти раздают одеяла и напоминают о пожарной опасности</p><div class="briefing-card-foot"><button type="button" class="briefing-item-play" data-briefing-play-item="7">▶ Слушать отсюда</button><a href="#article-isaan-1" class="briefing-card-read" data-briefing-jump-link="true">К статье →</a></div></li></ol>
+      <ol class="briefing-queue-list" data-briefing-queue-list="true" hidden></ol>
+    </section>
 
     <section id="bookmarks-drawer-panel" class="bookmarks-drawer no-print" data-bookmarks-drawer="true" aria-label="Ваши закладки в этом выпуске" hidden>
       <div class="bookmarks-drawer-head">
@@ -2598,7 +2733,9 @@
       var READER_UI = {"totalLabel":"40 статей","filteredTemplate":"__V__ из 40 статей","totalCount":40,"noMatchHeading":"В этом выпуске совпадений не найдено","noMatchBody":"Среди 40 материалов текущего выпуска нет статей по вашему запросу.","resetSearchLabel":"Показать все статьи","sectionIds":["ueberregional","bangkok","pattaya","koh-samui","koh-chang","phuket","chiang-mai","isaan","archiv","impressum"]};
       var BOOKMARKS_UI = {"storageKey":"thailand_aktuell_bookmarks_v1","issueSlug":"ausgabe-9","bookmarkLabel":"Сохранить","bookmarkedLabel":"В закладках","filterOnlyLabel":"Только закладки","showAllLabel":"Все статьи","removeLabel":"Удалить","emptyFilterHeading":"Нет сохранённых статей по этому фильтру","emptyFilterBody":"Ваш список закладок пуст или ни одна сохранённая статья не соответствует поисковому запросу.","savedOneLabel":"Сохранено: 1","savedManyTemplate":"Сохранено: __N__","savedZeroLabel":"Сохранено: 0"};
       var SPEECH_UI = {"langTag":"ru-RU","langCode":"ru","listenLabel":"Слушать","pauseLabel":"Пауза","resumeLabel":"Продолжить","stopLabel":"Стоп"};
+      var BRIEFING_DATA = {"labels":{"toolbarButtonLabel":"Брифинг","playQueueLabel":"Слушать","playBriefingLabel":"Слушать брифинг","pauseLabel":"Пауза","resumeLabel":"Продолжить","stopLabel":"Стоп","prevTrackLabel":"Предыдущая статья","nextTrackLabel":"Следующая статья","readyStatusLabel":"Готово","playingStatusLabel":"Воспроизведение","pausedStatusLabel":"На паузе","playFromHereLabel":"Слушать отсюда","readArticleLabel":"К статье","openDrawerLabel":"Открыть брифинг","emptyBookmarksHeading":"В списке закладок пока пусто","emptyBookmarksBody":"Нажмите «Сохранить» у нужных статей, чтобы составить личную аудиоочередь.","modeBriefingTemplate":"Брифинг 60 сек. (__N__)","modeBookmarksTemplate":"Закладки (__N__)","modeEditionTemplate":"Весь выпуск (__N__)","trackProgressTemplate":"Материал __C__ из __T__","durationOneLabel":"~1 мин.","durationManyTemplate":"~__M__ мин."},"briefingItems":[{"id":"nat-1","anchorId":"article-nat-1","rubricTitle":"ТАИЛАНД — СТРАНА","location":"Бангкок","headline":"Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет","summary":"22-й премьер-министр королевства и экс-главнокомандующий армией умер в больнице короля Чулалонгкорна — его имя навсегда связано с кризисом 1997 года","briefingSpeechText":"ТАИЛАНД — СТРАНА: Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет. 22-й премьер-министр королевства и экс-главнокомандующий армией умер в больнице короля Чулалонгкорна — его имя навсегда связано с кризисом 1997 года.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-1","anchorId":"article-bkk-1","rubricTitle":"БАНГКОК","location":"Бангкок","headline":"Бесплатные скоростные трассы на Новый год — и борьба за передачу линий BTS Green и Gold под крыло MRTA","summary":"Водителям откроют бесплатный проезд по ключевым платным магистралям для разгрузки выезда из столицы, а в кабмине готовят реформу управления надземным метро","briefingSpeechText":"БАНГКОК: Бесплатные скоростные трассы на Новый год — и борьба за передачу линий BTS Green и Gold под крыло MRTA. Водителям откроют бесплатный проезд по ключевым платным магистралям для разгрузки выезда из столицы, а в кабмине готовят реформу управления надземным метро.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-1","anchorId":"article-pty-1","rubricTitle":"ПАТТАЙЯ","location":"Паттайя","headline":"Счёт на 55 660 батов на Уокинг-стрит и зачистка тротуаров на Сой 6: Паттайя наводит порядок перед праздниками","summary":"Астрономический чек итальянского туриста вызвал широкий резонанс, а мэрия вышла в рейд вдоль Секонд-роуд и Сой 6 против захвата пешеходных зон","briefingSpeechText":"ПАТТАЙЯ: Счёт на 55 660 батов на Уокинг-стрит и зачистка тротуаров на Сой 6: Паттайя наводит порядок перед праздниками. Астрономический чек итальянского туриста вызвал широкий резонанс, а мэрия вышла в рейд вдоль Секонд-роуд и Сой 6 против захвата пешеходных зон.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-1","anchorId":"article-samui-1","rubricTitle":"САМУИ","location":"Самуи / Сураттхани","headline":"Трёхметровые волны в заливе: малые суда оставили в гаванях до сочельника, крупные паромы идут по погоде","summary":"Метеослужба TMD предупреждает о штормовом море вокруг Самуи, Пангана и Ко Тао — пассажирам со стыковочными рейсами советуют брать солидный запас времени","briefingSpeechText":"САМУИ: Трёхметровые волны в заливе: малые суда оставили в гаванях до сочельника, крупные паромы идут по погоде. Метеослужба TMD предупреждает о штормовом море вокруг Самуи, Пангана и Ко Тао — пассажирам со стыковочными рейсами советуют брать солидный запас времени.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-1","anchorId":"article-chang-1","rubricTitle":"КО ЧАНГ","location":"Ко Чанг / Трат","headline":"Рождественский забег на песке: Ко Чанг зовёт на «Bikini Run» в сочельник при загрузке отелей свыше 90 процентов","summary":"«Остров слона», Ко Куд и Ко Мак проводят блестящий декабрь — яркие спортивные акции и сухая солнечная погода притягивают зимних гостей","briefingSpeechText":"КО ЧАНГ: Рождественский забег на песке: Ко Чанг зовёт на «Bikini Run» в сочельник при загрузке отелей свыше 90 процентов. «Остров слона», Ко Куд и Ко Мак проводят блестящий декабрь — яркие спортивные акции и сухая солнечная погода притягивают зимних гостей.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-1","anchorId":"article-phuket-1","rubricTitle":"ПХУКЕТ","location":"Пхукет","headline":"5,6 миллиарда батов для острова: после финала EDC Пхукет запускает E-Gate в аэропорту и добавляет 33 миллиона на дорогу Чалонг — Патонг","summary":"Музыкальный мегафестиваль принёс мощный импульс экономике, биометрические ворота ускоряют прилёт, а забуксовавший дорожный тендер получил доплату","briefingSpeechText":"ПХУКЕТ: 5,6 миллиарда батов для острова: после финала EDC Пхукет запускает E-Gate в аэропорту и добавляет 33 миллиона на дорогу Чалонг — Патонг. Музыкальный мегафестиваль принёс мощный импульс экономике, биометрические ворота ускоряют прилёт, а забуксовавший дорожный тендер получил доплату.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-1","anchorId":"article-cm-1","rubricTitle":"ЧИАНГМАЙ","location":"Чиангмай","headline":"50 000 батов премии за ноль пожаров: Чиангмай запускает раннюю оборону от супер-Эль-Ниньо и смога 2027 года","summary":"Власти делают ставку на денежное поощрение лесных деревень и новую систему спутникового отслеживания очагов в реальном времени","briefingSpeechText":"ЧИАНГМАЙ: 50 000 батов премии за ноль пожаров: Чиангмай запускает раннюю оборону от супер-Эль-Ниньо и смога 2027 года. Власти делают ставку на денежное поощрение лесных деревень и новую систему спутникового отслеживания очагов в реальном времени.","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-1","anchorId":"article-isaan-1","rubricTitle":"ИСАН","location":"Кхонкэн / Накхонратчасима","headline":"14 градусов и пронизывающие порывы: холодный фронт обрушился на Исан — предупреждения объявлены во всех провинциях","summary":"Метеослужба TMD фиксирует падение температур на четыре-шесть градусов по всему Северо-Востоку — власти раздают одеяла и напоминают о пожарной опасности","briefingSpeechText":"ИСАН: 14 градусов и пронизывающие порывы: холодный фронт обрушился на Исан — предупреждения объявлены во всех провинциях. Метеослужба TMD фиксирует падение температур на четыре-шесть градусов по всему Северо-Востоку — власти раздают одеяла и напоминают о пожарной опасности.","readingMinutes":1,"readingTimeText":"~1 мин чтения"}],"editionItems":[{"id":"nat-1","anchorId":"article-nat-1","rubricTitle":"ТАИЛАНД — СТРАНА","headline":"Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"nat-2","anchorId":"article-nat-2","rubricTitle":"ТАИЛАНД — СТРАНА","headline":"Постиранный паспорт и сказка о шести часах: Суварнабхуми развенчивает мифы и открывает E-Gate для 33 стран","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"nat-3","anchorId":"article-nat-3","rubricTitle":"ТАИЛАНД — СТРАНА","headline":"Рекордный киногод в королевстве: зарубежные съёмочные группы оставили в Таиланде 10,1 миллиарда батов","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"nat-4","anchorId":"article-nat-4","rubricTitle":"ТАИЛАНД — СТРАНА","headline":"Свыше 41 500 случаев лихорадки денге: медики бьют тревогу в десяти приоритетных провинциях Таиланда","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"nat-5","anchorId":"article-nat-5","rubricTitle":"ТАИЛАНД — СТРАНА","headline":"Критика вокруг сбора в 450 батов: отельеры THA и туроператоры ATTA сомневаются в сроках и страховке","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-1","anchorId":"article-bkk-1","rubricTitle":"БАНГКОК","headline":"Бесплатные скоростные трассы на Новый год — и борьба за передачу линий BTS Green и Gold под крыло MRTA","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-2","anchorId":"article-bkk-2","rubricTitle":"БАНГКОК","headline":"Красное уведомление Интерпола и 5,9 миллиона батов в багаже: двойной улов силовиков в Суварнабхуми","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-3","anchorId":"article-bkk-3","rubricTitle":"БАНГКОК","headline":"Наконец можно дышать полной грудью: свежий северо-восточный ветер разогнал смог над Бангкоком","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-4","anchorId":"article-bkk-4","rubricTitle":"БАНГКОК","headline":"Второй день на Санам Луанг: десятки тысяч посетителей идут к Королевскому крематорию, а Ратчапрасонг сияет огнями","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"bkk-5","anchorId":"article-bkk-5","rubricTitle":"БАНГКОК","headline":"Предпраздничный рейд на дорогах Бангкока: полиция ужесточает проверки на алкоголь, шлемы и ремни","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-1","anchorId":"article-pty-1","rubricTitle":"ПАТТАЙЯ","headline":"Счёт на 55 660 батов на Уокинг-стрит и зачистка тротуаров на Сой 6: Паттайя наводит порядок перед праздниками","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-2","anchorId":"article-pty-2","rubricTitle":"ПАТТАЙЯ","headline":"Задержание в лобби отеля: в Паттайе поймали двух мошенников, разыскиваемых судом Нью-Йорка, и беглеца Интерпола","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-3","anchorId":"article-pty-3","rubricTitle":"ПАТТАЙЯ","headline":"Виза аннулирована после скандального стрима: российского блогера депортируют из Паттайи за бросок бутылки","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-4","anchorId":"article-pty-4","rubricTitle":"ПАТТАЙЯ","headline":"Нападение у Tukcom на Южной улице Паттайи: полиция усиливает пешие патрули в предрождественскую неделю","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"pty-5","anchorId":"article-pty-5","rubricTitle":"ПАТТАЙЯ","headline":"Рождество под пальмами при 31 градусе: европейские общины и зимовщики отмечают праздничную неделю в Паттайе и Джомтьене","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-1","anchorId":"article-samui-1","rubricTitle":"САМУИ","headline":"Трёхметровые волны в заливе: малые суда оставили в гаванях до сочельника, крупные паромы идут по погоде","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-2","anchorId":"article-samui-2","rubricTitle":"САМУИ","headline":"Полнолуние в сочельник на Пангане: наплыв на паромы и обязательные гала-ужины на Самуи до 14 000 батов","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-3","anchorId":"article-samui-3","rubricTitle":"САМУИ","headline":"Нелегальную студию «тантрического массажа» закрыли на Пангане: полиция задержала российского организатора","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-4","anchorId":"article-samui-4","rubricTitle":"САМУИ","headline":"Старт работ на пирсе Натхон в январе: Самуи обновляет главный порт и усиливает защиту от наводнений","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"samui-5","anchorId":"article-samui-5","rubricTitle":"САМУИ","headline":"Между остатками муссона и солнцем: почему пиковая неделя на Самуи всё равно проходит при полных отелях","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-1","anchorId":"article-chang-1","rubricTitle":"КО ЧАНГ","headline":"Рождественский забег на песке: Ко Чанг зовёт на «Bikini Run» в сочельник при загрузке отелей свыше 90 процентов","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-2","anchorId":"article-chang-2","rubricTitle":"КО ЧАНГ","headline":"Мост с материка на Ко Чанг: вновь вспыхнул спор между концом очередей на паром и защитой джунглей","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-3","anchorId":"article-chang-3","rubricTitle":"КО ЧАНГ","headline":"Спокойные пляжи на фоне пограничных сводок: Трат чётко отделяет сухопутный контроль от безмятежных островов","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-4","anchorId":"article-chang-4","rubricTitle":"КО ЧАНГ","headline":"Свежий восточный бриз и прозрачная вода: снорклинг у Ко Ранга выигрывает от сухого антициклона","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"chang-5","anchorId":"article-chang-5","rubricTitle":"КО ЧАНГ","headline":"Праздничное расписание паромов: операторы Трата предупреждают о пиковых очередях 24 и 31 декабря","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-1","anchorId":"article-phuket-1","rubricTitle":"ПХУКЕТ","headline":"5,6 миллиарда батов для острова: после финала EDC Пхукет запускает E-Gate в аэропорту и добавляет 33 миллиона на дорогу Чалонг — Патонг","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-2","anchorId":"article-phuket-2","rubricTitle":"ПХУКЕТ","headline":"Подозрения в коррупции в Камале: комиссия NACC нашла основания для обвинений против экс-чиновников муниципалитета","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-3","anchorId":"article-phuket-3","rubricTitle":"ПХУКЕТ","headline":"Беглецы без оплаты на камерах и облава на юных уличных гонщиков: полиция Пхукета работает на два фронта","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-4","anchorId":"article-phuket-4","rubricTitle":"ПХУКЕТ","headline":"Вопросы без ответов после трагедии в Патонге: общественность требует назвать причину пожара с одиннадцатью погибшими","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"phuket-5","anchorId":"article-phuket-5","rubricTitle":"ПХУКЕТ","headline":"Доброе знамение к северу от Пхукета: на пляже Пхангнга нашли уже третье гнездо кожистой черепахи за сезон","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-1","anchorId":"article-cm-1","rubricTitle":"ЧИАНГМАЙ","headline":"50 000 батов премии за ноль пожаров: Чиангмай запускает раннюю оборону от супер-Эль-Ниньо и смога 2027 года","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-2","anchorId":"article-cm-2","rubricTitle":"ЧИАНГМАЙ","headline":"Мышьяк в 28 раз выше нормы: Таиланд требует от Китая проверить около 50 рудников на севере Мьянмы","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-3","anchorId":"article-cm-3","rubricTitle":"ЧИАНГМАЙ","headline":"Пожизненный бан за спор о кесадилье и пожар в Сан-Кампхэнге: беспокойные выходные в Чиангмае","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-4","anchorId":"article-cm-4","rubricTitle":"ЧИАНГМАЙ","headline":"Побег на своих четырёх: сбежавшая капибара в Пае невозмутимо вернулась домой сама","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"cm-5","anchorId":"article-cm-5","rubricTitle":"ЧИАНГМАЙ","headline":"Пять градусов на вершинах и 16 в старом городе: холодный фронт превратил Север в зимнюю сказку Таиланда","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-1","anchorId":"article-isaan-1","rubricTitle":"ИСАН","headline":"14 градусов и пронизывающие порывы: холодный фронт обрушился на Исан — предупреждения объявлены во всех провинциях","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-2","anchorId":"article-isaan-2","rubricTitle":"ИСАН","headline":"Чисто железнодорожный мост через Меконг к 2030 году: Таиланд, Лаос и Китай утвердили график стройки","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-3","anchorId":"article-isaan-3","rubricTitle":"ИСАН","headline":"Запуск «Bus to Air»: единый билет AirAsia и госкомпании BKS связывает Исан с Лаосом от 2 500 батов","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-4","anchorId":"article-isaan-4","rubricTitle":"ИСАН","headline":"Тревога из Бурирама после ярмарочного пирсинга: врачи предостерегают от нестерильных ларьков на зимних фестивалях","readingMinutes":1,"readingTimeText":"~1 мин чтения"},{"id":"isaan-5","anchorId":"article-isaan-5","rubricTitle":"ИСАН","headline":"Тихие зимние дни между Коратом, Кхонкэном и Удонтхани: Северо-Восток готовится встречать сотни тысяч земляков","readingMinutes":1,"readingTimeText":"~1 мин чтения"}]};
       var THAILAND_MAP_DATA = {"regions":[{"rubricId":"ueberregional","title":"ТАИЛАНД — СТРАНА","shortLabel":"Вся страна","subtitle":"Политика, въезд, экономика, здравоохранение и главные общенациональные темы","editionPage":"Стр. 1–2","currentC":30,"weatherSummary":"Метеорологическое управление Таиланда (TMD) фиксирует пик китайского холодного фронта: в Исане утренние температуры падают до 14–17 °C, на вершинах Севера — до 5 °C, а в Сиамском заливе до 24 декабря бушуют волны свыше трёх метров.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"cool-clear","conditionText":"Холод и ветер на Севере/в Исане","highC":30,"lowC":14,"rainPct":10},{"dayLabel":"Вт 22.12.","conditionKey":"cool-clear","conditionText":"Сухо, свежо и солнечно","highC":30,"lowC":15,"rainPct":10},{"dayLabel":"Ср 23.12.","conditionKey":"sun","conditionText":"Мягче, в заливе ещё волна","highC":31,"lowC":16,"rainPct":15}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Вся страна»","articles":[{"id":"nat-1","anchorId":"article-nat-1","kicker":"Некролог и история","location":"Бангкок","headline":"Ушла эпоха тайской политики: бывший премьер генерал Чавалит Йонгчайют скончался в Бангкоке в возрасте 94 лет","readingTimeText":"~1 мин чтения"},{"id":"nat-2","anchorId":"article-nat-2","kicker":"Въезд и аэропорты","location":"Бангкок / Суварнабхуми","headline":"Постиранный паспорт и сказка о шести часах: Суварнабхуми развенчивает мифы и открывает E-Gate для 33 стран","readingTimeText":"~1 мин чтения"},{"id":"nat-3","anchorId":"article-nat-3","kicker":"Культура и экономика","location":"Бангкок","headline":"Рекордный киногод в королевстве: зарубежные съёмочные группы оставили в Таиланде 10,1 миллиарда батов","readingTimeText":"~1 мин чтения"},{"id":"nat-4","anchorId":"article-nat-4","kicker":"Здоровье и профилактика","location":"Нонтхабури / Бангкок","headline":"Свыше 41 500 случаев лихорадки денге: медики бьют тревогу в десяти приоритетных провинциях Таиланда","readingTimeText":"~1 мин чтения"},{"id":"nat-5","anchorId":"article-nat-5","kicker":"Туризм и рынки","location":"Бангкок","headline":"Критика вокруг сбора в 450 батов: отельеры THA и туроператоры ATTA сомневаются в сроках и страховке","readingTimeText":"~1 мин чтения"}]},{"rubricId":"bangkok","title":"БАНГКОК","shortLabel":"Бангкок","subtitle":"Мегаполис, транспорт, городская политика и ритм столицы","editionPage":"Стр. 3","currentC":31,"weatherSummary":"Холодный фронт добрался до столицы: свежий северо-восточный ветер разогнал смог над Чаупхраей, утром прохладные 22 °C, днём сухо и комфортно около 31 °C.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"cool-clear","conditionText":"Свежий ветер, чистый воздух","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Вт 22.12.","conditionKey":"sun","conditionText":"Солнечно, утром 21 °C","highC":31,"lowC":21,"rainPct":5},{"dayLabel":"Ср 23.12.","conditionKey":"partly-cloudy","conditionText":"Мягко, почти без дождя","highC":32,"lowC":22,"rainPct":10}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Бангкок»","articles":[{"id":"bkk-1","anchorId":"article-bkk-1","kicker":"Транспорт и город","location":"Бангкок","headline":"Бесплатные скоростные трассы на Новый год — и борьба за передачу линий BTS Green и Gold под крыло MRTA","readingTimeText":"~1 мин чтения"},{"id":"bkk-2","anchorId":"article-bkk-2","kicker":"Аэропорт и розыск","location":"Бангкок / Суварнабхуми","headline":"Красное уведомление Интерпола и 5,9 миллиона батов в багаже: двойной улов силовиков в Суварнабхуми","readingTimeText":"~1 мин чтения"},{"id":"bkk-3","anchorId":"article-bkk-3","kicker":"Погода и экология","location":"Бангкок","headline":"Наконец можно дышать полной грудью: свежий северо-восточный ветер разогнал смог над Бангкоком","readingTimeText":"~1 мин чтения"},{"id":"bkk-4","anchorId":"article-bkk-4","kicker":"Жизнь города и память","location":"Бангкок","headline":"Второй день на Санам Луанг: десятки тысяч посетителей идут к Королевскому крематорию, а Ратчапрасонг сияет огнями","readingTimeText":"~1 мин чтения"},{"id":"bkk-5","anchorId":"article-bkk-5","kicker":"Дороги и полиция","location":"Бангкок","headline":"Предпраздничный рейд на дорогах Бангкока: полиция ужесточает проверки на алкоголь, шлемы и ремни","readingTimeText":"~1 мин чтения"}]},{"rubricId":"pattaya","title":"ПАТТАЙЯ","shortLabel":"Паттайя","subtitle":"Восточное побережье, туризм, ночная жизнь и EEC","editionPage":"Стр. 4","currentC":31,"weatherSummary":"Образцовая сухая погода высокого сезона на восточном берегу: много солнца, днём 31 °C, умеренный северо-восточный бриз и свежие вечера при 22 °C.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"sun","conditionText":"Солнечно, свежий бриз","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Вт 22.12.","conditionKey":"sun","conditionText":"Ясно, сухо и свежо","highC":31,"lowC":22,"rainPct":5},{"dayLabel":"Ср 23.12.","conditionKey":"partly-cloudy","conditionText":"Ясно, лёгкий ветер","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Паттайя»","articles":[{"id":"pty-1","anchorId":"article-pty-1","kicker":"Городской порядок и бары","location":"Паттайя","headline":"Счёт на 55 660 батов на Уокинг-стрит и зачистка тротуаров на Сой 6: Паттайя наводит порядок перед праздниками","readingTimeText":"~1 мин чтения"},{"id":"pty-2","anchorId":"article-pty-2","kicker":"Полиция и розыск","location":"Паттайя / Бангламунг","headline":"Задержание в лобби отеля: в Паттайе поймали двух мошенников, разыскиваемых судом Нью-Йорка, и беглеца Интерпола","readingTimeText":"~1 мин чтения"},{"id":"pty-3","anchorId":"article-pty-3","kicker":"Иммиграция и соцсети","location":"Паттайя","headline":"Виза аннулирована после скандального стрима: российского блогера депортируют из Паттайи за бросок бутылки","readingTimeText":"~1 мин чтения"},{"id":"pty-4","anchorId":"article-pty-4","kicker":"Безопасность и улицы","location":"Паттайя","headline":"Нападение у Tukcom на Южной улице Паттайи: полиция усиливает пешие патрули в предрождественскую неделю","readingTimeText":"~1 мин чтения"},{"id":"pty-5","anchorId":"article-pty-5","kicker":"Община и высокий сезон","location":"Паттайя / Джомтьен","headline":"Рождество под пальмами при 31 градусе: европейские общины и зимовщики отмечают праздничную неделю в Паттайе и Джомтьене","readingTimeText":"~1 мин чтения"}]},{"rubricId":"koh-samui","title":"САМУИ","shortLabel":"Самуи","subtitle":"Острова залива, паромы, туризм и островная инфраструктура","editionPage":"Стр. 5","currentC":29,"weatherSummary":"Усиление северо-восточного муссона в нижней части залива: по данным TMD, волны достигают 2–3 метров (в ливнях выше). Малым судам запрещено выходить в море до 24 декабря, но прояснения сохраняются.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"rain","conditionText":"Волны 2–3 м, порывы, ливни","highC":29,"lowC":24,"rainPct":55},{"dayLabel":"Вт 22.12.","conditionKey":"rain","conditionText":"Ветрено, высокая волна, облачно","highC":29,"lowC":24,"rainPct":50},{"dayLabel":"Ср 23.12.","conditionKey":"partly-cloudy","conditionText":"Светлее, море ещё неспокойно","highC":30,"lowC":24,"rainPct":35}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Самуи»","articles":[{"id":"samui-1","anchorId":"article-samui-1","kicker":"Море и судоходство","location":"Самуи / Сураттхани","headline":"Трёхметровые волны в заливе: малые суда оставили в гаванях до сочельника, крупные паромы идут по погоде","readingTimeText":"~1 мин чтения"},{"id":"samui-2","anchorId":"article-samui-2","kicker":"Праздники и цены","location":"Самуи / Панган","headline":"Полнолуние в сочельник на Пангане: наплыв на паромы и обязательные гала-ужины на Самуи до 14 000 батов","readingTimeText":"~1 мин чтения"},{"id":"samui-3","anchorId":"article-samui-3","kicker":"Полиция и проверки","location":"Панган / Самуи","headline":"Нелегальную студию «тантрического массажа» закрыли на Пангане: полиция задержала российского организатора","readingTimeText":"~1 мин чтения"},{"id":"samui-4","anchorId":"article-samui-4","kicker":"Инфраструктура и климат","location":"Самуи","headline":"Старт работ на пирсе Натхон в январе: Самуи обновляет главный порт и усиливает защиту от наводнений","readingTimeText":"~1 мин чтения"},{"id":"samui-5","anchorId":"article-samui-5","kicker":"Туризм и смена сезона","location":"Самуи","headline":"Между остатками муссона и солнцем: почему пиковая неделя на Самуи всё равно проходит при полных отелях","readingTimeText":"~1 мин чтения"}]},{"rubricId":"koh-chang","title":"КО ЧАНГ","shortLabel":"Ко Чанг","subtitle":"Архипелаг Трат, национальный парк, паромы и восточный залив","editionPage":"Стр. 6","currentC":31,"weatherSummary":"Великолепная островная погода на востоке залива: сухой антициклон дарит Ко Чангу, Ко Маку и Ко Куду много солнца, приятные 31 °C и свежий чистый восточный бриз.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"sun","conditionText":"Солнечно, свежий вост. бриз","highC":31,"lowC":23,"rainPct":10},{"dayLabel":"Вт 22.12.","conditionKey":"sun","conditionText":"Сухо, ясно, тихие бухты","highC":31,"lowC":22,"rainPct":10},{"dayLabel":"Ср 23.12.","conditionKey":"partly-cloudy","conditionText":"Много солнца, мягкий вечер","highC":31,"lowC":23,"rainPct":10}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Ко Чанг»","articles":[{"id":"chang-1","anchorId":"article-chang-1","kicker":"Туризм и праздники","location":"Ко Чанг / Трат","headline":"Рождественский забег на песке: Ко Чанг зовёт на «Bikini Run» в сочельник при загрузке отелей свыше 90 процентов","readingTimeText":"~1 мин чтения"},{"id":"chang-2","anchorId":"article-chang-2","kicker":"Инфраструктура и споры","location":"Ко Чанг / Трат","headline":"Мост с материка на Ко Чанг: вновь вспыхнул спор между концом очередей на паром и защитой джунглей","readingTimeText":"~1 мин чтения"},{"id":"chang-3","anchorId":"article-chang-3","kicker":"Регион и безопасность","location":"Трат / Чантхабури","headline":"Спокойные пляжи на фоне пограничных сводок: Трат чётко отделяет сухопутный контроль от безмятежных островов","readingTimeText":"~1 мин чтения"},{"id":"chang-4","anchorId":"article-chang-4","kicker":"Нацпарк и море","location":"Ко Чанг / Ко Ранг","headline":"Свежий восточный бриз и прозрачная вода: снорклинг у Ко Ранга выигрывает от сухого антициклона","readingTimeText":"~1 мин чтения"},{"id":"chang-5","anchorId":"article-chang-5","kicker":"Паромы и дорога","location":"Лаем-Нгоп / Ко Чанг","headline":"Праздничное расписание паромов: операторы Трата предупреждают о пиковых очередях 24 и 31 декабря","readingTimeText":"~1 мин чтения"}]},{"rubricId":"phuket","title":"ПХУКЕТ","shortLabel":"Пхукет","subtitle":"Андаманское побережье, трафик, экономика и курортная жизнь","editionPage":"Стр. 7","currentC":32,"weatherSummary":"Устойчивая солнечная погода высокого сезона на Андаманском побережье: много солнца, днём 32 °C и сухой воздух, при этом мореходам стоит учитывать локальные порывы ветра.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"sun","conditionText":"Солнечно, приятный бриз","highC":32,"lowC":25,"rainPct":10},{"dayLabel":"Вт 22.12.","conditionKey":"sun","conditionText":"Много солнца, тёплый вечер","highC":32,"lowC":24,"rainPct":10},{"dayLabel":"Ср 23.12.","conditionKey":"partly-cloudy","conditionText":"Ясно, редкие облака","highC":32,"lowC":25,"rainPct":15}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Пхукет»","articles":[{"id":"phuket-1","anchorId":"article-phuket-1","kicker":"Экономика и дороги","location":"Пхукет","headline":"5,6 миллиарда батов для острова: после финала EDC Пхукет запускает E-Gate в аэропорту и добавляет 33 миллиона на дорогу Чалонг — Патонг","readingTimeText":"~1 мин чтения"},{"id":"phuket-2","anchorId":"article-phuket-2","kicker":"Правосудие и антикоррупция","location":"Камала / Пхукет","headline":"Подозрения в коррупции в Камале: комиссия NACC нашла основания для обвинений против экс-чиновников муниципалитета","readingTimeText":"~1 мин чтения"},{"id":"phuket-3","anchorId":"article-phuket-3","kicker":"Полиция и порядок","location":"Пхукет","headline":"Беглецы без оплаты на камерах и облава на юных уличных гонщиков: полиция Пхукета работает на два фронта","readingTimeText":"~1 мин чтения"},{"id":"phuket-4","anchorId":"article-phuket-4","kicker":"Пожарная безопасность","location":"Патонг / Пхукет","headline":"Вопросы без ответов после трагедии в Патонге: общественность требует назвать причину пожара с одиннадцатью погибшими","readingTimeText":"~1 мин чтения"},{"id":"phuket-5","anchorId":"article-phuket-5","kicker":"Природа и Андаманское море","location":"Пхангнга / Пхукет","headline":"Доброе знамение к северу от Пхукета: на пляже Пхангнга нашли уже третье гнездо кожистой черепахи за сезон","readingTimeText":"~1 мин чтения"}]},{"rubricId":"chiang-mai","title":"ЧИАНГМАЙ","shortLabel":"Чиангмай","subtitle":"Северный Таиланд, экология, культура, зима и приграничье","editionPage":"Стр. 8","currentC":28,"weatherSummary":"Восхитительная северная зима: утром свежие 15–17 °C в долинах, на вершинах вроде Дой-Интханона бодрящие 5–15 °C, местами утренний туман и солнечные 28–29 °C днём.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"cool-clear","conditionText":"Свежо утром, на пиках холод","highC":29,"lowC":16,"rainPct":10},{"dayLabel":"Вт 22.12.","conditionKey":"cool-clear","conditionText":"Ясно, утром 15 °C, солнечно","highC":29,"lowC":15,"rainPct":5},{"dayLabel":"Ср 23.12.","conditionKey":"sun","conditionText":"Солнечно, сухо и свежо","highC":30,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Чиангмай»","articles":[{"id":"cm-1","anchorId":"article-cm-1","kicker":"Экология и антисмог","location":"Чиангмай","headline":"50 000 батов премии за ноль пожаров: Чиангмай запускает раннюю оборону от супер-Эль-Ниньо и смога 2027 года","readingTimeText":"~1 мин чтения"},{"id":"cm-2","anchorId":"article-cm-2","kicker":"Экология и дипломатия","location":"Чианграй / Чиангмай","headline":"Мышьяк в 28 раз выше нормы: Таиланд требует от Китая проверить около 50 рудников на севере Мьянмы","readingTimeText":"~1 мин чтения"},{"id":"cm-3","anchorId":"article-cm-3","kicker":"Городская хроника","location":"Чиангмай","headline":"Пожизненный бан за спор о кесадилье и пожар в Сан-Кампхэнге: беспокойные выходные в Чиангмае","readingTimeText":"~1 мин чтения"},{"id":"cm-4","anchorId":"article-cm-4","kicker":"Мэхонгсон и Пай","location":"Пай / Мэхонгсон","headline":"Побег на своих четырёх: сбежавшая капибара в Пае невозмутимо вернулась домой сама","readingTimeText":"~1 мин чтения"},{"id":"cm-5","anchorId":"article-cm-5","kicker":"Зима и туризм","location":"Чиангмай / Дой-Интханон","headline":"Пять градусов на вершинах и 16 в старом городе: холодный фронт превратил Север в зимнюю сказку Таиланда","readingTimeText":"~1 мин чтения"}]},{"rubricId":"isaan","title":"ИСАН","shortLabel":"Исан","subtitle":"Северо-Восток, холодная волна, железные дороги, Меконг и повседневность","editionPage":"Стр. 9","currentC":27,"weatherSummary":"Самое резкое похолодание в стране: холодная волна обрушила температуру в Исане на 4–6 °C — утром 14–17 °C при сильных порывах ветра; предупреждения о холоде действуют во всех провинциях.","days":[{"dayLabel":"Пн 21.12.","conditionKey":"cool-clear","conditionText":"Холодно, 14 °C, сильный ветер","highC":27,"lowC":14,"rainPct":5},{"dayLabel":"Вт 22.12.","conditionKey":"cool-clear","conditionText":"Сухо, свежо и ясно","highC":28,"lowC":15,"rainPct":5},{"dayLabel":"Ср 23.12.","conditionKey":"sun","conditionText":"Солнечно, чуть мягче","highC":29,"lowC":16,"rainPct":5}],"articleCount":5,"articleCountText":"5 статей","jumpText":"Перейти к рубрике «Исан»","articles":[{"id":"isaan-1","anchorId":"article-isaan-1","kicker":"Погода и предупреждения","location":"Кхонкэн / Накхонратчасима","headline":"14 градусов и пронизывающие порывы: холодный фронт обрушился на Исан — предупреждения объявлены во всех провинциях","readingTimeText":"~1 мин чтения"},{"id":"isaan-2","anchorId":"article-isaan-2","kicker":"Транспорт и мегапроект","location":"Нонгкхай / Корат","headline":"Чисто железнодорожный мост через Меконг к 2030 году: Таиланд, Лаос и Китай утвердили график стройки","readingTimeText":"~1 мин чтения"},{"id":"isaan-3","anchorId":"article-isaan-3","kicker":"Мобильность и граница","location":"Удонтхани / Нонгкхай","headline":"Запуск «Bus to Air»: единый билет AirAsia и госкомпании BKS связывает Исан с Лаосом от 2 500 батов","readingTimeText":"~1 мин чтения"},{"id":"isaan-4","anchorId":"article-isaan-4","kicker":"Здоровье и быт","location":"Бурирам","headline":"Тревога из Бурирама после ярмарочного пирсинга: врачи предостерегают от нестерильных ларьков на зимних фестивалях","readingTimeText":"~1 мин чтения"},{"id":"isaan-5","anchorId":"article-isaan-5","kicker":"Праздники и дорога домой","location":"Накхонратчасима / Удонтхани","headline":"Тихие зимние дни между Коратом, Кхонкэном и Удонтхани: Северо-Восток готовится встречать сотни тысяч земляков","readingTimeText":"~1 мин чтения"}]}],"rainChanceShort":"Дождь","initialRegionId":"bangkok"};
+      var SPEECH_CONTROLLER = null;
       var ARCHIVE_RUBRIC_IDS = Object.keys(ARCHIVE_RUBRICS);
       var STORAGE_KEY = 'thailand_aktuell_issue9_media_v1';
       var VIDEO_KEY = 'thailand_aktuell_issue9_video_v1';
@@ -3082,6 +3219,7 @@
           drawerOpen = Boolean(nextOpen);
           if (drawerOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
           }
           if (drawerEl) {
             if (drawerOpen) drawerEl.removeAttribute('hidden');
@@ -3196,6 +3334,7 @@
               });
             }
           }
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:bookmarks-updated', { detail: bookmarkedIds.slice() }));
         }
 
         function applyEditionSearch() {
@@ -3513,6 +3652,34 @@
           return null;
         }
 
+        var queueActive = false;
+        var queueMode = null;
+        var queueTracks = [];
+        var queueIndex = 0;
+        var rate = 1;
+        var stateListeners = [];
+
+        function getSpeechState() {
+          return {
+            activeId: activeId,
+            status: status,
+            supported: true,
+            queueActive: queueActive,
+            queueMode: queueMode,
+            queueIndex: queueIndex,
+            queueTotal: queueTracks.length,
+            rate: rate,
+          };
+        }
+
+        function notifySpeechState() {
+          syncButtons();
+          var snapshot = getSpeechState();
+          for (var i = 0; i < stateListeners.length; i++) {
+            try { stateListeners[i](snapshot); } catch (e) {}
+          }
+        }
+
         function syncButtons() {
           document.querySelectorAll('[data-speech-toggle]').forEach(function (btn) {
             var id = btn.getAttribute('data-speech-toggle');
@@ -3540,22 +3707,51 @@
           status = 'idle';
           chunks = [];
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           try { synth.cancel(); } catch (e) {}
-          syncButtons();
+          notifySpeechState();
+        }
+
+        function startQueueTrack(trackIdx, myToken) {
+          if (myToken !== token) return;
+          while (trackIdx < queueTracks.length) {
+            var tr = queueTracks[trackIdx];
+            var nextChunks = splitChunks(tr.text, 220);
+            if (nextChunks.length > 0) {
+              queueActive = true;
+              queueIndex = trackIdx;
+              activeId = tr.id;
+              chunks = nextChunks;
+              chunkIndex = 0;
+              status = 'playing';
+              notifySpeechState();
+              speakChunk(0, myToken);
+              return;
+            }
+            trackIdx += 1;
+          }
+          stopSpeech();
         }
 
         function speakChunk(idx, myToken) {
           if (myToken !== token) return;
           if (idx >= chunks.length) {
+            if (queueActive && queueIndex + 1 < queueTracks.length) {
+              startQueueTrack(queueIndex + 1, myToken);
+              return;
+            }
             stopSpeech();
             return;
           }
           chunkIndex = idx;
           status = 'playing';
-          syncButtons();
+          notifySpeechState();
           var utt = new window.SpeechSynthesisUtterance(chunks[idx]);
           utt.lang = SPEECH_UI.langTag;
-          utt.rate = 1;
+          utt.rate = rate;
           utt.pitch = 1;
           var v = pickVoice();
           if (v) utt.voice = v;
@@ -3570,6 +3766,24 @@
           synth.speak(utt);
         }
 
+        function pauseCurrent() {
+          status = 'paused';
+          notifySpeechState();
+          try { if (synth.pause) synth.pause(); } catch (err) {}
+        }
+
+        function resumeCurrent() {
+          if (synth.paused && synth.resume) {
+            status = 'playing';
+            notifySpeechState();
+            try { synth.resume(); return; } catch (err) {}
+          }
+          token += 1;
+          var resumeToken = token;
+          try { synth.cancel(); } catch (err) {}
+          speakChunk(chunkIndex, resumeToken);
+        }
+
         function extractArticleText(articleEl) {
           var pieces = [];
           var h3 = articleEl.querySelector('h3');
@@ -3581,6 +3795,60 @@
           });
           return pieces.join(' ').trim();
         }
+
+        SPEECH_CONTROLLER = {
+          getState: getSpeechState,
+          extractArticleTextById: function (articleId) {
+            var el = document.querySelector('article[data-article-id="' + articleId + '"]');
+            return el ? extractArticleText(el) : '';
+          },
+          subscribe: function (fn) {
+            stateListeners.push(fn);
+            fn(getSpeechState());
+          },
+          playQueue: function (tracks, startIdx, mode) {
+            if (!tracks || !tracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            queueTracks = tracks.slice();
+            queueMode = mode;
+            queueActive = true;
+            var safeIdx = Math.max(0, Math.min(startIdx || 0, queueTracks.length - 1));
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(safeIdx, myToken);
+          },
+          togglePlayPause: function () {
+            if (status === 'playing') pauseCurrent();
+            else if (status === 'paused') resumeCurrent();
+          },
+          nextTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            if (queueIndex + 1 >= queueTracks.length) { stopSpeech(); return; }
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(queueIndex + 1, myToken);
+          },
+          prevTrack: function () {
+            if (!queueActive || !queueTracks.length) return;
+            var targetIdx = queueIndex > 0 ? queueIndex - 1 : 0;
+            token += 1;
+            var myToken = token;
+            try { synth.cancel(); } catch (e) {}
+            startQueueTrack(targetIdx, myToken);
+          },
+          setRate: function (nextRate) {
+            rate = Math.max(0.5, Math.min(2, Number(nextRate) || 1));
+            notifySpeechState();
+            if (status === 'playing' && chunks.length) {
+              token += 1;
+              var myToken = token;
+              try { synth.cancel(); } catch (e) {}
+              speakChunk(chunkIndex, myToken);
+            }
+          },
+          stop: stopSpeech,
+        };
 
         document.addEventListener('click', function (e) {
           var stopTarget = e.target && e.target.closest ? e.target.closest('[data-speech-stop]') : null;
@@ -3594,22 +3862,12 @@
           if (!id) return;
 
           if (activeId === id && status === 'playing') {
-            status = 'paused';
-            syncButtons();
-            try { if (synth.pause) synth.pause(); } catch (err) {}
+            pauseCurrent();
             return;
           }
 
           if (activeId === id && status === 'paused') {
-            if (synth.paused && synth.resume) {
-              status = 'playing';
-              syncButtons();
-              try { synth.resume(); return; } catch (err) {}
-            }
-            token += 1;
-            var resumeToken = token;
-            try { synth.cancel(); } catch (err) {}
-            speakChunk(chunkIndex, resumeToken);
+            resumeCurrent();
             return;
           }
 
@@ -3624,9 +3882,13 @@
           activeId = id;
           chunks = nextChunks;
           chunkIndex = 0;
+          queueActive = false;
+          queueMode = null;
+          queueTracks = [];
+          queueIndex = 0;
           status = 'playing';
           try { synth.cancel(); } catch (err) {}
-          syncButtons();
+          notifySpeechState();
           speakChunk(0, playToken);
         });
 
@@ -3796,6 +4058,7 @@
           mapOpen = Boolean(next);
           if (mapOpen) {
             window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-briefing-drawer'));
             drawer.removeAttribute('hidden');
           } else {
             drawer.setAttribute('hidden', '');
@@ -3969,6 +4232,380 @@
         selectRegion(activeId);
       }
 
+      function initAudioBriefing() {
+        var drawer = document.querySelector('[data-briefing-drawer="true"]');
+        if (!drawer || !BRIEFING_DATA) return;
+        var toggleBtn = document.querySelector('[data-briefing-drawer-toggle="true"]');
+        var toolbarBadge = document.querySelector('[data-briefing-toolbar-badge="true"]');
+        var closeBtn = drawer.querySelector('[data-briefing-drawer-close="true"]');
+        var durationEl = drawer.querySelector('[data-briefing-duration="true"]');
+        var statusEl = drawer.querySelector('[data-briefing-status="true"]');
+        var progressEl = drawer.querySelector('[data-briefing-progress="true"]');
+        var rubricEl = drawer.querySelector('[data-briefing-rubric="true"]');
+        var headlineEl = drawer.querySelector('[data-briefing-headline="true"]');
+        var prevBtn = drawer.querySelector('[data-briefing-prev="true"]');
+        var playBtn = drawer.querySelector('[data-briefing-play="true"]');
+        var nextBtn = drawer.querySelector('[data-briefing-next="true"]');
+        var stopBtn = drawer.querySelector('[data-briefing-stop="true"]');
+        var unsupportedEl = drawer.querySelector('[data-briefing-unsupported="true"]');
+        var emptyEl = drawer.querySelector('[data-briefing-empty="true"]');
+        var digestGrid = drawer.querySelector('[data-briefing-digest-grid="true"]');
+        var queueList = drawer.querySelector('[data-briefing-queue-list="true"]');
+        var tabs = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-tab]'));
+        var rateBtns = Array.prototype.slice.call(drawer.querySelectorAll('[data-briefing-rate]'));
+
+        var miniBar = document.querySelector('[data-briefing-mini-bar="true"]');
+        var miniCount = document.querySelector('[data-briefing-mini-count="true"]');
+        var miniRubric = document.querySelector('[data-briefing-mini-rubric="true"]');
+        var miniHeadline = document.querySelector('[data-briefing-mini-headline="true"]');
+        var miniPlayBtn = document.querySelector('[data-briefing-mini-play="true"]');
+        var miniNextBtn = document.querySelector('[data-briefing-mini-next="true"]');
+        var miniStopBtn = document.querySelector('[data-briefing-mini-stop="true"]');
+        var miniOpenBtn = document.querySelector('[data-briefing-mini-open="true"]');
+
+        var L = BRIEFING_DATA.labels;
+        var editionById = {};
+        (BRIEFING_DATA.editionItems || []).forEach(function (it) { editionById[it.id] = it; });
+
+        var drawerOpen = false;
+        var activeMode = 'briefing';
+        var bookmarkedIds = [];
+        var rateVal = 1;
+        var speechState = SPEECH_CONTROLLER
+          ? SPEECH_CONTROLLER.getState()
+          : { activeId: null, status: 'idle', supported: false, queueActive: false, queueMode: null, queueIndex: 0, queueTotal: 0, rate: 1 };
+
+        function readSavedBookmarkIds() {
+          try {
+            var raw = localStorage.getItem(BOOKMARKS_UI.storageKey);
+            var parsed = raw ? JSON.parse(raw) : {};
+            var list = parsed && Array.isArray(parsed[BOOKMARKS_UI.issueSlug]) ? parsed[BOOKMARKS_UI.issueSlug] : [];
+            return list.filter(function (id) { return Boolean(editionById[id]); });
+          } catch (e) {
+            return [];
+          }
+        }
+        bookmarkedIds = readSavedBookmarkIds();
+
+        function getItemsForMode(mode) {
+          if (mode === 'briefing') return BRIEFING_DATA.briefingItems || [];
+          if (mode === 'edition') return BRIEFING_DATA.editionItems || [];
+          var out = [];
+          for (var i = 0; i < bookmarkedIds.length; i++) {
+            if (editionById[bookmarkedIds[i]]) out.push(editionById[bookmarkedIds[i]]);
+          }
+          return out;
+        }
+
+        function formatApproxMinutes(items, mode, rate) {
+          if (!items.length) return '';
+          var r = rate > 0.25 ? rate : 1;
+          var mins = 1;
+          if (mode === 'briefing') {
+            var chars = 0;
+            for (var i = 0; i < items.length; i++) chars += (items[i].briefingSpeechText || '').length;
+            mins = Math.max(1, Math.round(chars / (950 * r)));
+          } else {
+            var sum = 0;
+            for (var j = 0; j < items.length; j++) sum += Math.max(1, items[j].readingMinutes || 1);
+            mins = Math.max(1, Math.round(sum / r));
+          }
+          return mins <= 1 ? L.durationOneLabel : L.durationManyTemplate.replace('__M__', String(mins));
+        }
+
+        function setBriefingOpen(next) {
+          drawerOpen = Boolean(next);
+          if (drawerOpen) {
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-bookmarks-drawer'));
+            window.dispatchEvent(new CustomEvent('thailand-aktuell:close-map-drawer'));
+            drawer.removeAttribute('hidden');
+          } else {
+            drawer.setAttribute('hidden', '');
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+            toggleBtn.classList.toggle('is-drawer-open', drawerOpen);
+          }
+          renderAll();
+        }
+
+        function jumpToAnchor(anchorId) {
+          setBriefingOpen(false);
+          window.dispatchEvent(new CustomEvent('thailand-aktuell:clear-edition-filters'));
+          if (anchorId) {
+            var target = document.getElementById(anchorId.replace(/^#/, ''));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+
+        function startQueueFrom(mode, startIdx) {
+          if (!SPEECH_CONTROLLER) return;
+          var items = getItemsForMode(mode);
+          if (!items.length) return;
+          var tracks = items.map(function (it) {
+            var text = mode === 'briefing'
+              ? it.briefingSpeechText
+              : (SPEECH_CONTROLLER.extractArticleTextById(it.id) || it.headline);
+            return { id: it.id, text: text };
+          });
+          SPEECH_CONTROLLER.playQueue(tracks, startIdx, mode);
+        }
+
+        function renderQueueList(items) {
+          if (!queueList) return;
+          queueList.textContent = '';
+          var playingThisMode = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+          items.forEach(function (it, idx) {
+            var isCur = playingThisMode && speechState.queueIndex === idx && speechState.activeId === it.id;
+            var isPlaying = isCur && speechState.status === 'playing';
+            var li = document.createElement('li');
+            li.className = 'briefing-queue-row';
+            li.setAttribute('data-active-track', isCur ? 'true' : 'false');
+            var left = document.createElement('div');
+            left.className = 'briefing-queue-left';
+            var pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'briefing-item-play' + (isPlaying ? ' is-playing' : '');
+            pBtn.textContent = isPlaying ? '❚❚' : '▶';
+            pBtn.setAttribute('aria-label', (isPlaying ? L.pauseLabel : L.playFromHereLabel) + ': ' + it.headline);
+            pBtn.disabled = !speechState.supported;
+            pBtn.addEventListener('click', function () {
+              if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+              else startQueueFrom(activeMode, idx);
+            });
+            var info = document.createElement('div');
+            info.style.minWidth = '0';
+            var meta = document.createElement('div');
+            meta.className = 'briefing-card-meta';
+            meta.style.fontSize = '10px';
+            var num = document.createElement('span');
+            num.className = 'briefing-num';
+            num.textContent = String(idx + 1).padStart(2, '0');
+            var rub = document.createElement('span');
+            rub.className = 'briefing-rubric';
+            rub.textContent = it.rubricTitle;
+            var rt = document.createElement('span');
+            rt.className = 'meta-mono';
+            rt.textContent = '· ' + it.readingTimeText;
+            meta.appendChild(num);
+            meta.appendChild(rub);
+            meta.appendChild(rt);
+            var titleLink = document.createElement('a');
+            titleLink.className = 'briefing-queue-title';
+            titleLink.setAttribute('href', '#' + it.anchorId);
+            titleLink.setAttribute('data-briefing-jump-link', 'true');
+            titleLink.textContent = it.headline;
+            info.appendChild(meta);
+            info.appendChild(titleLink);
+            left.appendChild(pBtn);
+            left.appendChild(info);
+            var readLink = document.createElement('a');
+            readLink.className = 'briefing-card-read';
+            readLink.setAttribute('href', '#' + it.anchorId);
+            readLink.setAttribute('data-briefing-jump-link', 'true');
+            readLink.textContent = L.readArticleLabel + ' →';
+            li.appendChild(left);
+            li.appendChild(readLink);
+            queueList.appendChild(li);
+          });
+        }
+
+        function renderAll() {
+          var items = getItemsForMode(activeMode);
+          var isAnyQueue = speechState.queueActive && (speechState.status === 'playing' || speechState.status === 'paused');
+          var isCurModeQueue = isAnyQueue && speechState.queueMode === activeMode;
+          var activeSourceItems = isAnyQueue ? getItemsForMode(speechState.queueMode) : items;
+          var activeItem = isAnyQueue ? (activeSourceItems[speechState.queueIndex] || items[0] || null) : (items[0] || null);
+          var dispNum = isAnyQueue ? (speechState.queueIndex + 1) : (items.length ? 1 : 0);
+          var dispTotal = isAnyQueue ? speechState.queueTotal : items.length;
+
+          // Update tabs & counts
+          tabs.forEach(function (t) {
+            var m = t.getAttribute('data-briefing-tab');
+            var on = m === activeMode;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (m === 'briefing') t.textContent = L.modeBriefingTemplate.replace('__N__', String((BRIEFING_DATA.briefingItems || []).length));
+            else if (m === 'bookmarks') t.textContent = L.modeBookmarksTemplate.replace('__N__', String(bookmarkedIds.length));
+            else if (m === 'edition') t.textContent = L.modeEditionTemplate.replace('__N__', String((BRIEFING_DATA.editionItems || []).length));
+          });
+
+          if (toolbarBadge) {
+            if (isAnyQueue) {
+              toolbarBadge.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              toolbarBadge.removeAttribute('hidden');
+            } else {
+              toolbarBadge.setAttribute('hidden', '');
+            }
+          }
+          if (toggleBtn) toggleBtn.classList.toggle('is-active', isAnyQueue && !drawerOpen);
+
+          if (durationEl) {
+            var durText = formatApproxMinutes(items, activeMode, rateVal);
+            durationEl.textContent = durText;
+            if (durText) durationEl.removeAttribute('hidden');
+            else durationEl.setAttribute('hidden', '');
+          }
+          if (unsupportedEl) {
+            if (!speechState.supported) unsupportedEl.removeAttribute('hidden');
+            else unsupportedEl.setAttribute('hidden', '');
+          }
+          if (statusEl) {
+            statusEl.classList.toggle('is-playing', isAnyQueue && speechState.status === 'playing');
+            statusEl.classList.toggle('is-paused', isAnyQueue && speechState.status === 'paused');
+            statusEl.textContent = (isAnyQueue && speechState.status === 'playing')
+              ? L.playingStatusLabel
+              : ((isAnyQueue && speechState.status === 'paused') ? L.pausedStatusLabel : L.readyStatusLabel);
+          }
+          if (progressEl) {
+            progressEl.textContent = dispTotal > 0
+              ? L.trackProgressTemplate.replace('__C__', String(dispNum)).replace('__T__', String(dispTotal))
+              : '';
+          }
+          if (rubricEl) rubricEl.textContent = activeItem ? activeItem.rubricTitle : '';
+          if (headlineEl) headlineEl.textContent = activeItem ? activeItem.headline : L.emptyBookmarksHeading;
+
+          if (prevBtn) prevBtn.disabled = !isAnyQueue || speechState.queueIndex <= 0;
+          if (nextBtn) nextBtn.disabled = !isAnyQueue || speechState.queueIndex + 1 >= speechState.queueTotal;
+          if (stopBtn) {
+            if (isAnyQueue) stopBtn.removeAttribute('hidden');
+            else stopBtn.setAttribute('hidden', '');
+          }
+          if (playBtn) {
+            playBtn.disabled = !speechState.supported || !items.length;
+            if (isCurModeQueue && speechState.status === 'playing') playBtn.textContent = '❚❚ ' + L.pauseLabel;
+            else if (isCurModeQueue && speechState.status === 'paused') playBtn.textContent = '▶ ' + L.resumeLabel;
+            else playBtn.textContent = '▶ ' + (activeMode === 'briefing' ? L.playBriefingLabel : L.playQueueLabel);
+          }
+
+          rateBtns.forEach(function (rb) {
+            var v = Number(rb.getAttribute('data-briefing-rate'));
+            var on = Math.abs(v - rateVal) < 0.01;
+            rb.classList.toggle('is-active', on);
+            rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+
+          if (!items.length) {
+            if (emptyEl) emptyEl.removeAttribute('hidden');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else if (activeMode === 'briefing') {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) {
+              digestGrid.removeAttribute('hidden');
+              digestGrid.querySelectorAll('[data-briefing-item]').forEach(function (card) {
+                var idx = Number(card.getAttribute('data-briefing-item'));
+                var aid = card.getAttribute('data-article-id');
+                var isCur = isCurModeQueue && speechState.queueIndex === idx && speechState.activeId === aid;
+                var isPl = isCur && speechState.status === 'playing';
+                card.setAttribute('data-active-track', isCur ? 'true' : 'false');
+                var btn = card.querySelector('[data-briefing-play-item]');
+                if (btn) {
+                  btn.disabled = !speechState.supported;
+                  btn.classList.toggle('is-playing', isPl);
+                  btn.textContent = isPl ? ('❚❚ ' + L.pauseLabel) : ('▶ ' + L.playFromHereLabel);
+                }
+              });
+            }
+            if (queueList) queueList.setAttribute('hidden', '');
+          } else {
+            if (emptyEl) emptyEl.setAttribute('hidden', '');
+            if (digestGrid) digestGrid.setAttribute('hidden', '');
+            if (queueList) {
+              queueList.removeAttribute('hidden');
+              renderQueueList(items);
+            }
+          }
+
+          // Collapsed Now-Playing mini strip
+          if (miniBar) {
+            if (isAnyQueue && !drawerOpen && activeItem) {
+              miniBar.removeAttribute('hidden');
+              if (miniCount) miniCount.textContent = (speechState.queueIndex + 1) + '/' + speechState.queueTotal;
+              if (miniRubric) miniRubric.textContent = activeItem.rubricTitle;
+              if (miniHeadline) miniHeadline.textContent = activeItem.headline;
+              if (miniPlayBtn) {
+                miniPlayBtn.textContent = speechState.status === 'playing'
+                  ? ('❚❚ ' + L.pauseLabel)
+                  : ('▶ ' + L.resumeLabel);
+              }
+              if (miniNextBtn) miniNextBtn.disabled = speechState.queueIndex + 1 >= speechState.queueTotal;
+            } else {
+              miniBar.setAttribute('hidden', '');
+            }
+          }
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { setBriefingOpen(!drawerOpen); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setBriefingOpen(false); });
+        if (miniOpenBtn) miniOpenBtn.addEventListener('click', function () { setBriefingOpen(true); });
+        window.addEventListener('thailand-aktuell:close-briefing-drawer', function () { setBriefingOpen(false); });
+        window.addEventListener('thailand-aktuell:bookmarks-updated', function (ev) {
+          bookmarkedIds = (ev && Array.isArray(ev.detail)) ? ev.detail.slice() : readSavedBookmarkIds();
+          renderAll();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drawerOpen) setBriefingOpen(false);
+        });
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            activeMode = t.getAttribute('data-briefing-tab') || 'briefing';
+            renderAll();
+          });
+        });
+
+        rateBtns.forEach(function (rb) {
+          rb.addEventListener('click', function () {
+            rateVal = Number(rb.getAttribute('data-briefing-rate')) || 1;
+            if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.setRate(rateVal);
+            else renderAll();
+          });
+        });
+
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            var isCurModeQueue = speechState.queueActive && speechState.queueMode === activeMode && (speechState.status === 'playing' || speechState.status === 'paused');
+            if (isCurModeQueue && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom(activeMode, 0);
+          });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.prevTrack(); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (stopBtn) stopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+        if (miniPlayBtn) miniPlayBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause(); });
+        if (miniNextBtn) miniNextBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.nextTrack(); });
+        if (miniStopBtn) miniStopBtn.addEventListener('click', function () { if (SPEECH_CONTROLLER) SPEECH_CONTROLLER.stop(); });
+
+        drawer.addEventListener('click', function (e) {
+          var playItemBtn = e.target && e.target.closest ? e.target.closest('[data-briefing-play-item]') : null;
+          if (playItemBtn) {
+            var idx = Number(playItemBtn.getAttribute('data-briefing-play-item'));
+            var card = playItemBtn.closest('[data-briefing-item]');
+            var aid = card ? card.getAttribute('data-article-id') : '';
+            var isCur = speechState.queueActive && speechState.queueMode === 'briefing' && speechState.queueIndex === idx && speechState.activeId === aid;
+            if (isCur && SPEECH_CONTROLLER) SPEECH_CONTROLLER.togglePlayPause();
+            else startQueueFrom('briefing', idx);
+            return;
+          }
+          var jumpLink = e.target && e.target.closest ? e.target.closest('[data-briefing-jump-link="true"]') : null;
+          if (jumpLink) {
+            e.preventDefault();
+            jumpToAnchor(jumpLink.getAttribute('href') || '');
+          }
+        });
+
+        if (SPEECH_CONTROLLER) {
+          SPEECH_CONTROLLER.subscribe(function (nextState) {
+            speechState = nextState;
+            rateVal = nextState.rate || rateVal;
+            renderAll();
+          });
+        } else {
+          renderAll();
+        }
+      }
+
       applyConsentUi(readConsent());
       renderSlots();
       renderVideo();
@@ -3977,6 +4614,7 @@
       initArticleShareCopy();
       initFloatingQuickNav();
       initArticleSpeech();
+      initAudioBriefing();
       initReadingPreferences();
       initBahtConverter();
       initThailandMap();
