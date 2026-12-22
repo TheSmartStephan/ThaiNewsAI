@@ -1,9 +1,24 @@
 import { useState } from 'react';
-import { Bookmark, Check, Clock, Link2, Mail, MessageCircle, Pause, Play, Share2, Square, Volume2 } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Clock,
+  Link2,
+  Mail,
+  MessageCircle,
+  Pause,
+  Play,
+  Share2,
+  Square,
+  Volume2,
+} from 'lucide-react';
 import { CURRENT_ISSUE_SLUG, resolvePublicHttpsUrl } from '../data/sharedMedia';
 import { LANGUAGES, type ArticleData, type EditionUI, type LangCode, type MediaSlotId, type RubricSectionData } from '../data/types';
 import { CURRENT_ISSUE_ISO_DATE, getArticleSeo } from '../utils/articleSeo';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
+import { FOCUS_READER_UI_LABELS } from '../utils/focusReader';
 import {
   READER_UI_LABELS,
   buildArticleShareLinks,
@@ -29,6 +44,9 @@ interface RubricSectionProps {
   bookmarkedIds?: ReadonlySet<string>;
   bookmarksOnly?: boolean;
   onToggleBookmark?: (articleId: string) => void;
+  readArticleIds?: ReadonlySet<string>;
+  onOpenFocusArticle?: (articleId: string) => void;
+  onToggleReadArticle?: (articleId: string) => void;
   speechState?: ArticleSpeechState;
   onToggleArticleSpeech?: (articleId: string, text: string) => void;
   onStopArticleSpeech?: () => void;
@@ -61,6 +79,9 @@ function ArticleCard({
   onStopArticleSpeech,
   isBookmarked = false,
   onToggleBookmark,
+  isRead = false,
+  onOpenFocusArticle,
+  onToggleReadArticle,
   onOpenInsertPhoto,
   onRemovePhoto,
 }: {
@@ -77,6 +98,9 @@ function ArticleCard({
   onStopArticleSpeech?: () => void;
   isBookmarked?: boolean;
   onToggleBookmark?: (articleId: string) => void;
+  isRead?: boolean;
+  onOpenFocusArticle?: (articleId: string) => void;
+  onToggleReadArticle?: (articleId: string) => void;
   onOpenInsertPhoto: (slotId: MediaSlotId, caption: string) => void;
   onRemovePhoto: (slotId: MediaSlotId) => void;
 }) {
@@ -87,6 +111,7 @@ function ArticleCard({
   const readerLabels = READER_UI_LABELS[activeLang];
   const speechLabels = SPEECH_UI_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
+  const focusLabels = FOCUS_READER_UI_LABELS[activeLang];
   const readingMinutes = estimateReadingMinutes(article, activeLang);
   const isThisArticleActive = speechState?.activeArticleId === article.id;
   const isThisPlaying = isThisArticleActive && speechState?.status === 'playing';
@@ -139,6 +164,7 @@ function ArticleCard({
       itemType="https://schema.org/NewsArticle"
       data-meta-title={seo.metaTitle}
       data-meta-description={seo.metaDescription}
+      data-article-read={isRead ? 'true' : 'false'}
       className={`pb-6 mb-2 border-b border-[#CBC4B6] lg:border-b-0 scroll-mt-16 ${
         isFeature ? 'lg:col-span-2' : 'lg:col-span-1'
       }`}
@@ -236,6 +262,31 @@ function ArticleCard({
               aria-hidden="true"
             />
             <span>{isBookmarked ? bookmarkLabels.bookmarkedLabel : bookmarkLabels.bookmarkLabel}</span>
+          </button>
+        )}
+        {onOpenFocusArticle && (
+          <button
+            type="button"
+            onClick={() => onOpenFocusArticle(article.id)}
+            aria-label={focusLabels.openFocusAria(article.headline)}
+            data-testid={`focus-open-${article.id}`}
+            className="no-print inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#CBC4B6] bg-[#EFECE3]/80 text-[#3A352E] hover:border-[#161412] hover:text-[#161412] text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
+          >
+            <BookOpen className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+            <span>{focusLabels.openFocusButtonLabel}</span>
+          </button>
+        )}
+        {onToggleReadArticle && isRead && (
+          <button
+            type="button"
+            onClick={() => onToggleReadArticle(article.id)}
+            aria-pressed={true}
+            aria-label={focusLabels.markUnreadAria(article.headline)}
+            data-testid={`read-badge-${article.id}`}
+            className="no-print inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#185A37]/40 bg-[#185A37]/10 text-[#185A37] hover:border-[#185A37] text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
+          >
+            <CheckCircle2 className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+            <span>{focusLabels.readBadgeLabel}</span>
           </button>
         )}
       </div>
@@ -368,6 +419,9 @@ export function RubricSection({
   bookmarkedIds,
   bookmarksOnly = false,
   onToggleBookmark,
+  readArticleIds,
+  onOpenFocusArticle,
+  onToggleReadArticle,
   speechState,
   onToggleArticleSpeech,
   onStopArticleSpeech,
@@ -450,6 +504,9 @@ export function RubricSection({
                   onStopArticleSpeech={onStopArticleSpeech}
                   isBookmarked={Boolean(bookmarkedIds?.has(article.id))}
                   onToggleBookmark={onToggleBookmark}
+                  isRead={Boolean(readArticleIds?.has(article.id))}
+                  onOpenFocusArticle={onOpenFocusArticle}
+                  onToggleReadArticle={onToggleReadArticle}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -479,6 +536,9 @@ export function RubricSection({
                   onStopArticleSpeech={onStopArticleSpeech}
                   isBookmarked={Boolean(bookmarkedIds?.has(leadArticle.id))}
                   onToggleBookmark={onToggleBookmark}
+                  isRead={Boolean(readArticleIds?.has(leadArticle.id))}
+                  onOpenFocusArticle={onOpenFocusArticle}
+                  onToggleReadArticle={onToggleReadArticle}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -500,6 +560,9 @@ export function RubricSection({
                   onStopArticleSpeech={onStopArticleSpeech}
                   isBookmarked={Boolean(bookmarkedIds?.has(secondArticle.id))}
                   onToggleBookmark={onToggleBookmark}
+                  isRead={Boolean(readArticleIds?.has(secondArticle.id))}
+                  onOpenFocusArticle={onOpenFocusArticle}
+                  onToggleReadArticle={onToggleReadArticle}
                   onOpenInsertPhoto={onOpenInsertPhoto}
                   onRemovePhoto={onRemovePhoto}
                 />
@@ -534,6 +597,9 @@ export function RubricSection({
                     onStopArticleSpeech={onStopArticleSpeech}
                     isBookmarked={Boolean(bookmarkedIds?.has(article.id))}
                     onToggleBookmark={onToggleBookmark}
+                    isRead={Boolean(readArticleIds?.has(article.id))}
+                    onOpenFocusArticle={onOpenFocusArticle}
+                    onToggleReadArticle={onToggleReadArticle}
                     onOpenInsertPhoto={onOpenInsertPhoto}
                     onRemovePhoto={onRemovePhoto}
                   />

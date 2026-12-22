@@ -30,6 +30,7 @@ import { PublishedIssuesArchive } from './components/PublishedIssuesArchive';
 import { PrivacySection } from './components/PrivacySection';
 import { ImpressumFooter } from './components/ImpressumFooter';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { FocusReaderModal } from './components/FocusReaderModal';
 import { PhotoInsertModal } from './components/PhotoInsertModal';
 import { OG_LOCALES, buildEditionJsonLd, getArticleSeo } from './utils/articleSeo';
 import {
@@ -39,6 +40,17 @@ import {
   saveBookmarksForIssue,
   toggleBookmarkId,
 } from './utils/bookmarks';
+import {
+  READ_ARTICLES_STORAGE_KEY,
+  buildFocusArticleSequence,
+  calculateReadingProgress,
+  findFirstUnreadArticleId,
+  loadReadArticlesForIssue,
+  markArticleReadId,
+  resolveAdjacentFocusArticles,
+  saveReadArticlesForIssue,
+  toggleArticleReadId,
+} from './utils/focusReader';
 import { buildStandaloneEditionHtml, triggerHtmlDownload } from './utils/htmlExporter';
 import { READER_UI_LABELS, estimateReadingMinutes, matchesArticleSearch } from './utils/readerTools';
 import {
@@ -87,6 +99,10 @@ export default function App() {
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() =>
     loadBookmarksForIssue(CURRENT_ISSUE_SLUG)
   );
+  const [readArticleIds, setReadArticleIds] = useState<string[]>(() =>
+    loadReadArticlesForIssue(CURRENT_ISSUE_SLUG)
+  );
+  const [focusArticleId, setFocusArticleId] = useState<string | null>(null);
   const [bookmarksOnly, setBookmarksOnly] = useState<boolean>(false);
   const [mapDrawerOpen, setMapDrawerOpen] = useState<boolean>(false);
   const [briefingDrawerOpen, setBriefingDrawerOpen] = useState<boolean>(false);
@@ -186,6 +202,23 @@ export default function App() {
     setBookmarksOnly(false);
   }
 
+  function handleMarkArticleRead(articleId: string) {
+    setReadArticleIds((prev) =>
+      saveReadArticlesForIssue(CURRENT_ISSUE_SLUG, markArticleReadId(prev, articleId))
+    );
+  }
+
+  function handleToggleReadArticle(articleId: string) {
+    setReadArticleIds((prev) =>
+      saveReadArticlesForIssue(CURRENT_ISSUE_SLUG, toggleArticleReadId(prev, articleId))
+    );
+  }
+
+  function handleOpenFocusArticle(articleId: string) {
+    setFocusArticleId(articleId);
+    handleMarkArticleRead(articleId);
+  }
+
   const readerLabels = READER_UI_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const archiveLabels = ARCHIVE_LABELS[activeLang];
@@ -196,6 +229,30 @@ export default function App() {
     () => buildAudioQueueForMode(edition, 'bookmarks', bookmarkedIds),
     [edition, bookmarkedIds]
   );
+  const focusSequence = useMemo(() => buildFocusArticleSequence(edition), [edition]);
+  const readArticleIdSet = useMemo(() => new Set(readArticleIds), [readArticleIds]);
+  const readProgress = useMemo(
+    () =>
+      calculateReadingProgress(
+        readArticleIdSet,
+        focusSequence.map((entry) => entry.id)
+      ),
+    [readArticleIdSet, focusSequence]
+  );
+  const focusAdjacent = useMemo(
+    () =>
+      focusArticleId
+        ? resolveAdjacentFocusArticles(focusSequence, focusArticleId)
+        : { current: null, prev: null, next: null, index: -1 },
+    [focusSequence, focusArticleId]
+  );
+
+  function handleOpenNextUnreadFocus() {
+    const nextId = findFirstUnreadArticleId(focusSequence, readArticleIdSet);
+    if (nextId) {
+      handleOpenFocusArticle(nextId);
+    }
+  }
 
   function handleJumpFromMap(anchorId: string) {
     if (editionSearchQuery.trim() || bookmarksOnly) {
@@ -466,6 +523,9 @@ export default function App() {
       if (e.key === BOOKMARKS_STORAGE_KEY || e.key === null) {
         setBookmarkedIds(loadBookmarksForIssue(CURRENT_ISSUE_SLUG));
       }
+      if (e.key === READ_ARTICLES_STORAGE_KEY || e.key === null) {
+        setReadArticleIds(loadReadArticlesForIssue(CURRENT_ISSUE_SLUG));
+      }
     }
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
@@ -689,6 +749,8 @@ export default function App() {
           onNextQueueTrack={handleNextQueueTrack}
           onStopSpeech={handleStopArticleSpeech}
           onChangeSpeechRate={handleChangeSpeechRate}
+          readProgress={readProgress}
+          onOpenFocusMode={handleOpenNextUnreadFocus}
           onJumpToAnchor={handleJumpFromMap}
         />
 
@@ -735,6 +797,9 @@ export default function App() {
                 bookmarkedIds={bookmarkedIdSet}
                 bookmarksOnly={bookmarksOnly}
                 onToggleBookmark={handleToggleBookmark}
+                readArticleIds={readArticleIdSet}
+                onOpenFocusArticle={handleOpenFocusArticle}
+                onToggleReadArticle={handleToggleReadArticle}
                 speechState={speechState}
                 onToggleArticleSpeech={handleToggleArticleSpeech}
                 onStopArticleSpeech={handleStopArticleSpeech}
@@ -789,6 +854,27 @@ export default function App() {
         onOpenModal={() => setConsentModalOpen(true)}
         onCloseModal={() => setConsentModalOpen(false)}
         onSaveConsent={handleSaveConsent}
+      />
+
+      {/* Distraction-Free Broadsheet Focus Reader Overlay */}
+      <FocusReaderModal
+        activeLang={activeLang}
+        ui={ui}
+        current={focusAdjacent.current}
+        prev={focusAdjacent.prev}
+        next={focusAdjacent.next}
+        sharedImages={sharedImages}
+        isBookmarked={Boolean(focusAdjacent.current && bookmarkedIdSet.has(focusAdjacent.current.id))}
+        isRead={Boolean(focusAdjacent.current && readArticleIdSet.has(focusAdjacent.current.id))}
+        readingPrefs={readingPrefs}
+        speechState={speechState}
+        onSelectArticle={handleOpenFocusArticle}
+        onClose={() => setFocusArticleId(null)}
+        onToggleBookmark={handleToggleBookmark}
+        onToggleRead={handleToggleReadArticle}
+        onStepFontSize={handleStepFontSize}
+        onToggleArticleSpeech={handleToggleArticleSpeech}
+        onJumpToAnchor={handleJumpFromMap}
       />
 
       {/* Shared Photo Upload / URL Modal */}

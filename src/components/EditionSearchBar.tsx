@@ -24,6 +24,7 @@ import {
   type BriefingQueueMode,
 } from '../utils/audioBriefing';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
+import { FOCUS_READER_UI_LABELS, type ReadingProgressStats } from '../utils/focusReader';
 import { READER_UI_LABELS } from '../utils/readerTools';
 import {
   READING_FONT_SIZES,
@@ -78,6 +79,8 @@ interface EditionSearchBarProps {
   onNextQueueTrack: () => void;
   onStopSpeech: () => void;
   onChangeSpeechRate: (rate: BriefingPlaybackRate) => void;
+  readProgress: ReadingProgressStats;
+  onOpenFocusMode: () => void;
   onJumpToAnchor?: (anchorId: string) => void;
 }
 
@@ -125,6 +128,8 @@ export function EditionSearchBar({
   onNextQueueTrack,
   onStopSpeech,
   onChangeSpeechRate,
+  readProgress,
+  onOpenFocusMode,
   onJumpToAnchor,
 }: EditionSearchBarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -133,6 +138,7 @@ export function EditionSearchBar({
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const mapLabels = THAILAND_MAP_UI_LABELS[activeLang];
   const briefingLabels = BRIEFING_UI_LABELS[activeLang];
+  const focusLabels = FOCUS_READER_UI_LABELS[activeLang];
   const isFiltering = query.trim().length > 0 || bookmarksOnly;
   const isMinFont = readingPrefs.fontSize === READING_FONT_SIZES[0];
   const isMaxFont = readingPrefs.fontSize === READING_FONT_SIZES[READING_FONT_SIZES.length - 1];
@@ -195,15 +201,39 @@ export function EditionSearchBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 ml-auto">
-          <span
-            aria-live="polite"
-            data-testid="edition-search-count"
-            className={`font-mono text-xs whitespace-nowrap ${
-              isFiltering ? 'font-bold text-[#8B1E24]' : 'text-[#524B42]'
-            }`}
-          >
-            {labels.matchCountLabel(visibleCount, totalCount)}
-          </span>
+          {isFiltering ? (
+            <span
+              aria-live="polite"
+              data-testid="edition-search-count"
+              className="font-mono text-xs whitespace-nowrap font-bold text-[#8B1E24]"
+            >
+              {labels.matchCountLabel(visibleCount, totalCount)}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenFocusMode}
+              title={focusLabels.toolbarOpenFocusTitle}
+              aria-label={focusLabels.toolbarOpenFocusAria(readProgress.readCount, readProgress.totalCount)}
+              data-testid="focus-progress-btn"
+              className="group relative overflow-hidden inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#CBC4B6] bg-[#F8F5EE] text-[#161412] hover:border-[#8B1E24] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <BookOpen className="w-3 h-3 shrink-0 text-[#8B1E24]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-semibold" data-testid="edition-search-count">
+                {focusLabels.toolbarProgressLabel(readProgress.readCount, readProgress.totalCount)}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#E0D9CB]"
+              >
+                <span
+                  data-testid="focus-progress-bar"
+                  className="block h-full bg-[#8B1E24] transition-[width] duration-200"
+                  style={{ width: `${readProgress.percent}%` }}
+                />
+              </span>
+            </button>
+          )}
 
           <span aria-hidden="true" className="hidden sm:inline text-[#CBC4B6]">
             |

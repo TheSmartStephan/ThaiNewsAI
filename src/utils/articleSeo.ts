@@ -13,7 +13,7 @@ import {
   type NewspaperEdition,
 } from '../data/types';
 
-export const CURRENT_ISSUE_ISO_DATE = '2026-12-21';
+export const CURRENT_ISSUE_ISO_DATE = '2026-12-22';
 
 export const OG_LOCALES: Record<LangCode, string> = {
   de: 'de_DE',

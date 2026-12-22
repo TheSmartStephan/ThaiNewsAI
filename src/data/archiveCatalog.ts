@@ -414,6 +414,111 @@ export function formatIsoDateForDisplay(isoDate: string, lang: LangCode): string
  */
 export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
+    issueNumber: 10,
+    slug: 'ausgabe-10',
+    isoDate: '2026-12-22',
+    dateLine: 'Dienstag, 22. Dezember 2026',
+    title: 'THAILAND AKTUELL — Ausgabe Nr. 10 · Dienstag, 22. Dezember 2026',
+    leadHeadline: 'Schluss mit dem Kopier-Marathon: Thailands Behörden schaffen Papierkopien ab dem 4. Januar endgültig ab',
+    photoCount: 0,
+    languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
+    localized: {
+      de: {
+        issueLabel: 'Ausgabe Nr. 10',
+        dateLine: 'Dienstag, 22. Dezember 2026',
+        leadHeadline: 'Schluss mit dem Kopier-Marathon: Thailands Behörden schaffen Papierkopien ab dem 4. Januar endgültig ab',
+        rubricHeadlines: {
+          ueberregional: [
+            'Schluss mit dem Kopier-Marathon: Thailands Behörden schaffen Papierkopien ab dem 4. Januar endgültig ab',
+            'Dramatische Rettung vor Krabi: Behörden befreien 240 Migranten aus versteckten Insellagern',
+            'Tödliche Job-Falle in Russland: Arbeitsministerium meldet 18 betroffene Thais und zwei Todesfälle',
+            '24-Stunden-Touristenpolizei und Mücken-Offensive: Königreich rüstet sich für die Feiertagswelle',
+            'Beschwerde bei der Menschenrechtskommission: Journalist Murray Hunter prangert Nacht auf Bangkoker Wache an',
+          ],
+          bangkok: [
+            'Machtwechsel auf den Hochbahngleisen: Verkehrsministerium bringt Übertragung der BTS-Linien an die MRTA auf den Weg',
+            'Hochwasser-Alarm am Chao Phraya: Katastrophenschutz warnt Bangkok und sechs Provinzen vor Springflut ab 23. Dezember',
+            'Kostenlose Stadtautobahnen und Skytrain bis zwei Uhr nachts: Hauptstadt lockert den Neujahrs-Verkehr',
+            'OTOP City 2026 in Muang Thong Thani: Premier Anutin eröffnet XXL-Handwerksmesse mit über 2.900 Ständen',
+            'Fujii Kaze nennt Ersatztermin im Nationalstadion – und Klimaforscher warnen vor El-Niño-Hitzerekord 2027',
+          ],
+          pattaya: [
+            'Todesurteile vor dem Provinzgericht Pattaya: Richter sprechen zwei Männer im Fünffach-Mordfall schuldig',
+            'Kettenreaktion auf der Thapphraya Road: Weißer BMW rammt vier Fahrzeuge in Jomtien – acht Verletzte',
+            'Goldkette für 60.000 Baht in zwei Stunden zurück: Blitz-Fahndung der Polizei an der Beach Road',
+            'Verteidigung zweifelt Autopsie an: Im australischen „Koffermord“-Prozess fällt das Urteil am 16. Februar',
+            '390-Meter-Pier in Naklua fertig und Tomorrowland 2027 bestätigt: Ostküste feiert Infrastruktur-Schub',
+          ],
+          'koh-samui': [
+            'Drei-Meter-Brecher im Golf von Thailand: Monsun zwingt Kleinboote an Land und bremst Fährverkehr vor Samui',
+            'Nathon Pier vor dem großen Umbau: Samuis wichtigstes Fährdrehkreuz rüstet für Kreuzfahrtschiffe auf',
+            'Full Moon Party direkt an Heiligabend: Koh Phangan erwartet tausende Feiernde am 24. Dezember',
+            'Pflicht-Galadinner als Preisfalle: Luxusresorts auf Koh Samui schnüren pralle Festtagskalender',
+            'Ang-Thong-Meeresnationalpark wieder offen und Codeshare-Flüge ausgebaut: Neue Impulse für die Insel',
+          ],
+          'koh-chang': [
+            'Vollbelegung zwischen weißem Sand und klarer Ostbrise: Koh Chang startet entspannt in die Weihnachtswoche',
+            'Versicherungscheck vor der Fahrt nach Trat: Was Reisende zu den regionalen Grenzhinweisen wissen sollten',
+            'Flug-Anbindung nach Trat wächst per Codeshare: Schneller vom Langstreckenflug an die Fähranleger',
+            'Fähr-Taktung auf Hochtouren: Autofähren zwischen Laem Ngop und Ao Sapparot fahren gegen den Feiertagsstau an',
+            '24-Stunden-Streifen auch auf den Ostinseln: Touristenpolizei und Nationalparkwächter verstärken Kontrollen',
+          ],
+          phuket: [
+            'Beben im Provinzrathaus: Innenministerium versetzt Phukets Gouverneur Chotnarin Kerdsom nach Thalang-Affäre',
+            'Direkt am Passschalter vorbei zum Gepäckband: Flughafen Phuket gibt Bodenpersonal Schuld an TikTok-Panne',
+            'Drogenrazzia am Chalong Pier: Marinepolizei fasst vier Tauchboot-Mitarbeiter mit über 200 Meth-Pillen',
+            'Erneuter Brand in Patong-Rollerverleih und SOS-Rettung in Laem Panwa: Turbulente 24 Stunden für Einsatzkräfte',
+            'Nach dem 50.000-Gäste-Finale von EDC Thailand: Über 680 Sicherheitskräfte ziehen Bilanz und rüsten für Silvester',
+          ],
+          'chiang-mai': [
+            'Platz 15 der coolsten Straßen der Welt: Time Out adelt Chiang Mais historische Chang Moi Road',
+            'Globale Suchanfragen schießen hoch: Chiang Mai landet unter Thailands Top 3 – zweistelliges Plus aus Deutschland',
+            'Gipfelfrost bis fünf Grad und Wärmelampen im Zoo: Nordthailand im Griff der chinesischen Kaltluft',
+            'Razzien in Doi Saket und San Sai: Einwanderungsbehörde überprüft Mietshäuser und widerruft Visa',
+            'Trockene Winterluft im Blick: Behörden starten frühzeitige PM2.5-Überwachung vor der Brennsaison',
+          ],
+          isaan: [
+            '14 Grad und eisige Böen im Nordosten: Der Isaan bekommt die chinesische Kältewelle am stärksten zu spüren',
+            'Das Funkschlüssel-Rätsel von Korat: Warum Autofahrer in Nakhon Ratchasima plötzlich vor verschlossenen Türen standen',
+            'Weihnachts-Heimreisewelle rollt an: Kostenlose Autobahnen und 24-Stunden-Polizeiposten entlang der Mittraphap-Route',
+            'Gesundheits- und Luft-Monitoring in Khon Kaen und Korat: Behörden warnen vor Kälte-Infekten und späten Dengue-Herden',
+            'Handwerk aus dem Nordosten auf der großen Bühne: Isaan-Manufakturen glänzen bei OTOP City 2026',
+          ],
+        },
+      },
+      th: {
+        issueLabel: 'ฉบับที่ 10',
+        dateLine: 'วันอังคารที่ 22 ธันวาคม 2569',
+        leadHeadline: 'ปิดตำนาน “สำเนาถูกต้อง”: รัฐบาลไทยสั่งเลิกขอสำเนาเอกสารกระดาษทุกหน่วยงาน เริ่ม 4 มกราคม',
+      },
+      en: {
+        issueLabel: 'Issue No. 10',
+        dateLine: 'Tuesday, 22 December 2026',
+        leadHeadline: 'End of the Photocopy Marathon: Thai Government Offices Scrap Paper Copy Rules From 4 January',
+      },
+      ru: {
+        issueLabel: 'Выпуск № 10',
+        dateLine: 'Вторник, 22 декабря 2026 г.',
+        leadHeadline: 'Конец эпохи бумажных ксерокопий: с 4 января госучреждения Таиланда переходят на цифровую проверку',
+      },
+      zh: {
+        issueLabel: '第 10 期',
+        dateLine: '2026年12月22日 星期二',
+        leadHeadline: '告别“蓝笔签字复印件”时代：泰国政府宣布自 1 月 4 日起全面停收纸质证件复印件',
+      },
+      fr: {
+        issueLabel: 'Édition n° 10',
+        dateLine: 'Mardi 22 décembre 2026',
+        leadHeadline: 'Fin du marathon des photocopies : les administrations thaïlandaises abandonnent les copies papier dès le 4 janvier',
+      },
+      es: {
+        issueLabel: 'Edición n.º 10',
+        dateLine: 'Martes, 22 de diciembre de 2026',
+        leadHeadline: 'Fin al maratón de fotocopias: las oficinas públicas de Tailandia eliminan el papel a partir del 4 de enero',
+      },
+    },
+  },
+  {
     issueNumber: 9,
     slug: 'ausgabe-9',
     isoDate: '2026-12-21',

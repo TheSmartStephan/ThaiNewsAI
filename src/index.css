@@ -36,7 +36,8 @@
 /* ==========================================================================
    READING FONT SIZE PREFERENCE (sm | md | lg | xl)
    ========================================================================== */
-html[data-reading-size="sm"] [itemprop="articleBody"] {
+html[data-reading-size="sm"] [itemprop="articleBody"],
+html[data-reading-size="sm"] [data-focus-article-body="true"] {
   font-size: 13.5px !important;
   line-height: 1.62 !important;
 }
@@ -44,7 +45,8 @@ html[data-reading-size="sm"] article > p.italic {
   font-size: 14.5px !important;
 }
 
-html[data-reading-size="lg"] [itemprop="articleBody"] {
+html[data-reading-size="lg"] [itemprop="articleBody"],
+html[data-reading-size="lg"] [data-focus-article-body="true"] {
   font-size: 17px !important;
   line-height: 1.74 !important;
 }
@@ -55,7 +57,8 @@ html[data-reading-size="lg"] article blockquote p {
   font-size: 20px !important;
 }
 
-html[data-reading-size="xl"] [itemprop="articleBody"] {
+html[data-reading-size="xl"] [itemprop="articleBody"],
+html[data-reading-size="xl"] [data-focus-article-body="true"] {
   font-size: 19.5px !important;
   line-height: 1.78 !important;
 }
@@ -227,6 +230,13 @@ html[data-reading-theme="dark"] [class~="bg-[#8B1E24]/95"] * {
 html[data-reading-theme="dark"] [class~="text-[#185A37]"],
 html[data-reading-theme="dark"] [class~="text-[#2D5E4C]"] {
   color: #6cc897 !important;
+}
+html[data-reading-theme="dark"] [class~="border-[#185A37]"],
+html[data-reading-theme="dark"] [class~="border-[#185A37]/40"] {
+  border-color: rgba(108, 200, 151, 0.5) !important;
+}
+html[data-reading-theme="dark"] [class~="bg-[#185A37]/10"] {
+  background-color: rgba(108, 200, 151, 0.14) !important;
 }
 html[data-reading-theme="dark"] [class~="text-[#A15E14]"] {
   color: #eab05c !important;
