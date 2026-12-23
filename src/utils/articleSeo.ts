@@ -266,6 +266,7 @@ export function buildEditionJsonLd(
     name: edition.ui.mastheadTitle,
     url: siteBaseUrl,
     email: 'stephan@trindo.de',
+    telephone: '+49 15756867198',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Liebigstraße 29',

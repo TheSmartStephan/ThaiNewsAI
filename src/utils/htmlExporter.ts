@@ -1980,6 +1980,7 @@ ${
             Deutschland
           </address>
           <p><span class="impressum-contact-label">${escapeHtml(ui.impressumContactLabel)}:</span><a href="mailto:stephan@trindo.de" class="impressum-mail">stephan@trindo.de</a></p>
+          <p><span class="impressum-contact-label">Tel.:</span><a href="tel:+4915756867198" class="impressum-mail">+49 15756867198</a></p>
         </div>
         <div class="impressum-col">
           <h3>${escapeHtml(ui.impressumDisclaimerTitle)}</h3>

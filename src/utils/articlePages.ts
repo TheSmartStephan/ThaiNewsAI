@@ -286,6 +286,7 @@ export function buildStandaloneArticleHtml(
         name: ui.mastheadTitle,
         url: siteBaseUrl,
         email: 'stephan@trindo.de',
+        telephone: '+49 15756867198',
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'Liebigstraße 29',
@@ -694,7 +695,7 @@ ${hreflangTags}
       <p class="footer-ai-notice">${escapeHtml(ui.impressumAiNotice)}</p>
       <div class="footer-legal-row">
         <div>
-          <strong>${escapeHtml(ui.impressumHeading)}</strong> (§ 5 DDG / § 18 Abs. 2 MStV) · Stephan Schmidt, Liebigstraße 29, 30163 Hannover · <a href="mailto:stephan@trindo.de">stephan@trindo.de</a>
+          <strong>${escapeHtml(ui.impressumHeading)}</strong> (§ 5 DDG / § 18 Abs. 2 MStV) · Stephan Schmidt, Liebigstraße 29, 30163 Hannover · <a href="mailto:stephan@trindo.de">stephan@trindo.de</a> · Tel.: <a href="tel:+4915756867198">+49 15756867198</a>
         </div>
         <div class="footer-links no-print">
           <a href="${escapeHtml(editionTopHref)}">${escapeHtml(pageLabels.backToEditionLabel(issueNumber))}</a>

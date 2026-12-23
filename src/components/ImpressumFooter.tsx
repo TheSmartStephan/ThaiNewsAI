@@ -89,6 +89,17 @@ export function ImpressumFooter({ activeLang, ui, onOpenCookieSettings }: Impres
               stephan@trindo.de
             </a>
           </p>
+          <p className="mt-1">
+            <span className="font-sans uppercase tracking-[0.08em] text-[10px] text-[#6E665B] mr-1.5">
+              Tel.:
+            </span>
+            <a
+              href="tel:+4915756867198"
+              className="font-mono text-xs text-[#161412] underline underline-offset-2 hover:text-[#8B1E24]"
+            >
+              +49 15756867198
+            </a>
+          </p>
         </div>
 
         <div>

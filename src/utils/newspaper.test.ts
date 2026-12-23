@@ -290,6 +290,8 @@ test('standalone HTML exporter outputs valid linked broadsheet HTML and strips a
   assert.match(htmlLiveEmpty, /Liebigstraße 29<br>/);
   assert.match(htmlLiveEmpty, /30163 Hannover<br>/);
   assert.match(htmlLiveEmpty, /stephan@trindo\.de/);
+  assert.match(htmlLiveEmpty, /href="tel:\+4915756867198"/);
+  assert.match(htmlLiveEmpty, /\+49 15756867198/);
   assert.match(htmlLiveEmpty, /class="impressum-grid"/);
   assert.doesNotMatch(htmlLiveEmpty, /data-slot-editor/);
   assert.doesNotMatch(htmlLiveEmpty, /Foto aus <code>\/img\/<\/code> verknüpfen/);

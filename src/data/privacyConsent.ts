@@ -169,7 +169,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. Verantwortlicher',
-        body: 'Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der DSGVO ist Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Deutschland, E-Mail: stephan@trindo.de. Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte genügt eine formlose Nachricht per E-Mail.',
+        body: 'Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der DSGVO ist Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Deutschland, E-Mail: stephan@trindo.de, Tel.: +49 15756867198. Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte genügt eine formlose Nachricht per E-Mail.',
       },
       {
         title: '2. Hosting & Server-Logfiles',
@@ -234,7 +234,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. Data Controller',
-        body: 'The controller responsible for data processing on this website under the GDPR is Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Germany, email: stephan@trindo.de. For privacy inquiries or to exercise your rights, an informal email is sufficient.',
+        body: 'The controller responsible for data processing on this website under the GDPR is Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Germany, email: stephan@trindo.de, phone: +49 15756867198. For privacy inquiries or to exercise your rights, an informal email is sufficient.',
       },
       {
         title: '2. Hosting & Server Log Files',
@@ -299,7 +299,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. ผู้ควบคุมข้อมูลส่วนบุคคล',
-        body: 'ผู้รับผิดชอบการประมวลผลข้อมูลบนเว็บไซต์นี้ตามมาตรฐาน GDPR คือ Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Germany อีเมล: stephan@trindo.de หากมีข้อสงสัยหรือต้องการใช้สิทธิสามารถติดต่อทางอีเมลได้ตลอดเวลา',
+        body: 'ผู้รับผิดชอบการประมวลผลข้อมูลบนเว็บไซต์นี้ตามมาตรฐาน GDPR คือ Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Germany อีเมล: stephan@trindo.de โทร.: +49 15756867198 หากมีข้อสงสัยหรือต้องการใช้สิทธิสามารถติดต่อทางอีเมลได้ตลอดเวลา',
       },
       {
         title: '2. โฮสติ้งและบันทึกการเข้าใช้งาน (Server Logfiles)',
@@ -360,7 +360,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. Ответственное лицо',
-        body: 'Ответственным за обработку данных на этом сайте в соответствии с GDPR является Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Германия, эл. почта: stephan@trindo.de. По любым вопросам конфиденциальности достаточно написать на этот адрес.',
+        body: 'Ответственным за обработку данных на этом сайте в соответствии с GDPR является Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Германия, эл. почта: stephan@trindo.de, тел.: +49 15756867198. По любым вопросам конфиденциальности достаточно написать на этот адрес.',
       },
       {
         title: '2. Хостинг и журналы сервера',
@@ -421,7 +421,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. 数据控制者',
-        body: '依据 GDPR，本网站数据处理负责人为 Stephan Schmidt，地址：Liebigstraße 29, 30163 Hannover, Germany，电子邮箱：stephan@trindo.de。如有隐私问题或行使权利，可随时发邮件联系。',
+        body: '依据 GDPR，本网站数据处理负责人为 Stephan Schmidt，地址：Liebigstraße 29, 30163 Hannover, Germany，电子邮箱：stephan@trindo.de，电话：+49 15756867198。如有隐私问题或行使权利，可随时发邮件联系。',
       },
       {
         title: '2. 托管与服务器日志',
@@ -481,7 +481,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. Responsable du traitement',
-        body: 'Le responsable du traitement au sens du RGPD est Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Allemagne, e-mail : stephan@trindo.de. Pour toute question relative à la protection des données, un simple e-mail suffit.',
+        body: 'Le responsable du traitement au sens du RGPD est Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Allemagne, e-mail : stephan@trindo.de, tél. : +49 15756867198. Pour toute question relative à la protection des données, un simple e-mail suffit.',
       },
       {
         title: '2. Hébergement et journaux serveur',
@@ -542,7 +542,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
     clauses: [
       {
         title: '1. Responsable del tratamiento',
-        body: 'El responsable del tratamiento de datos en este sitio web según el RGPD es Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Alemania, correo electrónico: stephan@trindo.de. Para cualquier consulta o ejercicio de derechos basta con escribir un correo.',
+        body: 'El responsable del tratamiento de datos en este sitio web según el RGPD es Stephan Schmidt, Liebigstraße 29, 30163 Hannover, Alemania, correo electrónico: stephan@trindo.de, tel.: +49 15756867198. Para cualquier consulta o ejercicio de derechos basta con escribir un correo.',
       },
       {
         title: '2. Alojamiento y registros del servidor',

@@ -1047,7 +1047,7 @@ export function buildArchiveIndexHtml(issues: ArchivedIssueMeta[]): string {
       </div>
     </main>
     <footer>
-      <span>Chefredakteur: Stephan Schmidt · Liebigstraße 29, 30163 Hannover</span>
+      <span>Chefredakteur: Stephan Schmidt · Liebigstraße 29, 30163 Hannover · Tel.: <a href="tel:+4915756867198" style="color:inherit;text-decoration:underline">+49 15756867198</a></span>
       <span data-archive-footer-count="true">${escapeHtml(deLabels.issueCountLabel(issues.length))}</span>
     </footer>
   </div>
