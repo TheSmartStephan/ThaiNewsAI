@@ -1,11 +1,26 @@
 import { getIssueIsoDate, type PublishedIssueEntry } from '../data/archiveCatalog';
+import { EDITION_DE } from '../data/editions/de';
 import {
   CURRENT_ISSUE_SLUG,
   SITE_BASE_URL,
   resolvePublicHttpsUrl,
 } from '../data/sharedMedia';
-import { LANGUAGES, type NewspaperEdition } from '../data/types';
-import { CURRENT_ISSUE_ISO_DATE, getArticleSeo } from './articleSeo';
+import { LANGUAGES, type LangCode, type NewspaperEdition } from '../data/types';
+import {
+  ARTICLE_PAGES_DIR,
+  CURRENT_ISSUE_ISO_DATE,
+  getArticleBaseSlug,
+  getArticlePublicHttpsUrl,
+  getArticleSeo,
+} from './articleSeo';
+
+export interface SitemapArticleGroup {
+  issueSlug: string;
+  isoDate: string;
+  baseSlug: string;
+  languages: LangCode[];
+  isLatest?: boolean;
+}
 
 function escapeXml(value: string): string {
   return value
@@ -32,13 +47,38 @@ export function buildRobotsTxt(siteBaseUrl: string = SITE_BASE_URL): string {
 }
 
 /**
+ * Derives standalone article sitemap groups for the current issue from `EDITION_DE`.
+ */
+export function buildCurrentIssueSitemapArticleGroups(
+  issueSlug: string = CURRENT_ISSUE_SLUG,
+  isoDate: string = CURRENT_ISSUE_ISO_DATE,
+  isLatest = true
+): SitemapArticleGroup[] {
+  const allLangs = LANGUAGES.map((l) => l.code);
+  const groups: SitemapArticleGroup[] = [];
+  for (const rubric of EDITION_DE.rubrics) {
+    for (const article of rubric.articles) {
+      groups.push({
+        issueSlug,
+        isoDate,
+        baseSlug: getArticleBaseSlug(article.id, article.headline),
+        languages: allLangs,
+        isLatest,
+      });
+    }
+  }
+  return groups;
+}
+
+/**
  * Generates a valid multilingual XML Sitemap (`sitemap.xml`) covering the front redirect,
  * archive overview, all archived issues across all 7 languages with `xhtml:link hreflang`
- * alternates, and all 7 RSS feeds.
+ * alternates, all standalone article pages with `xhtml:link hreflang` alternates, and all 7 RSS feeds.
  */
 export function buildSitemapXml(
   archivedIssues: PublishedIssueEntry[],
-  siteBaseUrl: string = SITE_BASE_URL
+  siteBaseUrl: string = SITE_BASE_URL,
+  options: { articleGroups?: SitemapArticleGroup[] } = {}
 ): string {
   const base = siteBaseUrl.replace(/\/+$/, '');
   const latestIso = (archivedIssues[0] && getIssueIsoDate(archivedIssues[0])) || CURRENT_ISSUE_ISO_DATE;
@@ -90,6 +130,59 @@ ${alternates}
     }
   });
 
+  // Standalone article pages with full multilingual hreflang alternates
+  const articleGroups =
+    options.articleGroups !== undefined
+      ? options.articleGroups
+      : archivedIssues.some((i) => i.slug === CURRENT_ISSUE_SLUG)
+        ? buildCurrentIssueSitemapArticleGroups(
+            CURRENT_ISSUE_SLUG,
+            getIssueIsoDate(archivedIssues.find((i) => i.slug === CURRENT_ISSUE_SLUG)!) || latestIso,
+            archivedIssues[0]?.slug === CURRENT_ISSUE_SLUG
+          )
+        : [];
+
+  for (const group of articleGroups) {
+    const availLangs = LANGUAGES.filter((l) => group.languages.includes(l.code));
+    if (availLangs.length === 0) continue;
+    const priority = group.isLatest ? '0.8' : '0.5';
+    const changefreq = group.isLatest ? 'weekly' : 'monthly';
+    const defaultLang = availLangs.some((l) => l.code === 'de') ? 'de' : availLangs[0].code;
+
+    const alternates = [
+      ...availLangs.map((alt) => {
+        const altHref = resolvePublicHttpsUrl(
+          `${ARTICLE_PAGES_DIR}/${group.baseSlug}-${alt.code}.html`,
+          group.issueSlug,
+          base
+        );
+        return `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.htmlLang)}" href="${escapeXml(altHref)}" />`;
+      }),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(
+        resolvePublicHttpsUrl(
+          `${ARTICLE_PAGES_DIR}/${group.baseSlug}-${defaultLang}.html`,
+          group.issueSlug,
+          base
+        )
+      )}" />`,
+    ].join('\n');
+
+    for (const lang of availLangs) {
+      const loc = resolvePublicHttpsUrl(
+        `${ARTICLE_PAGES_DIR}/${group.baseSlug}-${lang.code}.html`,
+        group.issueSlug,
+        base
+      );
+      urlBlocks.push(`  <url>
+    <loc>${escapeXml(loc)}</loc>
+    <lastmod>${escapeXml(group.isoDate || latestIso)}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+${alternates}
+  </url>`);
+    }
+  }
+
   // RSS feeds per language
   for (const lang of LANGUAGES) {
     urlBlocks.push(`  <url>
@@ -110,7 +203,7 @@ ${urlBlocks.join('\n')}
 
 /**
  * Generates a valid RSS 2.0 + Atom-self feed (`feed-<lang>.xml`) for a language edition
- * containing all 40 articles of the current issue with HTTPS deep links (`#article-<id>`).
+ * containing all 40 articles of the current issue with HTTPS standalone article permalinks.
  */
 export function buildRssFeedXml(
   edition: NewspaperEdition,
@@ -133,7 +226,7 @@ export function buildRssFeedXml(
   for (const rubric of edition.rubrics) {
     for (const article of rubric.articles) {
       const seo = getArticleSeo(article, rubric.title, edition.lang);
-      const itemLink = `${editionUrl}#${seo.anchorId}`;
+      const itemLink = getArticlePublicHttpsUrl(article.id, edition.lang, issueSlug, base);
       const description = article.subheadline
         ? `${article.subheadline} — ${article.paragraphs[0] ?? ''}`.trim()
         : seo.metaDescription;

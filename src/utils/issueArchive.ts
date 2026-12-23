@@ -23,8 +23,15 @@ import {
   resolvePublicHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type RubricId } from '../data/types';
+import { buildAllStandaloneArticlePagesForEdition } from './articlePages';
+import { ARTICLE_PAGES_DIR } from './articleSeo';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
-import { buildRobotsTxt, buildRssFeedXml, buildSitemapXml } from './seoFeeds';
+import {
+  buildRobotsTxt,
+  buildRssFeedXml,
+  buildSitemapXml,
+  type SitemapArticleGroup,
+} from './seoFeeds';
 
 export type ArchivedIssueMeta = PublishedIssueEntry;
 
@@ -1477,6 +1484,11 @@ export function syncCurrentIssueArchive(
   const archivedIssues = listArchivedIssues(rootDir);
 
   // Write all 7 standalone HTML editions inside ausgaben/ausgabe-N/ with archive list before Impressum
+  const issueArticlesDir = path.join(issueDir, ARTICLE_PAGES_DIR);
+  fs.mkdirSync(issueArticlesDir, { recursive: true });
+  const generatedArticleFilenames = new Set<string>();
+  const feedIsoDate = isoDate || getIssueIsoDate(meta);
+
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
     const html = buildStandaloneEditionHtml(edition, staticImages, videoUrl, {
@@ -1486,6 +1498,25 @@ export function syncCurrentIssueArchive(
       currentIssueNumber: issueNumber,
     });
     fs.writeFileSync(path.join(issueDir, `thailand-aktuell-${lang.code}.html`), html, 'utf8');
+
+    // Generate all 40 standalone article HTML pages for this language inside ausgaben/ausgabe-N/artikel/
+    const articlePages = buildAllStandaloneArticlePagesForEdition(edition, staticImages, {
+      issueNumber,
+      issueSlug: slug,
+      datePublished: feedIsoDate,
+      siteBaseUrl: SITE_BASE_URL,
+    });
+    for (const page of articlePages) {
+      fs.writeFileSync(path.join(issueArticlesDir, page.filename), page.html, 'utf8');
+      generatedArticleFilenames.add(page.filename);
+    }
+  }
+
+  // Clean up any stale standalone article HTML files inside THIS issue's artikel/ folder only
+  for (const existing of fs.readdirSync(issueArticlesDir, { withFileTypes: true })) {
+    if (existing.isFile() && existing.name.endsWith('.html') && !generatedArticleFilenames.has(existing.name)) {
+      fs.unlinkSync(path.join(issueArticlesDir, existing.name));
+    }
   }
 
   // Rebuild ausgaben/index.html, ausgaben/latest.json, ausgaben/archiv.html, ausgaben/archive-nav.js,
@@ -1506,19 +1537,50 @@ export function syncCurrentIssueArchive(
   fs.writeFileSync(archiveHeadersPath, buildArchiveStaticHeaders(), 'utf8');
   syncArchiveReturnNavInOlderIssues(archiveRoot, archivedIssues, latestMeta);
 
+  // Discover all standalone article pages across archived issues (newest first) for sitemap.xml
+  const sitemapArticleGroups: SitemapArticleGroup[] = [];
+  archivedIssues.forEach((issue, idx) => {
+    const dir = path.join(archiveRoot, issue.slug, ARTICLE_PAGES_DIR);
+    if (!fs.existsSync(dir)) return;
+    const byBaseSlug = new Map<string, Set<LangCode>>();
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort();
+    for (const file of files) {
+      const m = file.match(/^(.+)-(de|th|en|ru|zh|fr|es)\.html$/);
+      if (!m) continue;
+      const baseSlug = m[1];
+      const langCode = m[2] as LangCode;
+      let set = byBaseSlug.get(baseSlug);
+      if (!set) {
+        set = new Set<LangCode>();
+        byBaseSlug.set(baseSlug, set);
+      }
+      set.add(langCode);
+    }
+    const issueIso = getIssueIsoDate(issue);
+    for (const [baseSlug, langSet] of byBaseSlug.entries()) {
+      sitemapArticleGroups.push({
+        issueSlug: issue.slug,
+        isoDate: issueIso,
+        baseSlug,
+        languages: LANGUAGES.filter((l) => langSet.has(l.code)).map((l) => l.code),
+        isLatest: idx === 0,
+      });
+    }
+  });
+
   // Automatically generate GitHub Pages SEO & feed files in ausgaben/
   // (robots.txt, multilingual sitemap.xml, and 7 RSS 2.0 feeds feed-de.xml .. feed-es.xml)
   fs.writeFileSync(path.join(archiveRoot, 'robots.txt'), buildRobotsTxt(SITE_BASE_URL), 'utf8');
   fs.writeFileSync(
     path.join(archiveRoot, 'sitemap.xml'),
-    buildSitemapXml(archivedIssues, SITE_BASE_URL),
+    buildSitemapXml(archivedIssues, SITE_BASE_URL, { articleGroups: sitemapArticleGroups }),
     'utf8'
   );
-  const feedIsoDate = isoDate || getIssueIsoDate(latestMeta);
+  const latestFeedIsoDate = isoDate || getIssueIsoDate(latestMeta);
   for (const lang of LANGUAGES) {
     const rssXml = buildRssFeedXml(EDITIONS[lang.code], {
       issueSlug: slug,
-      isoDate: feedIsoDate,
+      isoDate: latestFeedIsoDate,
       siteBaseUrl: SITE_BASE_URL,
     });
     fs.writeFileSync(path.join(archiveRoot, `feed-${lang.code}.xml`), rssXml, 'utf8');

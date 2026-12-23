@@ -3,6 +3,8 @@ import { PUBLISHED_ISSUES_FALLBACK, type PublishedIssueEntry } from '../data/arc
 import { EDITIONS } from '../data/editions/index';
 import { CURRENT_ISSUE_SLUG } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId } from '../data/types';
+import { buildAllStandaloneArticlePagesForEdition } from './articlePages';
+import { ARTICLE_PAGES_DIR } from './articleSeo';
 import { buildSharedMediaScript, buildStandaloneEditionHtml } from './htmlExporter';
 import { buildRobotsTxt, buildRssFeedXml, buildSitemapXml } from './seoFeeds';
 
@@ -138,6 +140,8 @@ export function buildWebPackageZip(
 
   zip.file('shared-media.js', buildSharedMediaScript(htmlPaths, normalizedZipVideoUrl));
 
+  const articlesFolder = zip.folder(ARTICLE_PAGES_DIR);
+
   for (const lang of LANGUAGES) {
     const edition = EDITIONS[lang.code];
     const html = buildStandaloneEditionHtml(edition, htmlPaths, normalizedZipVideoUrl, {
@@ -146,6 +150,15 @@ export function buildWebPackageZip(
     });
     zip.file(`thailand-aktuell-${lang.code}.html`, html);
     zip.file(`feed-${lang.code}.xml`, buildRssFeedXml(edition, { issueSlug: CURRENT_ISSUE_SLUG }));
+
+    if (articlesFolder) {
+      const articlePages = buildAllStandaloneArticlePagesForEdition(edition, htmlPaths, {
+        issueSlug: CURRENT_ISSUE_SLUG,
+      });
+      for (const page of articlePages) {
+        articlesFolder.file(page.filename, page.html);
+      }
+    }
   }
 
   zip.file('robots.txt', buildRobotsTxt());

@@ -1,8 +1,11 @@
+import type { ArchiveLinkContext } from '../data/archiveCatalog';
+import { EDITION_DE } from '../data/editions/de';
 import {
   CURRENT_ISSUE_NUMBER,
   CURRENT_ISSUE_SLUG,
   SITE_BASE_URL,
   STATIC_CARTOON_IMAGE_PATH,
+  resolveArticleSeoImagePath,
   resolvePublicHttpsUrl,
 } from '../data/sharedMedia';
 import {
@@ -14,6 +17,7 @@ import {
 } from '../data/types';
 
 export const CURRENT_ISSUE_ISO_DATE = '2026-12-23';
+export const ARTICLE_PAGES_DIR = 'artikel';
 
 export const OG_LOCALES: Record<LangCode, string> = {
   de: 'de_DE',
@@ -27,6 +31,107 @@ export const OG_LOCALES: Record<LangCode, string> = {
 
 function cleanText(input: string): string {
   return input.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Converts a headline into a clean, lowercase, ASCII URL slug (umlaut-aware)
+ * truncated cleanly at a word boundary.
+ */
+export function slugifyArticleHeadline(headline: string, maxLen = 44): string {
+  const normalized = cleanText(headline)
+    .replace(/Ä/g, 'Ae')
+    .replace(/Ö/g, 'Oe')
+    .replace(/Ü/g, 'Ue')
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  if (!normalized) return '';
+  if (normalized.length <= maxLen) return normalized;
+
+  const sliced = normalized.slice(0, maxLen);
+  const lastHyphen = sliced.lastIndexOf('-');
+  const trimmed = lastHyphen >= Math.floor(maxLen * 0.5) ? sliced.slice(0, lastHyphen) : sliced;
+  return trimmed.replace(/-+$/g, '');
+}
+
+const DE_HEADLINE_BY_ARTICLE_ID: ReadonlyMap<string, string> = (() => {
+  const map = new Map<string, string>();
+  for (const rubric of EDITION_DE.rubrics) {
+    for (const article of rubric.articles) {
+      map.set(article.id, article.headline);
+    }
+  }
+  return map;
+})();
+
+/**
+ * Returns a deterministic, cross-language ASCII base slug for an article
+ * (e.g. `bkk-1-sterne-in-8k-schaerfe-ueber-ekkamai`), so all 7 languages share
+ * the same base path for clean `hreflang` cross-linking.
+ */
+export function getArticleBaseSlug(articleId: string, canonicalHeadline?: string): string {
+  const cleanId = articleId
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const sourceHeadline = canonicalHeadline ?? DE_HEADLINE_BY_ARTICLE_ID.get(articleId) ?? '';
+  const headlineSlug = slugifyArticleHeadline(sourceHeadline, 42);
+  return headlineSlug ? `${cleanId}-${headlineSlug}` : cleanId;
+}
+
+/**
+ * Returns the static filename for a standalone article page in the given language
+ * (e.g. `bkk-1-sterne-in-8k-schaerfe-ueber-ekkamai-de.html`).
+ */
+export function getArticlePageFilename(
+  articleId: string,
+  lang: LangCode,
+  canonicalHeadline?: string
+): string {
+  return `${getArticleBaseSlug(articleId, canonicalHeadline)}-${lang}.html`;
+}
+
+/**
+ * Resolves the relative or root-relative link to a standalone article page
+ * depending on whether the caller is the React SPA, root static HTML, or archived issue HTML.
+ */
+export function getArticlePageHref(
+  articleId: string,
+  lang: LangCode,
+  context: ArchiveLinkContext = 'archive-issue',
+  issueSlug: string = CURRENT_ISSUE_SLUG,
+  canonicalHeadline?: string
+): string {
+  const filename = getArticlePageFilename(articleId, lang, canonicalHeadline);
+  if (context === 'spa') {
+    return `/ausgaben/${encodeURIComponent(issueSlug)}/${ARTICLE_PAGES_DIR}/${filename}`;
+  }
+  if (context === 'root-static') {
+    return `ausgaben/${encodeURIComponent(issueSlug)}/${ARTICLE_PAGES_DIR}/${filename}`;
+  }
+  return `${ARTICLE_PAGES_DIR}/${filename}`;
+}
+
+/**
+ * Resolves the canonical public HTTPS URL for a standalone article page on `SITE_BASE_URL`
+ * (e.g. `https://trindo.de/ausgabe-11/artikel/bkk-1-...-de.html`).
+ */
+export function getArticlePublicHttpsUrl(
+  articleId: string,
+  lang: LangCode,
+  issueSlug: string = CURRENT_ISSUE_SLUG,
+  siteBaseUrl: string = SITE_BASE_URL,
+  canonicalHeadline?: string
+): string {
+  const filename = getArticlePageFilename(articleId, lang, canonicalHeadline);
+  return resolvePublicHttpsUrl(`${ARTICLE_PAGES_DIR}/${filename}`, issueSlug, siteBaseUrl);
 }
 
 /**
@@ -51,6 +156,7 @@ export interface ArticleSeoMetadata {
   metaTitle: string;
   metaDescription: string;
   anchorId: string;
+  baseSlug: string;
 }
 
 /**
@@ -113,6 +219,7 @@ export function getArticleSeo(
     metaTitle: buildArticleMetaTitle(article, lang),
     metaDescription: buildArticleMetaDescription(article, rubricTitle, lang),
     anchorId: `article-${article.id}`,
+    baseSlug: getArticleBaseSlug(article.id),
   };
 }
 
@@ -128,7 +235,8 @@ export interface EditionJsonLdOptions {
 /**
  * Builds a complete Schema.org JSON-LD graph containing the Publisher,
  * PublicationIssue/CollectionPage, and an ItemList of all NewsArticle entries
- * with per-article meta titles, descriptions, sections, locations, and HTTPS image URLs.
+ * pointing to each article's standalone HTTPS page with per-article meta titles,
+ * descriptions, sections, locations, and smart rubric-fallback HTTPS image URLs.
  */
 export function buildEditionJsonLd(
   edition: NewspaperEdition,
@@ -173,13 +281,19 @@ export function buildEditionJsonLd(
   for (const rubric of edition.rubrics) {
     for (const article of rubric.articles) {
       const seo = getArticleSeo(article, rubric.title, edition.lang);
-      const rawImageUrl = article.photoSlotId ? sharedImages[article.photoSlotId]?.trim() : undefined;
-      const imageUrl = rawImageUrl ? resolvePublicHttpsUrl(rawImageUrl, issueSlug, siteBaseUrl) : undefined;
+      const articleUrl = getArticlePublicHttpsUrl(article.id, edition.lang, issueSlug, siteBaseUrl);
+      const seoImgPath = resolveArticleSeoImagePath(
+        article,
+        rubric.articles,
+        sharedImages,
+        options.leadImageFallback ?? STATIC_CARTOON_IMAGE_PATH
+      );
+      const imageUrl = resolvePublicHttpsUrl(seoImgPath, issueSlug, siteBaseUrl);
 
       const articleNode: Record<string, unknown> = {
         '@type': 'NewsArticle',
-        '@id': `${pageUrl}#${seo.anchorId}`,
-        url: `${pageUrl}#${seo.anchorId}`,
+        '@id': `${articleUrl}#newsarticle`,
+        url: articleUrl,
         headline: seo.metaTitle,
         description: seo.metaDescription,
         articleSection: rubric.title,
@@ -201,14 +315,12 @@ export function buildEditionJsonLd(
           '@type': 'Place',
           name: article.location,
         },
+        image: imageUrl,
         isAccessibleForFree: true,
       };
 
       if (cleanText(article.headline) !== seo.metaTitle) {
         articleNode.alternativeHeadline = cleanText(article.headline);
-      }
-      if (imageUrl) {
-        articleNode.image = imageUrl;
       }
 
       articleNodes.push({

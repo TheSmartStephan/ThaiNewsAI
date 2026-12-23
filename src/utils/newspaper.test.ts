@@ -26,9 +26,11 @@ import {
 import {
   NANO_BANANA_PROMPTS,
   SITE_BASE_URL,
+  getEffectivePhotoSlotId,
   isSafeImageSource,
   loadSharedMedia,
   normalizeEmbedVideoUrl,
+  resolveArticleSeoImagePath,
   resolvePublicHttpsUrl,
   saveSharedImage,
   saveSharedVideo,
@@ -36,10 +38,18 @@ import {
 } from '../data/sharedMedia';
 import { LANGUAGES, type RubricId } from '../data/types';
 import {
+  ARTICLE_PAGES_DIR,
   buildArticleMetaDescription,
   buildArticleMetaTitle,
   buildEditionJsonLd,
+  getArticleBaseSlug,
+  getArticlePageFilename,
+  getArticlePublicHttpsUrl,
 } from './articleSeo';
+import {
+  ARTICLE_PAGE_UI_LABELS,
+  flattenEditionArticles,
+} from './articlePages';
 import {
   BRIEFING_PLAYBACK_RATES,
   BRIEFING_UI_LABELS,
@@ -1204,8 +1214,8 @@ test('reader tools (search, reading time, share links, floating nav) and SEO fee
     );
     assert.match(
       feedXml,
-      new RegExp(`<link>https://trindo\\.de/ausgabe-11/thailand-aktuell-${lang.code}\\.html#article-`),
-      `ausgaben/feed-${lang.code}.xml missing HTTPS article anchor links`
+      new RegExp(`<link>https://trindo\\.de/ausgabe-11/${ARTICLE_PAGES_DIR}/[a-z0-9-]+-${lang.code}\\.html</link>`),
+      `ausgaben/feed-${lang.code}.xml missing HTTPS standalone article links`
     );
 
     const html = fs.readFileSync(
@@ -2029,6 +2039,155 @@ test('Focus Reader mode and reading progress logic work across all 7 languages a
   }
 });
 
+test('27. Hybrid standalone article pages (280 files) and Nano Banana 3 prompts for all 40 articles work across SEO, Sitemap, ZIP, and static HTML', () => {
+  const rootDir = path.resolve(import.meta.dirname, '../..');
 
+  // 1. All 40 articles have unique MediaSlotIds and bespoke English Nano Banana 3 prompts
+  const flattenedDe = flattenEditionArticles(EDITIONS.de);
+  assert.equal(flattenedDe.length, 40, 'German edition must have 40 flattened articles');
+  const slotIds = new Set<string>();
+  for (const item of flattenedDe) {
+    const slotId = getEffectivePhotoSlotId(item.article);
+    assert.ok(slotId && slotId.startsWith('photo_'), `Invalid slotId for ${item.article.id}: ${slotId}`);
+    assert.ok(!slotIds.has(slotId), `Duplicate MediaSlotId detected: ${slotId}`);
+    slotIds.add(slotId);
 
+    const prompt = NANO_BANANA_PROMPTS[slotId];
+    assert.ok(
+      typeof prompt === 'string' && prompt.trim().length >= 40,
+      `Missing or too-short English Nano Banana 3 prompt for ${item.article.id} (${slotId})`
+    );
+  }
+  assert.equal(slotIds.size, 40, 'Expected 40 distinct article photo slot IDs');
 
+  // 2. Smart SEO image fallback order: own photo -> rubric lead photo -> edition lead photo -> cartoon
+  const firstRubric = EDITIONS.de.rubrics[0];
+  const leadArt = firstRubric.articles[0];
+  const secondaryArt = firstRubric.articles[2];
+  const leadSlot = getEffectivePhotoSlotId(leadArt);
+  const secondarySlot = getEffectivePhotoSlotId(secondaryArt);
+  assert.ok(leadSlot && secondarySlot, 'Lead and secondary articles must resolve to valid MediaSlotIds');
+  assert.equal(
+    resolveArticleSeoImagePath(secondaryArt, firstRubric.articles, {
+      [secondarySlot]: 'img/own.jpg',
+      [leadSlot]: 'img/lead.jpg',
+    }),
+    'img/own.jpg'
+  );
+  assert.equal(
+    resolveArticleSeoImagePath(secondaryArt, firstRubric.articles, {
+      [leadSlot]: 'img/lead.jpg',
+    }),
+    'img/lead.jpg'
+  );
+  assert.equal(
+    resolveArticleSeoImagePath(secondaryArt, firstRubric.articles, {}),
+    'img/cartoon.jpg'
+  );
+
+  // 3. All 7 languages have complete standalone article UI labels
+  for (const lang of LANGUAGES) {
+    const ui = ARTICLE_PAGE_UI_LABELS[lang.code];
+    assert.ok(ui.articlePageLinkLabel.length > 0, `${lang.code}: missing articlePageLinkLabel`);
+    assert.ok(ui.backToEditionLabel(11).includes('11'), `${lang.code}: invalid backToEditionLabel`);
+    assert.ok(ui.readFullEditionCta(11).includes('11'), `${lang.code}: invalid readFullEditionCta`);
+    assert.ok(ui.moreInRubricHeading('BANGKOK').includes('BANGKOK'), `${lang.code}: invalid moreInRubricHeading`);
+    assert.ok(ui.prevArticleLabel.length > 0, `${lang.code}: missing prevArticleLabel`);
+    assert.ok(ui.nextArticleLabel.length > 0, `${lang.code}: missing nextArticleLabel`);
+  }
+
+  // 4. All 280 standalone article HTML files exist on disk in ausgaben/ausgabe-11/artikel/
+  const articleDir = path.join(rootDir, 'ausgaben/ausgabe-11', ARTICLE_PAGES_DIR);
+  assert.ok(fs.existsSync(articleDir), 'Missing ausgaben/ausgabe-11/artikel/ directory');
+  const diskFiles = fs.readdirSync(articleDir).filter((f) => f.endsWith('.html'));
+  assert.equal(diskFiles.length, 280, `Expected 280 standalone article HTML files, found ${diskFiles.length}`);
+
+  // 5. Inspect representative pages (lead with own photo + secondary without own photo) across all 7 languages
+  const sampleIndices = [0, 2, 5, 39];
+  for (const idx of sampleIndices) {
+    const deItem = flattenedDe[idx];
+    const articleId = deItem.article.id;
+
+    for (const lang of LANGUAGES) {
+      const filename = getArticlePageFilename(articleId, lang.code, deItem.article.headline);
+      const filePath = path.join(articleDir, filename);
+      assert.ok(fs.existsSync(filePath), `Missing standalone article file ${filename}`);
+      const html = fs.readFileSync(filePath, 'utf8');
+      const expectedCanonical = getArticlePublicHttpsUrl(articleId, lang.code, 'ausgabe-11');
+
+      assert.ok(
+        html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
+        `${filename}: Missing self-referencing canonical ${expectedCanonical}`
+      );
+      assert.match(html, /<meta property="og:type" content="article" \/>/, `${filename}: og:type must be article`);
+      assert.match(
+        html,
+        /<meta property="og:image" content="https:\/\/trindo\.de\/[^"]+" \/>/,
+        `${filename}: og:image must be absolute HTTPS URL`
+      );
+      assert.doesNotMatch(html, /http:\/\/trindo\.de/i, `${filename}: Mixed-content http://trindo.de URL found`);
+      assert.doesNotMatch(html, /Nano Banana 3/i, `${filename}: Unfilled Nano Banana 3 prompt leaked into live article HTML`);
+      assert.doesNotMatch(html, /Bild-Platzhalter/i, `${filename}: Editorial photo placeholder leaked into live article HTML`);
+
+      // All 7 hreflang links + x-default point to the exact same article in each language
+      assert.match(getArticleBaseSlug(articleId, deItem.article.headline), /^[a-z0-9-]+$/);
+      for (const altLang of LANGUAGES) {
+        const altUrl = getArticlePublicHttpsUrl(articleId, altLang.code, 'ausgabe-11');
+        assert.ok(
+          html.includes(`<link rel="alternate" hreflang="${altLang.htmlLang}" href="${altUrl}" />`),
+          `${filename}: Missing hreflang="${altLang.htmlLang}" alternate`
+        );
+      }
+      assert.ok(
+        html.includes(
+          `<link rel="alternate" hreflang="x-default" href="${getArticlePublicHttpsUrl(articleId, 'de', 'ausgabe-11')}" />`
+        ),
+        `${filename}: Missing hreflang="x-default"`
+      );
+
+      // Schema.org JSON-LD NewsArticle + BreadcrumbList
+      assert.match(html, /"@type":\s*"NewsArticle"/, `${filename}: Missing NewsArticle JSON-LD`);
+      assert.match(html, /"@type":\s*"BreadcrumbList"/, `${filename}: Missing BreadcrumbList JSON-LD`);
+
+      // Legal & consent compliance
+      assert.ok(
+        html.includes('Die Beiträge auf dieser Seite werden mithilfe künstlicher Intelligenz erstellt und vor der Veröffentlichung redaktionell geprüft.'),
+        `${filename}: Missing required Impressum AI notice`
+      );
+      assert.match(html, /id="consent-banner"/, `${filename}: Missing DSGVO/TDDDG consent banner`);
+
+      // Inline scripts compile cleanly
+      for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+        assert.doesNotThrow(() => new vm.Script(m[1]), `${filename}: Inline script syntax error`);
+      }
+    }
+  }
+
+  // 6. Sitemap includes standalone article URLs with hreflang alternates across all 7 languages
+  const diskSitemap = fs.readFileSync(path.join(rootDir, 'ausgaben/sitemap.xml'), 'utf8');
+  const firstArticleId = flattenedDe[0].article.id;
+  for (const lang of LANGUAGES) {
+    const locUrl = getArticlePublicHttpsUrl(firstArticleId, lang.code, 'ausgabe-11');
+    assert.ok(diskSitemap.includes(`<loc>${locUrl}</loc>`), `ausgaben/sitemap.xml missing standalone article URL ${locUrl}`);
+  }
+
+  // 7. Full edition HTML links cleanly to all 40 standalone article pages
+  for (const lang of LANGUAGES) {
+    const editionHtml = fs.readFileSync(
+      path.join(rootDir, `ausgaben/ausgabe-11/thailand-aktuell-${lang.code}.html`),
+      'utf8'
+    );
+    assert.equal(
+      (editionHtml.match(/data-article-page-link="true"/g) ?? []).length,
+      40,
+      `${lang.code}: Expected 40 standalone article permalink links in full edition HTML`
+    );
+  }
+
+  // 8. ZIP web package bundles all 280 standalone article HTML pages
+  const { zip } = buildWebPackageZip({}, '', { flags: {} });
+  const zipArticleFiles = Object.keys(zip.files).filter(
+    (name) => name.startsWith(`${ARTICLE_PAGES_DIR}/`) && name.endsWith('.html')
+  );
+  assert.equal(zipArticleFiles.length, 280, `ZIP should bundle 280 standalone article pages, found ${zipArticleFiles.length}`);
+});

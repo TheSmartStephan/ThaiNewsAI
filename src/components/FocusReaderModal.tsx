@@ -16,8 +16,9 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { CURRENT_ISSUE_SLUG, resolvePublicHttpsUrl } from '../data/sharedMedia';
+import { CURRENT_ISSUE_SLUG, getEffectivePhotoSlotId } from '../data/sharedMedia';
 import type { EditionUI, LangCode, MediaSlotId } from '../data/types';
+import { getArticlePublicHttpsUrl } from '../utils/articleSeo';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
 import {
   FOCUS_READER_UI_LABELS,
@@ -133,17 +134,15 @@ export function FocusReaderModal({
   if (!current) return null;
 
   const { article } = current;
-  const imageUrl = article.photoSlotId ? sharedImages[article.photoSlotId] : undefined;
+  const effectiveSlotId = getEffectivePhotoSlotId(article);
+  const imageUrl = effectiveSlotId ? sharedImages[effectiveSlotId] : undefined;
   const isThisArticleActive = speechState.activeArticleId === article.id;
   const isThisPlaying = isThisArticleActive && speechState.status === 'playing';
   const isThisPaused = isThisArticleActive && speechState.status === 'paused';
   const isMinFont = readingPrefs.fontSize === READING_FONT_SIZES[0];
   const isMaxFont = readingPrefs.fontSize === READING_FONT_SIZES[READING_FONT_SIZES.length - 1];
 
-  const canonicalArticleUrl = `${resolvePublicHttpsUrl(
-    `thailand-aktuell-${activeLang}.html`,
-    CURRENT_ISSUE_SLUG
-  )}#${current.anchorId}`;
+  const canonicalArticleUrl = getArticlePublicHttpsUrl(article.id, activeLang, CURRENT_ISSUE_SLUG);
   const shareLinks = buildArticleShareLinks(canonicalArticleUrl, article.headline, ui.mastheadTitle);
 
   function handleBodyScroll() {

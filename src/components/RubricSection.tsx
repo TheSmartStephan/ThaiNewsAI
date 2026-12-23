@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  ExternalLink,
   Link2,
   Mail,
   MessageCircle,
@@ -14,9 +15,15 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
-import { CURRENT_ISSUE_SLUG, resolvePublicHttpsUrl } from '../data/sharedMedia';
+import { CURRENT_ISSUE_SLUG, getEffectivePhotoSlotId } from '../data/sharedMedia';
 import { LANGUAGES, type ArticleData, type EditionUI, type LangCode, type MediaSlotId, type RubricSectionData } from '../data/types';
-import { CURRENT_ISSUE_ISO_DATE, getArticleSeo } from '../utils/articleSeo';
+import { ARTICLE_PAGE_UI_LABELS } from '../utils/articlePages';
+import {
+  CURRENT_ISSUE_ISO_DATE,
+  getArticlePageHref,
+  getArticlePublicHttpsUrl,
+  getArticleSeo,
+} from '../utils/articleSeo';
 import { BOOKMARK_UI_LABELS } from '../utils/bookmarks';
 import { FOCUS_READER_UI_LABELS } from '../utils/focusReader';
 import {
@@ -109,6 +116,7 @@ function ArticleCard({
   const seo = getArticleSeo(article, rubricTitle, activeLang);
   const htmlLang = LANGUAGES.find((l) => l.code === activeLang)?.htmlLang ?? activeLang;
   const readerLabels = READER_UI_LABELS[activeLang];
+  const articlePageLabels = ARTICLE_PAGE_UI_LABELS[activeLang];
   const speechLabels = SPEECH_UI_LABELS[activeLang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[activeLang];
   const focusLabels = FOCUS_READER_UI_LABELS[activeLang];
@@ -117,10 +125,9 @@ function ArticleCard({
   const isThisPlaying = isThisArticleActive && speechState?.status === 'playing';
   const isThisPaused = isThisArticleActive && speechState?.status === 'paused';
   const speechSupported = Boolean(speechState?.supported && onToggleArticleSpeech);
-  const canonicalArticleUrl = `${resolvePublicHttpsUrl(
-    `thailand-aktuell-${activeLang}.html`,
-    CURRENT_ISSUE_SLUG
-  )}#${seo.anchorId}`;
+  const effectiveSlotId = getEffectivePhotoSlotId(article);
+  const canonicalArticleUrl = getArticlePublicHttpsUrl(article.id, activeLang, CURRENT_ISSUE_SLUG);
+  const articlePageHref = getArticlePageHref(article.id, activeLang, 'spa', CURRENT_ISSUE_SLUG);
   const shareLinks = buildArticleShareLinks(canonicalArticleUrl, article.headline, ui.mastheadTitle);
 
   async function handleCopyArticleLink() {
@@ -306,13 +313,14 @@ function ArticleCard({
         </p>
       )}
 
-      {article.photoSlotId && (
+      {effectiveSlotId && (
         <ArticlePhotoSlot
-          slotId={article.photoSlotId}
+          slotId={effectiveSlotId}
           caption={article.photoCaption || article.headline}
-          imageUrl={sharedImages[article.photoSlotId]}
+          imageUrl={sharedImages[effectiveSlotId]}
           activeLang={activeLang}
           ui={ui}
+          isOptionalSlot={!article.photoSlotId}
           isLiveReadOnly={isLiveReadOnly}
           mediaHydrated={mediaHydrated}
           onOpenInsert={onOpenInsertPhoto}
@@ -353,11 +361,20 @@ function ArticleCard({
         ))}
       </div>
 
-      {/* Unobtrusive Broadsheet Share Strip */}
+      {/* Unobtrusive Broadsheet Share & Permalink Strip */}
       <div
         className="no-print mt-4 pt-2.5 border-t border-[#E0D9CB] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-sans text-[#5C554B]"
         aria-label={readerLabels.shareLabel}
       >
+        <a
+          href={articlePageHref}
+          data-testid={`article-page-link-${article.id}`}
+          className="inline-flex items-center gap-1 font-semibold text-[#8B1E24] hover:underline transition-colors"
+        >
+          <span>{articlePageLabels.articlePageLinkLabel}</span>
+          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+        </a>
+        <span aria-hidden="true" className="text-[#CBC4B6]">·</span>
         <span className="inline-flex items-center gap-1 uppercase tracking-[0.08em] text-[10px] font-semibold text-[#6E665B]">
           <Share2 className="w-3 h-3" aria-hidden="true" />
           {readerLabels.shareLabel}

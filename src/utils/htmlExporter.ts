@@ -26,15 +26,19 @@ import {
   SHARED_VIDEO_STORAGE_KEY,
   SITE_BASE_URL,
   STATIC_CARTOON_IMAGE_PATH,
+  getEffectivePhotoSlotId,
   normalizeEmbedVideoUrl,
   resolvePublicHttpsUrl,
   upgradeToHttpsUrl,
 } from '../data/sharedMedia';
 import { LANGUAGES, type LangCode, type MediaSlotId, type NewspaperEdition } from '../data/types';
+import { ARTICLE_PAGE_UI_LABELS } from './articlePages';
 import {
   CURRENT_ISSUE_ISO_DATE,
   OG_LOCALES,
   buildEditionJsonLd,
+  getArticlePageHref,
+  getArticlePublicHttpsUrl,
   getArticleSeo,
   serializeJsonLd,
 } from './articleSeo';
@@ -156,6 +160,7 @@ export function buildStandaloneEditionHtml(
   const archiveLabels = ARCHIVE_LABELS[edition.lang];
   const privacyCopy = PRIVACY_COPY[edition.lang];
   const readerLabels = READER_UI_LABELS[edition.lang];
+  const articlePageLabels = ARTICLE_PAGE_UI_LABELS[edition.lang];
   const bookmarkLabels = BOOKMARK_UI_LABELS[edition.lang];
   const focusLabels = FOCUS_READER_UI_LABELS[edition.lang];
   const speechLabels = SPEECH_UI_LABELS[edition.lang];
@@ -319,7 +324,7 @@ export function buildStandaloneEditionHtml(
         .join('');
 
       const renderArticleHtml = (art: NewspaperEdition['rubrics'][number]['articles'][number]) => {
-        const slotId = art.photoSlotId;
+        const slotId = getEffectivePhotoSlotId(art);
         const insertedUrl = slotId && sharedImages[slotId]?.trim() ? upgradeToHttpsUrl(sharedImages[slotId]!) : undefined;
         const prompt = slotId ? NANO_BANANA_PROMPTS[slotId] : '';
 
@@ -334,7 +339,7 @@ export function buildStandaloneEditionHtml(
             ui.aiGeneratedCredit
           )}</span></figcaption>
             </figure>`;
-        } else if (slotId && !stripUnfilledPlaceholders) {
+        } else if (slotId && art.photoSlotId && !stripUnfilledPlaceholders) {
           hasDraftPhotoPlaceholder = true;
           photoHtml = `
             <figure class="photo-slot" data-slot-id="${slotId}">
@@ -366,11 +371,18 @@ export function buildStandaloneEditionHtml(
           .join('\n');
         const seo = getArticleSeo(art, rubric.title, edition.lang);
         const readingMinutes = estimateReadingMinutes(art, edition.lang);
-        const canonicalArticleUrl = `${resolvePublicHttpsUrl(
-          `thailand-aktuell-${edition.lang}.html`,
+        const canonicalArticleUrl = getArticlePublicHttpsUrl(
+          art.id,
+          edition.lang,
           currentIssueSlug,
           SITE_BASE_URL
-        )}#${seo.anchorId}`;
+        );
+        const articlePageHref = getArticlePageHref(
+          art.id,
+          edition.lang,
+          archiveLinkContext,
+          currentIssueSlug
+        );
         const shareLinks = buildArticleShareLinks(canonicalArticleUrl, art.headline, ui.mastheadTitle);
 
         return `
@@ -422,6 +434,10 @@ export function buildStandaloneEditionHtml(
               ${art.pullQuote ? `<blockquote class="pullquote">${escapeHtml(art.pullQuote)}</blockquote>` : ''}
               <div class="article-body${art.spanTwoColumns ? ' two-col-text' : ''}" itemprop="articleBody">${parasHtml}</div>
               <div class="article-share-bar no-print" aria-label="${escapeHtml(readerLabels.shareLabel)}">
+                <a class="article-permalink-link" data-article-page-link="true" href="${escapeHtml(
+          articlePageHref
+        )}">${escapeHtml(articlePageLabels.articlePageLinkLabel)} ↗</a>
+                <span class="nav-sep" aria-hidden="true">·</span>
                 <span class="share-label">${escapeHtml(readerLabels.shareLabel)}</span>
                 <button type="button" class="share-copy-btn" data-copy-article-url="${escapeHtml(
           canonicalArticleUrl
@@ -1270,6 +1286,7 @@ ${hreflangLinksHtml}
     .share-copy-btn { background:transparent; border:0; padding:0; font-family:inherit; font-size:11px; font-weight:600; color:#3A352E; cursor:pointer; }
     .share-copy-btn:hover, .share-copy-btn.is-copied { color:var(--accent); }
     .article-share-bar a { color:#3A352E; text-decoration:none; font-weight:500; }
+    .article-share-bar a.article-permalink-link { color:var(--accent); font-weight:700; }
     .article-share-bar a:hover { color:var(--accent); text-decoration:underline; }
     .edition-search-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:10px 14px; margin:14px 0 0; background:rgba(239,236,227,.75); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font-family:system-ui,sans-serif; }
     .edition-search-input-wrap { flex:1 1 220px; display:flex; align-items:center; background:var(--paper); border:1px solid var(--rule); }
