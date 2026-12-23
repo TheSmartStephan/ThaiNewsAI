@@ -147,6 +147,8 @@ export interface StandaloneHtmlOptions {
    * Inserted photo/video slots ALWAYS omit their placeholders and prompts regardless of this flag.
    */
   stripUnfilledPlaceholders?: boolean;
+  /** Relative path to self-hosted local fonts stylesheet (zero third-party requests). */
+  fontsHref?: string;
 }
 
 export function buildStandaloneEditionHtml(
@@ -173,6 +175,9 @@ export function buildStandaloneEditionHtml(
   const currentIssueSlug = options.currentIssueSlug ?? CURRENT_ISSUE_SLUG;
   const currentIssueNumber = options.currentIssueNumber ?? CURRENT_ISSUE_NUMBER;
   const stripUnfilledPlaceholders = options.stripUnfilledPlaceholders ?? true;
+  const fontsHref =
+    options.fontsHref ??
+    (archiveLinkContext === 'archive-issue' ? '../fonts/fonts.css' : 'ausgaben/fonts/fonts.css');
   const rssFeedHref =
     archiveLinkContext === 'archive-issue'
       ? `../feed-${edition.lang}.xml`
@@ -1116,9 +1121,7 @@ export function buildStandaloneEditionHtml(
 ${hreflangLinksHtml}
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(edition.metaTitle)} (RSS)" href="${escapeHtml(rssFeedHref)}" />
   <script type="application/ld+json">${serializedJsonLd}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+Thai:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="${escapeHtml(fontsHref)}" />
   <script>
     (function(){try{var raw=localStorage.getItem(${JSON.stringify(READING_PREFS_STORAGE_KEY)});if(!raw)return;var p=JSON.parse(raw);if(p&& (p.theme==='paper'||p.theme==='sepia'||p.theme==='dark')){document.documentElement.setAttribute('data-reading-theme',p.theme);}if(p&&(p.fontSize==='sm'||p.fontSize==='md'||p.fontSize==='lg'||p.fontSize==='xl')){document.documentElement.setAttribute('data-reading-size',p.fontSize);}}catch(e){}})();
   </script>

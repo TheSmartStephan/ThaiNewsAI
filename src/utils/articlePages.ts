@@ -184,6 +184,8 @@ export interface StandaloneArticlePageOptions {
   issueSlug?: string;
   datePublished?: string;
   siteBaseUrl?: string;
+  /** Relative path to self-hosted local fonts stylesheet (zero third-party requests). */
+  fontsHref?: string;
 }
 
 export interface GeneratedArticlePageFile {
@@ -225,6 +227,7 @@ export function buildStandaloneArticleHtml(
   const issueSlug = options.issueSlug ?? CURRENT_ISSUE_SLUG;
   const datePublished = options.datePublished ?? CURRENT_ISSUE_ISO_DATE;
   const siteBaseUrl = (options.siteBaseUrl ?? SITE_BASE_URL).replace(/\/+$/, '');
+  const fontsHref = options.fontsHref ?? '../../fonts/fonts.css';
 
   const seo = getArticleSeo(article, rubric.title, lang);
   const readingMinutes = estimateReadingMinutes(article, lang);
@@ -444,9 +447,7 @@ export function buildStandaloneArticleHtml(
 ${hreflangTags}
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(edition.metaTitle)} (RSS)" href="${escapeHtml(rssFeedHref)}" />
   <script type="application/ld+json">${serializeJsonLd(jsonLdPayload)}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+Thai:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="${escapeHtml(fontsHref)}" />
   <script>
     (function(){try{var raw=localStorage.getItem(${JSON.stringify(READING_PREFS_STORAGE_KEY)});if(!raw)return;var p=JSON.parse(raw);if(p&&(p.theme==='paper'||p.theme==='sepia'||p.theme==='dark')){document.documentElement.setAttribute('data-reading-theme',p.theme);}if(p&&(p.fontSize==='sm'||p.fontSize==='md'||p.fontSize==='lg'||p.fontSize==='xl')){document.documentElement.setAttribute('data-reading-size',p.fontSize);}}catch(e){}})();
   </script>

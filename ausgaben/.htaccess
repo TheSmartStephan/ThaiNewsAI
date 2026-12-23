@@ -10,7 +10,7 @@
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 
-  <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|mp4|webm|ogg|mov)$">
+  <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|mp4|webm|ogg|mov|woff2|css)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>

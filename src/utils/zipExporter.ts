@@ -28,6 +28,8 @@ export interface StaticZipAssets {
   diskPhotos?: Record<string, Uint8Array>;
   /** Optional local uploaded video persisted in /img/ (e.g. video_ueberregional.mp4) */
   localVideo?: { filename: string; bytes: Uint8Array } | null;
+  /** Optional self-hosted font files (fonts.css + *.woff2) bundled under /fonts/ */
+  fonts?: Record<string, Uint8Array>;
 }
 
 function decodeBase64ToBytes(base64: string): Uint8Array {
@@ -134,6 +136,17 @@ export function buildWebPackageZip(
     }
   }
 
+  if (staticAssets.fonts) {
+    const fontsFolder = zip.folder('fonts');
+    if (fontsFolder) {
+      for (const [filename, bytes] of Object.entries(staticAssets.fonts)) {
+        if (bytes.byteLength > 0) {
+          fontsFolder.file(filename, bytes);
+        }
+      }
+    }
+  }
+
   const normalizedZipVideoUrl = sharedVideoUrl
     ? sharedVideoUrl.trim().replace(/^\/img\//i, 'img/').replace(/^\.\/img\//i, 'img/')
     : '';
@@ -147,6 +160,7 @@ export function buildWebPackageZip(
     const html = buildStandaloneEditionHtml(edition, htmlPaths, normalizedZipVideoUrl, {
       archivedIssues,
       linkContext: 'archive-issue',
+      fontsHref: 'fonts/fonts.css',
     });
     zip.file(`thailand-aktuell-${lang.code}.html`, html);
     zip.file(`feed-${lang.code}.xml`, buildRssFeedXml(edition, { issueSlug: CURRENT_ISSUE_SLUG }));
@@ -154,6 +168,7 @@ export function buildWebPackageZip(
     if (articlesFolder) {
       const articlePages = buildAllStandaloneArticlePagesForEdition(edition, htmlPaths, {
         issueSlug: CURRENT_ISSUE_SLUG,
+        fontsHref: '../fonts/fonts.css',
       });
       for (const page of articlePages) {
         articlesFolder.file(page.filename, page.html);
@@ -244,8 +259,32 @@ async function fetchStaticAssetsFromOrigin(
       : []),
   ];
 
+  const fonts: Record<string, Uint8Array> = {};
+  tasks.push(
+    fetch('/fonts/fonts.css')
+      .then((res) => (res.ok ? res.text() : null))
+      .then(async (cssText) => {
+        if (!cssText) return;
+        fonts['fonts.css'] = new TextEncoder().encode(cssText);
+        const woffNames = Array.from(
+          new Set([...cssText.matchAll(/url\(\.\/([a-z0-9._-]+\.woff2)\)/gi)].map((m) => m[1]))
+        );
+        await Promise.all(
+          woffNames.map((name) =>
+            fetch(`/fonts/${encodeURIComponent(name)}`)
+              .then((r) => (r.ok ? r.arrayBuffer() : null))
+              .then((buf) => {
+                if (buf) fonts[name] = new Uint8Array(buf);
+              })
+              .catch(() => {})
+          )
+        );
+      })
+      .catch(() => {})
+  );
+
   await Promise.all(tasks);
-  return { cartoonBytes, flags, readmeText, diskPhotos, localVideo };
+  return { cartoonBytes, flags, readmeText, diskPhotos, localVideo, fonts };
 }
 
 export async function downloadWebPackageZip(

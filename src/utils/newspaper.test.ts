@@ -2191,3 +2191,45 @@ test('27. Hybrid standalone article pages (280 files) and Nano Banana 3 prompts 
   );
   assert.equal(zipArticleFiles.length, 280, `ZIP should bundle 280 standalone article pages, found ${zipArticleFiles.length}`);
 });
+
+test('28. Zero third-party connections on initial load: fonts are self-hosted locally and no external fonts/scripts/media load before consent', () => {
+  const rootDir = path.resolve(import.meta.dirname, '../..');
+
+  // 1. Self-hosted font files exist in public/fonts/ and ausgaben/fonts/ without external URLs
+  for (const dir of [path.join(rootDir, 'public/fonts'), path.join(rootDir, 'ausgaben/fonts')]) {
+    const cssPath = path.join(dir, 'fonts.css');
+    assert.ok(fs.existsSync(cssPath), `Missing self-hosted ${cssPath}`);
+    const css = fs.readFileSync(cssPath, 'utf8');
+    assert.doesNotMatch(css, /https?:\/\//i, `${cssPath} must not reference external font URLs`);
+    const woffRefs = [...css.matchAll(/url\(\.\/([a-z0-9._-]+\.woff2)\)/gi)].map((m) => m[1]);
+    assert.ok(woffRefs.length >= 10, `Expected local .woff2 font rules in ${cssPath}`);
+    for (const f of woffRefs) {
+      assert.ok(fs.existsSync(path.join(dir, f)), `Missing self-hosted font binary ${path.join(dir, f)}`);
+    }
+  }
+
+  // 2. index.html, archiv.html, all 7 Issue 11 editions, and sample standalone articles contain ZERO Google Fonts or external subresources
+  const filesToAudit = [
+    path.join(rootDir, 'index.html'),
+    path.join(rootDir, 'ausgaben/archiv.html'),
+    ...LANGUAGES.map((l) => path.join(rootDir, `ausgaben/ausgabe-11/thailand-aktuell-${l.code}.html`)),
+  ];
+  const articleDir = path.join(rootDir, 'ausgaben/ausgabe-11', ARTICLE_PAGES_DIR);
+  const sampleArticles = fs
+    .readdirSync(articleDir)
+    .filter((f) => f.endsWith('.html'))
+    .slice(0, 14)
+    .map((f) => path.join(articleDir, f));
+  filesToAudit.push(...sampleArticles);
+
+  for (const filePath of filesToAudit) {
+    const html = fs.readFileSync(filePath, 'utf8');
+    const rel = path.relative(rootDir, filePath);
+    assert.doesNotMatch(html, /fonts\.googleapis\.com/i, `${rel}: External fonts.googleapis.com reference found`);
+    assert.doesNotMatch(html, /fonts\.gstatic\.com/i, `${rel}: External fonts.gstatic.com reference found`);
+    assert.doesNotMatch(html, /<iframe\b[^>]+src=["']https?:\/\//i, `${rel}: Ungated external <iframe> found`);
+    assert.doesNotMatch(html, /<script\b[^>]+src=["']https?:\/\//i, `${rel}: External <script src> found`);
+    assert.doesNotMatch(html, /<img\b[^>]+src=["']https?:\/\//i, `${rel}: External <img src> found`);
+  }
+});
+

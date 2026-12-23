@@ -307,7 +307,7 @@ export function buildArchiveHtaccess(): string {
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 
-  <FilesMatch "\\.(jpg|jpeg|png|webp|gif|svg|mp4|webm|ogg|mov)$">
+  <FilesMatch "\\.(jpg|jpeg|png|webp|gif|svg|mp4|webm|ogg|mov|woff2|css)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>
@@ -1452,6 +1452,17 @@ export function syncCurrentIssueArchive(
       ) {
         fs.unlinkSync(path.join(issueImgDir, existing.name));
       }
+    }
+  }
+
+  // Sync self-hosted local fonts from public/fonts/ into ausgaben/fonts/ (zero external Google Fonts requests)
+  const srcFontsDir = path.join(rootDir, 'public', 'fonts');
+  const destFontsDir = path.join(archiveRoot, 'fonts');
+  if (fs.existsSync(srcFontsDir)) {
+    fs.mkdirSync(destFontsDir, { recursive: true });
+    for (const entry of fs.readdirSync(srcFontsDir, { withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      fs.copyFileSync(path.join(srcFontsDir, entry.name), path.join(destFontsDir, entry.name));
     }
   }
 

@@ -47,6 +47,16 @@ async function startServer() {
   );
 
   app.use(
+    '/fonts',
+    express.static(path.join(ROOT_DIR, 'public', 'fonts'), {
+      etag: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    })
+  );
+
+  app.use(
     '/ausgaben',
     express.static(path.join(ROOT_DIR, 'ausgaben'), {
       etag: true,

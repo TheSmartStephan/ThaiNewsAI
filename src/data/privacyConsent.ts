@@ -185,7 +185,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
       },
       {
         title: '5. Externe Medien, Videos & Schriftarten',
-        body: 'Eingebettete Videos von Drittanbietern (z. B. YouTube im erweiterten Datenschutzmodus oder Vimeo) werden erst nach Ihrer Einwilligung in die Kategorie „Externe Medien & Videos“ geladen; erst dann wird Ihre IP-Adresse an den jeweiligen Anbieter übermittelt. Für die Darstellung der Zeitungstypografie können Webfonts eingebunden sein; externe Links verlassen unseren Verantwortungsbereich.',
+        body: 'Eingebettete Videos von Drittanbietern (z. B. YouTube im erweiterten Datenschutzmodus oder Vimeo) werden erst nach Ihrer Einwilligung in die Kategorie „Externe Medien & Videos“ geladen; erst dann wird Ihre IP-Adresse an den jeweiligen Anbieter übermittelt. Alle verwendeten Zeitungsschriften werden vollständig lokal auf unserem eigenen Server bereitgestellt (keine Verbindung zu Google Fonts oder externen Schriftservern); externe Links verlassen unseren Verantwortungsbereich.',
       },
       {
         title: '6. Ihre Rechte & Widerruf',
@@ -250,7 +250,7 @@ export const PRIVACY_COPY: Record<LangCode, PrivacyCopy> = {
       },
       {
         title: '5. External Media, Videos & Web Fonts',
-        body: 'Embedded third-party videos (e.g., YouTube privacy-enhanced mode or Vimeo) remain blocked until you consent to “External Media & Videos”; only then is your IP address transmitted to the provider. Web fonts may be loaded for editorial typography; external links are outside our control.',
+        body: 'Embedded third-party videos (e.g., YouTube privacy-enhanced mode or Vimeo) remain blocked until you consent to “External Media & Videos”; only then is your IP address transmitted to the provider. All editorial web fonts are self-hosted locally on our own server with zero connections to Google Fonts or external font CDNs; external links are outside our control.',
       },
       {
         title: '6. Your Rights & Withdrawal',
