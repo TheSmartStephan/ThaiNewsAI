@@ -414,13 +414,118 @@ export function formatIsoDateForDisplay(isoDate: string, lang: LangCode): string
  */
 export const PUBLISHED_ISSUES_FALLBACK: PublishedIssueEntry[] = [
   {
+    issueNumber: 11,
+    slug: 'ausgabe-11',
+    isoDate: '2026-12-23',
+    dateLine: 'Mittwoch, 23. Dezember 2026',
+    title: 'THAILAND AKTUELL — Ausgabe Nr. 11 · Mittwoch, 23. Dezember 2026',
+    leadHeadline: 'Freie Fahrt, günstigere Flüge, neuer Bahntarif: Kabinett schnürt „BE HAPPY Transport 2027“',
+    photoCount: 10,
+    languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
+    localized: {
+      de: {
+        issueLabel: 'Ausgabe Nr. 11',
+        dateLine: 'Mittwoch, 23. Dezember 2026',
+        leadHeadline: 'Freie Fahrt, günstigere Flüge, neuer Bahntarif: Kabinett schnürt „BE HAPPY Transport 2027“',
+        rubricHeadlines: {
+          ueberregional: [
+            'Freie Fahrt, günstigere Flüge, neuer Bahntarif: Kabinett schnürt „BE HAPPY Transport 2027“',
+            'Ab März 2027 wird Markenmedizin teuer: Beamte müssen Preisdifferenz künftig selbst tragen',
+            'Nach der Rettung von 240 Migranten: Polizei durchkämmt Waldlager in Krabi und fasst Hauptverdächtige',
+            'Staatlicher Glanz für Seide und Tradition: Kabinett erklärt den 8. Januar zum Nationalen Chud-Thai-Tag',
+            'Anklage nach Russland-Rekrutierungsnetzwerk – und TMD warnt vor neuem Kälteschub ab dem 26. Dezember',
+          ],
+          bangkok: [
+            'Sterne in 8K-Schärfe über Ekkamai: Bangkoks Planetarium feiert glanzvolle Wiedereröffnung',
+            '1,7 Milliarden Baht Bonus mit klarer Botschaft: Gouverneur Chadchart belohnt Straßenkehrer voll – Spitzenbeamte bekommen fünf Prozent',
+            'Über 538.000 Baht auf der Rückbank vergessen: Ehrlicher Bangkoker Taxifahrer wird landesweit gefeiert',
+            'Skytrain fährt zum Jahreswechsel bis 2 Uhr morgens – und BTS-Übernahme durch MRTA nimmt Gestalt an',
+            'Längste Nacht des Jahres über dem Chao Phraya: 12 Stunden und 41 Minuten Dunkelheit bescheren Bangkok goldene Winterstimmung',
+          ],
+          pattaya: [
+            'Über 4.000 US-Seeleute und Marines auf Weihnachtsurlaub: Flaggschiff USS Boxer beschert Pattaya ein Millionen-Fest',
+            'Todesstrafe für beide Haupttäter: Provinzgericht Pattaya verurteilt Mörder russischer Geschwister und dreier Thais',
+            '„Festnehmen, zahlen, umschrauben“: Pattayas Polizei macht nachts Jagd auf 100-Dezibel-Auspuffrohre',
+            'Wohnzimmer als illegales Online-Casino: Polizei sprengt Glücksspiel-Zentrale an der Soi 12 in Süd-Pattaya',
+            'Dritter Tag der Suche vor Koh Sak: Drohnen, Spezialtaucher und Motorschirme fahnden nach vermisstem Taucher',
+          ],
+          'koh-samui': [
+            'Flucht über 500 Meter ins offene Meer: Polizei schnappt japanischen Rollerdieb vor Koh Phangan per Rettungsboot',
+            '16 Prozent mehr Kaufanfragen: Koh Samuis Luxusvillen ziehen internationale Käufer magisch an',
+            'Nathon Pier vor der Frischzellenkur: Großer Umbau für Fähren und Kreuzfahrttender startet im Januar 2027',
+            'Wellen bis über drei Meter: TMD verlängert Golf-Warnung und Kleinboot-Verbot bis Heiligabend',
+            'Sterne-Menüs unter Palmen und strenge Behörden-Checks: Samui und Phangan starten ins Weihnachts-Finale',
+          ],
+          'koh-chang': [
+            'Über 90 Prozent ausgebucht: Internationale Urlauber stürmen Koh Chang, Koh Kood und Koh Mak',
+            'Fünf Autofähren am Anschlag: Hohe Inlandsflugpreise treiben Selbstfahrer scharenweise nach Trat',
+            '3.000 Quadratmeter Strand weggespült: Hochrangige Inspektion in Trat nimmt Küstenerosion bei Ban Hat Lek und Koh Kood unter die Lupe',
+            '5,9 Kilometer Brücke über den Golf: Streit um feste Verbindung nach Koh Chang kocht über die Feiertage wieder hoch',
+            'Zurück zu alter Ruhe: Nach Grenz-Schlagzeilen Ende 2025 kehren Weihnachts-Stammgäste voll nach Trat zurück',
+          ],
+          phuket: [
+            '170.000 Baht aus Poolvilla gestohlen: Nachbarn melden ganze Diebstahl-Serie zum EDC-Auftakt auf Phuket',
+            'Endstation Passkontrolle: Einwanderungspolizei fasst belgischen Drogenboss „Jeramy“ am Flughafen Phuket',
+            'Falsche Polizisten kassieren bis zu 30.000 Baht für E-Zigaretten: Influencer fordert Aufklärung auf Phuket',
+            'Nach der Versetzung von Gouverneur Chotnarin: Phukets Wirtschaft rechnet mit scharfen Kontrollen gegen Strohmann-Firmen',
+            'Spur auf E-Motorrad nach Brand bei Ohm Racing Patong – und Applaus für Van-Fahrer nach SOS-Rettung in Laem Panwa',
+          ],
+          'chiang-mai': [
+            'Schwermetalle aus Myanmar-Minen: Minister Suchart will Kok-, Sai- und Ruak-Fluss zu Schutz- und Kontrollzonen erklären',
+            'Blumenmeer, Lichtfontänen und Lanna-Weihnachtsbäume: Chiang Mai im rauschenden Dezember-Fieber',
+            '70 Kilo Crystal Meth im Pickup mit falschen Kennzeichen: Fahrer aus Mae Sai gesteht 200.000-Baht-Kurierlohn',
+            '8 bis 15,9 Grad am Morgen und knochentrockener Wind: TMD hält Kälte- und Brandwarnung im Norden aktiv',
+            'Vorschau auf das Botanic Festival 2027 und Benefiz-Abende in Nimman: Chiang Mai feiert kreativ ins neue Jahr',
+          ],
+          isaan: [
+            'Wenn plötzlich kein Autoschlüssel mehr funkt: Polizei und Regulierer NBTC scannen Supermarkt-Parkplatz in Korat',
+            'Kurze Verschnaufpause vor dem nächsten Frost-Gefühl: Ab dem 26. Dezember stürzen Temperaturen im Isaan um bis zu sechs Grad',
+            'Blick nach dem Urteil am 24. Dezember: Aktivistin Jutatip Sirikhan erwartet Richterspruch nach Paragraf 112',
+            'Von der Blumen-Expo in Udon Thani zur großen Agrarmesse in Khon Kaen: Der Isaan zeigt seine grüne Zukunft',
+            'Mautfrei über M6 und Mittraphap in die Heimat: Kabinetts-Geschenk beflügelt die große Rückreisewelle in den Isaan',
+          ],
+        },
+      },
+      th: {
+        issueLabel: 'ฉบับที่ 11',
+        dateLine: 'วันพุธที่ 23 ธันวาคม 2569',
+        leadHeadline: 'ครม. เคาะแพ็กเกจ “BE HAPPY Transport 2027” ขึ้นทางด่วน-มอเตอร์เวย์ฟรี ลดตั๋วเครื่องบินในประเทศ 20% พร้อมจัดระเบียบรถไฟฟ้า',
+      },
+      en: {
+        issueLabel: 'Issue No. 11',
+        dateLine: 'Wednesday, 23 December 2026',
+        leadHeadline: 'Toll-Free Highways, 20% Airfare Discounts and Rail Reform: Cabinet Launches “BE HAPPY Transport 2027”',
+      },
+      ru: {
+        issueLabel: 'Выпуск № 11',
+        dateLine: 'Среда, 23 декабря 2026 г.',
+        leadHeadline: 'Бесплатные трассы, скидка 20 % на авиабилеты и реформа рельсов: кабмин запустил «BE HAPPY Transport 2027»',
+      },
+      zh: {
+        issueLabel: '第 11 期',
+        dateLine: '2026年12月23日 星期三',
+        leadHeadline: '泰国推出“BE HAPPY Transport 2027”计划：免费高速、国内机票八折优惠与轨交整合同步落地',
+      },
+      fr: {
+        issueLabel: 'Édition n° 11',
+        dateLine: 'Mercredi 23 décembre 2026',
+        leadHeadline: 'Autoroutes gratuites, vols intérieurs à -20 % et rail unifié : le gouvernement lance « BE HAPPY Transport 2027 »',
+      },
+      es: {
+        issueLabel: 'Edición n.º 11',
+        dateLine: 'Miércoles, 23 de diciembre de 2026',
+        leadHeadline: 'Autopistas sin peaje, vuelos domésticos con 20 % de descuento y reforma ferroviaria: el Gabinete lanza «BE HAPPY Transport 2027»',
+      },
+    },
+  },
+  {
     issueNumber: 10,
     slug: 'ausgabe-10',
     isoDate: '2026-12-22',
     dateLine: 'Dienstag, 22. Dezember 2026',
     title: 'THAILAND AKTUELL — Ausgabe Nr. 10 · Dienstag, 22. Dezember 2026',
     leadHeadline: 'Schluss mit dem Kopier-Marathon: Thailands Behörden schaffen Papierkopien ab dem 4. Januar endgültig ab',
-    photoCount: 0,
+    photoCount: 10,
     languages: ['de', 'th', 'en', 'ru', 'zh', 'fr', 'es'],
     localized: {
       de: {

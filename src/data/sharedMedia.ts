@@ -19,8 +19,8 @@ export const CARTOON_IMAGE_PATH = '/img/cartoon.jpg';
 export const STATIC_CARTOON_IMAGE_PATH = 'img/cartoon.jpg';
 
 /** Current issue archive metadata — each new issue is stored in its own folder without overwriting older ones */
-export const CURRENT_ISSUE_NUMBER = 10;
-export const CURRENT_ISSUE_DATE_LABEL = 'Dienstag, 22. Dezember 2026';
+export const CURRENT_ISSUE_NUMBER = 11;
+export const CURRENT_ISSUE_DATE_LABEL = 'Mittwoch, 23. Dezember 2026';
 export const CURRENT_ISSUE_SLUG = `ausgabe-${CURRENT_ISSUE_NUMBER}`;
 export const ISSUES_ARCHIVE_DIR = 'ausgaben';
 
@@ -58,35 +58,35 @@ export function resolvePublicHttpsUrl(
   return `${cleanBase}/${cleanRel}`;
 }
 
-export const SHARED_MEDIA_STORAGE_KEY = 'thailand_aktuell_issue10_media_v1';
-export const SHARED_VIDEO_STORAGE_KEY = 'thailand_aktuell_issue10_video_v1';
+export const SHARED_MEDIA_STORAGE_KEY = 'thailand_aktuell_issue11_media_v1';
+export const SHARED_VIDEO_STORAGE_KEY = 'thailand_aktuell_issue11_video_v1';
 
 /**
- * Exakte englische Bild-Prompts für Nano Banana 3 (Ausgabe Nr. 10 · 22. Dezember 2026).
+ * Exakte englische Bild-Prompts für Nano Banana 3 (Ausgabe Nr. 11 · 23. Dezember 2026).
  * Im Redaktionsmodus sichtbar, bis in der deutschen Hauptausgabe ein echtes Foto hinterlegt wird;
  * in der Live-Version werden alle nicht belegten Platzhalter und Prompts vollständig entfernt.
  */
 export const NANO_BANANA_PROMPTS: Record<MediaSlotId, string> = {
   photo_nat_cremation:
-    'Editorial photojournalism wide shot inside a bright modern Thai district government service hall in Bangkok, a smiling Thai citizen scanning a digital ID smartphone screen at a sleek counter while a clerk nods approvingly, old stacks of paper folders pushed neatly aside in soft background blur, natural window light, crisp documentary 35mm photography, realistic proportions, no text overlays, no watermarks',
+    'Editorial photojournalism wide shot of a modern Thai expressway toll plaza outside Bangkok during late-December holiday travel, open barriers with smooth traffic of family cars and pickups heading northeast under a crisp clear morning sky, warm sunrise light over elevated highway arches, authentic 35mm documentary press photography, realistic proportions, no text overlays, no watermarks',
   photo_nat_tourism_fee:
-    'Documentary coastal news photograph of a Royal Thai Marine Police patrol vessel moored near limestone islets off Krabi in calm morning Andaman light, rescue personnel organizing blankets and bottled water on a sunlit pier, authentic Southeast Asian photojournalism, natural daylight, 35mm lens, no text, no watermarks',
+    'Documentary medical news photograph inside a bright modern Thai public hospital pharmacy counter in Bangkok, a pharmacist neatly arranging medicine boxes and digital prescription records behind glass while patients wait calmly in soft background blur, natural clean daylight, realistic 35mm photojournalism, no text overlays, no watermarks',
   photo_bkk_rattanakosin:
-    'Editorial architectural photograph of a Bangkok BTS Skytrain gliding along an elevated concrete viaduct above Sukhumvit Road under crisp clear winter blue sky, gleaming downtown towers and tropical trees framing the tracks, morning golden sunlight, sharp photojournalistic realism, 35mm lens, no text, no watermarks',
+    'Editorial science and culture photograph inside the newly renovated Bangkok Planetarium dome theater, visitors gazing upward in wonder at a dazzling high-resolution starry galaxy and nebula projection curving overhead inside the darkened dome, subtle warm rim lighting on curved seats, authentic documentary 35mm photography, no text, no watermarks',
   photo_bkk_ferry:
-    'Documentary photojournalism wide shot along Bangkok Chao Phraya River embankment during seasonal high tide, swollen river water lapping high against concrete floodwall sandbags beside historic riverside piers and temple spires in the distance, clear morning light, authentic press photography, no text, no watermarks',
+    'Warm documentary street news photograph of smiling Bangkok municipal street sweepers in neat reflective vests pausing along a tree-lined avenue in early morning golden sunlight after cleaning the sidewalk, historic Bangkok shophouses and tropical foliage in soft background blur, dignified authentic 35mm photojournalism, no text, no watermarks',
   photo_pty_tomorrowland:
-    'Editorial news photograph of the exterior of a modern Thai provincial courthouse in Chon Buri with palm trees and manicured steps under a bright clear winter sky, dignified architectural perspective, crisp natural morning sunlight, documentary photojournalism, 35mm lens, no text, no watermarks',
+    'Editorial coastal photojournalism wide shot of Pattaya Bay in bright sunny late-December weather, bustling palm-lined Beach Road promenade filled with holiday visitors and lively seaside cafes overlooking calm turquoise water with distant ships on the horizon, crisp natural morning sunlight, authentic 35mm press photography, no text, no watermarks',
   photo_samui_pier:
-    'Dramatic coastal photojournalism shot of strong white-capped two-to-three-meter Gulf of Thailand monsoon waves rolling toward a Koh Samui ferry pier under moody silver-blue clouds, fishing boats safely moored in sheltered harbor water, swaying coconut palms in stiff breeze, realistic 35mm press photography, no text, no watermarks',
+    'Dramatic coastal news photograph of Thong Sala and Haad Rin shoreline on Koh Phangan in the Gulf of Thailand, wind-whipped monsoon waves rolling toward a sandy cove with a Thai marine rescue boat gliding through choppy turquoise water under silver-blue clouds, swaying coconut palms, realistic 35mm press photography, no text, no watermarks',
   photo_chang_bay:
-    'Editorial travel news photograph of White Sand Beach on Koh Chang in crisp sunny late-December weather, turquoise calm bay water, lush jungle-covered hills rising behind wooden beach cabanas, relaxed holiday travelers strolling along clean sand in gentle morning light, realistic 35mm documentary photography, no text, no watermarks',
+    'Editorial travel news photograph of Laem Sok and Koh Chang coastal waters in Trat province during peak December holiday season, colorful passenger ferries and sleek speedboats moored along a sunlit pier with lush emerald island hills rising across calm blue water, crisp clear sky, realistic 35mm documentary photography, no text, no watermarks',
   photo_phuket_traffic:
-    'Editorial documentary wide shot of Phuket Provincial Hall colonial-modern administrative building framed by tropical greenery and neat walkways under bright tropical sky, calm civic atmosphere, natural daylight, sharp 35mm news photojournalism, no text, no watermarks',
+    'Editorial news photograph of a luxury tropical pool villa complex in Phuket framed by tall palms, limestone walls, and tranquil turquoise pool water in crisp morning sunlight, quiet upscale resort atmosphere, sharp architectural documentary 35mm press photography, no text, no watermarks',
   photo_cm_doitung:
-    'Vibrant editorial street photograph of Chiang Mai historic Chang Moi Road in crisp cool morning light, traditional woven rattan craft shops beside stylish independent specialty coffee shophouses, vintage timber facades, warm winter sunbeams, authentic documentary 35mm photography, no text, no watermarks',
+    'Documentary environmental news photograph of the scenic Kok River winding through misty northern Thai hills near Chiang Rai and Chiang Mai in cool December morning light, riverbanks lined with bamboo and mountain greenery under a pale blue winter sky, calm reflective water, authentic 35mm press photography, no text, no watermarks',
   photo_isaan_expo:
-    'Atmospheric documentary news photograph of a misty early winter morning in Isaan northeast Thailand, golden sunrise over rice fields and a quiet rural town market in Nakhon Ratchasima where locals wear light knit sweaters and warm jackets sipping hot soy milk, crisp cool blue sky, authentic 35mm press photography, no text, no watermarks',
+    'Documentary regional news photograph of a sunlit provincial supermarket parking lot in Nakhon Ratchasima Isaan Thailand during a crisp cool winter morning, local motorists standing thoughtfully beside parked sedans and pickup trucks holding modern car key fobs under a clear blue sky, authentic Southeast Asian 35mm photojournalism, no text, no watermarks',
 };
 
 export const ALL_MEDIA_SLOT_IDS: MediaSlotId[] = Object.keys(NANO_BANANA_PROMPTS) as MediaSlotId[];
